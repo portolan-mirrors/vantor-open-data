@@ -521,8 +521,8 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         )
     else:
         facts = (
-            f"This collection holds {s['n']:,} STAC items from {s['acquisitions']:,} satellite "
-            f"acquisition{'' if s['acquisitions'] == 1 else 's'}, captured between {s['start'][:10]} and {s['end'][:10]} by "
+            f"This collection holds {s['n']:,} STAC items from "
+            f"{plural(s['acquisitions'], 'satellite acquisition')}, captured between {s['start'][:10]} and {s['end'][:10]} by "
             f"{fmt_platforms(s['platforms'])}."
         )
     if s["phases"] and single:
@@ -692,6 +692,7 @@ def acquisitions(items: list[dict]) -> list[dict]:
                 if isinstance(g, (int, float))]
         rows.append({
             "id": acq,
+            "time": min(i["properties"]["datetime"] for i in its),
             "date": min(i["properties"]["datetime"] for i in its)[:10],
             "platform": p.get("platform") or "unknown",
             "phase": p.get("phase"),
@@ -702,6 +703,43 @@ def acquisitions(items: list[dict]) -> list[dict]:
 
 
 ACQ_ROWS = 25
+
+
+def plural(n: int, noun: str) -> str:
+    return f"{n:,} {noun}{'' if n == 1 else 's'}"
+
+
+def utc(ts: str) -> datetime:
+    """An RFC 3339 timestamp as an aware datetime, for comparison."""
+    t = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def event_quirks(ev: dict, coll: dict, acqs: list[dict], partial: list[str]) -> list[str]:
+    """What is particular to one event, computed from its metadata."""
+    quirks = []
+    if partial:
+        quirks.append("Check the asset key before you request it: " + ", ".join(f"`{k}`" for k in partial)
+                      + " is missing from some items.")
+    first, last = int(acqs[0]["date"][:4]), int(acqs[-1]["date"][:4])
+    if last - first >= 2:
+        quirks.append(f"Acquisitions span {first} to {last}: filter on "
+                      "`datetime` to separate pre-event from post-event imagery.")
+    if ev.get("year") and first > int(ev["year"]):
+        quirks.append(f"Every acquisition is from {first} or later, after the event year "
+                      f"{ev['year']}: this is the publisher's data, mirrored as is.")
+    event_date = coll.get("odp:event_date")
+    if event_date:
+        early = [r for r in acqs if r["phase"] == "post" and utc(r["time"]) < utc(event_date)]
+        if early:
+            n = len(early)
+            quirks.append(f"{plural(n, 'acquisition')} labelled `post` {'predates' if n == 1 else 'predate'} "
+                          f"the publisher's event time ({event_date}), the first on {early[0]['date']}: "
+                          "decide on `datetime`, not on `phase` alone.")
+    if coll.get("odp:event_date_upstream"):
+        quirks.append(f"The publisher wrote the event date as `{coll['odp:event_date_upstream']}`; "
+                      f"`odp:event_date` holds it as `{coll['odp:event_date']}`.")
+    return quirks
 
 
 def example_point(geometry: dict) -> tuple[float, float]:
@@ -766,9 +804,9 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
     event_date = coll.get("odp:event_date")
     timing = ""
     if event_date:
-        before = [r for r in acqs if r["date"] < event_date[:10]]
+        before = [r for r in acqs if utc(r["time"]) < utc(event_date)]
         timing = (f"The publisher dates the event {event_date[:10]}; {len(before)} of the "
-                  f"{len(acqs)} acquisitions predate it.")
+                  f"{plural(len(acqs), 'acquisition')} predate it.")
     # The description's first paragraph is the publisher's account; the
     # second opens with this collection's counts, then program-wide text that
     # the program README states once.
@@ -820,30 +858,11 @@ ORDER BY datetime;
     # Only a COG the bucket listing shows: the program guides reuse it.
     cog_line = (f"The newest listed scene's COG, to open as the program guide shows:\n"
                 f"`{listed[-1]['assets']['visual']['href']}`\n") if listed else ""
-    quirks = []
-    if partial:
-        quirks.append("Check the asset key before you request it: " + ", ".join(f"`{k}`" for k in partial)
-                      + " is missing from some items.")
-    span = int(acqs[-1]["date"][:4]) - int(acqs[0]["date"][:4])
-    if span >= 2:
-        quirks.append(f"Acquisitions span {acqs[0]['date'][:4]} to {acqs[-1]['date'][:4]}: filter on "
-                      "`datetime` to separate pre-event from post-event imagery.")
-    if ev.get("year") and int(acqs[0]["date"][:4]) > int(ev["year"]):
-        quirks.append(f"Every acquisition is from {acqs[0]['date'][:4]} or later, after the event year "
-                      f"{ev['year']}: this is the publisher's data, mirrored as is.")
-    if event_date:
-        early_post = [r for r in acqs if r["phase"] == "post" and r["date"] < event_date[:10]]
-        if early_post:
-            quirks.append(f"{len(early_post)} acquisitions labelled `post` predate the publisher's event date "
-                          f"({event_date[:10]}), the first on {early_post[0]['date']}: decide on "
-                          "`datetime`, not on `phase` alone.")
-    if coll.get("odp:event_date_upstream"):
-        quirks.append(f"The publisher wrote the event date as `{coll['odp:event_date_upstream']}`; "
-                      f"`odp:event_date` holds it as `{coll['odp:event_date']}`.")
+    quirks = event_quirks(ev, coll, acqs, partial)
     quirk_text = "".join(f"- {q}\n" for q in quirks) or "- None beyond the program's.\n"
     agents = f"""# AGENTS.md: {coll['title']}
 
-{"One scene" if single else f"{s['n']:,} items from {len(acqs):,} acquisitions"}, {s['start'][:10]} to {s['end'][:10]}, upstream event `{ev['upstream_id']}`. {crs_line}
+{"One scene" if single else f"{s['n']:,} items from {plural(len(acqs), 'acquisition')}"}, {s['start'][:10]} to {s['end'][:10]}, upstream event `{ev['upstream_id']}`. {crs_line}
 The item model, CRS rules and quirks shared by every {prog['short']} event are in
 [the program guide]({program_guide}). Licence: CC BY-NC 4.0, non-commercial.
 

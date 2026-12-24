@@ -225,6 +225,32 @@ with tempfile.TemporaryDirectory() as tmp:
           newest_visual(built) == "https://x/old.tif")
     check("program COG example: none when no guide names one", newest_visual(built[1:]) is None)
 
+# --- event quirks --------------------------------------------------------------
+from build_catalog import event_quirks  # noqa: E402
+
+
+def acq(date, phase=None, time=None):
+    return {"date": date, "time": time or f"{date}T10:00:00Z", "phase": phase}
+
+
+def has(quirks, text):
+    return any(text in q for q in quirks)
+
+
+ev = {"year": 2015}
+check("quirks: imagery entirely after the event year is flagged",
+      has(event_quirks(ev, {}, [acq("2023-10-25")], []), "after the event year"))
+check("quirks: imagery starting in the event year is not",
+      not has(event_quirks(ev, {}, [acq("2015-04-26"), acq("2016-01-01")], []), "after the event year"))
+check("quirks: imagery spanning the event year is not",
+      not has(event_quirks(ev, {}, [acq("2014-01-01"), acq("2017-01-01")], []), "after the event year"))
+c = {"odp:event_date": "2026-08-10T12:34:28Z"}
+day = [acq("2026-08-10", "post", "2026-08-10T10:00:00Z"), acq("2026-08-10", "post", "2026-08-10T12:34:28Z"),
+       acq("2026-08-10", "post", "2026-08-10T15:00:00Z")]
+q = event_quirks({}, c, day, [])
+check("quirks: a post scene earlier on the event day is counted, alone and singular",
+      has(q, "1 acquisition labelled `post` predates"))
+
 if failures:
     raise SystemExit(f"{len(failures)} check(s) failed")
 print("OK: tooling checks pass")

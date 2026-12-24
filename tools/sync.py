@@ -543,7 +543,12 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
         if event not in crawled:
             continue
         try:
-            added.append(new_event_entry(program, event, snapshot))
+            entry = new_event_entry(program, event, snapshot)
+            taken = {e["slug"] for e in events} | {e["slug"] for e in added}
+            if entry["slug"] in taken:
+                raise ValueError(f"its collection id {entry['slug']} is already another event's; "
+                                 "add it to tools/events.yaml by hand with a distinct slug")
+            added.append(entry)
         except (Exception, SystemExit) as exc:  # noqa: BLE001 - e.g. an unsafe id
             log(f"error  {event}: cannot add ({exc})")
             crawled.discard(event)

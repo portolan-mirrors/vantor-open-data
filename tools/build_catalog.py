@@ -522,7 +522,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
     else:
         facts = (
             f"This collection holds {s['n']:,} STAC items from {s['acquisitions']:,} satellite "
-            f"acquisitions, captured between {s['start'][:10]} and {s['end'][:10]} by "
+            f"acquisition{'' if s['acquisitions'] == 1 else 's'}, captured between {s['start'][:10]} and {s['end'][:10]} by "
             f"{fmt_platforms(s['platforms'])}."
         )
     if s["phases"] and single:
@@ -828,6 +828,9 @@ ORDER BY datetime;
     if span >= 2:
         quirks.append(f"Acquisitions span {acqs[0]['date'][:4]} to {acqs[-1]['date'][:4]}: filter on "
                       "`datetime` to separate pre-event from post-event imagery.")
+    if ev.get("year") and int(acqs[0]["date"][:4]) > int(ev["year"]):
+        quirks.append(f"Every acquisition is from {acqs[0]['date'][:4]} or later, after the event year "
+                      f"{ev['year']}: this is the publisher's data, mirrored as is.")
     if event_date:
         early_post = [r for r in acqs if r["phase"] == "post" and r["date"] < event_date[:10]]
         if early_post:

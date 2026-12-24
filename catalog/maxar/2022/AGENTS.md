@@ -1,6 +1,6 @@
 # AGENTS.md: Maxar Open Data Program events, 2022
 
-Events are grouped by the year in the event name. Each collection has `items.parquet`. Items are Maxar ARD tiles; group by `catalog_id` for one acquisition.
+Events are grouped by the year in the event name. Each collection has `items.parquet`. The item model and quirks of every Maxar event are in [the Maxar guide](../AGENTS.md).
 
 License: CC BY-NC 4.0, non-commercial only.
 

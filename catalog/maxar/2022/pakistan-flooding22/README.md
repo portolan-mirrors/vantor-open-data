@@ -4,55 +4,46 @@ Torrential rains and flash floods have killed more than 300 people and injured h
 
 This collection holds 2,549 STAC items from 63 satellite acquisitions, captured between 2019-11-29 and 2022-10-11 by WV02 (858), WV01 (783), WV03 (603), GE01 (305). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://maxar-opendata bucket's
-[LICENSE.TXT](https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Maxar Intelligence and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `1040010055A5E300` | 2019-11-29 | WV03 | 0.36 | 19 |
+| `1040010056061500` | 2019-12-23 | WV03 | 0.39 | 10 |
+| `104001005981D000` | 2020-03-09 | WV03 | 0.38 | 12 |
+| `104001005C7F6800` | 2020-06-17 | WV03 | 0.37 | 16 |
+| `10400100658CED00` | 2021-01-13 | WV03 | 0.36 | 9 |
+| `10300100CD5BB300` | 2022-01-23 | WV02 | 0.53 | 26 |
+| `10300100D0172B00` | 2022-03-24 | WV02 | 0.47 | 9 |
+| `1040010073509D00` | 2022-03-26 | WV03 | 0.34 | 27 |
+| `10300100CFA70700` | 2022-03-29 | WV02 | 0.53 | 36 |
+| `10300100D13F6500` | 2022-03-29 | WV02 | 0.55 | 45 |
+| `1040010075532700` | 2022-04-21 | WV03 | 0.38 | 15 |
+| `10300100D22AF400` | 2022-04-25 | WV02 | 0.57 | 30 |
+| `105001002B614B00` | 2022-04-26 | GE01 | 0.41 | 24 |
+| `1040010076369100` | 2022-04-28 | WV03 | 0.36 | 40 |
+| `105001002B70AB00` | 2022-04-29 | GE01 | 0.50 | 39 |
+| `10300100D24B1100` | 2022-05-25 | WV02 | 0.51 | 15 |
+| `10300100D432C700` | 2022-06-05 | WV02 | 0.55 | 6 |
+| `10300100D404DA00` | 2022-06-24 | WV02 | 0.61 | 45 |
+| `10300100D5339F00` | 2022-06-24 | WV02 | 0.55 | 27 |
+| `105001002D832D00` | 2022-07-28 | GE01 | 0.52 | 21 |
+| `10300100D6CECB00` | 2022-08-01 | WV02 | 0.53 | 6 |
+| `10300100D7A78E00` | 2022-08-06 | WV02 | 0.59 | 66 |
+| `10300100D820C400` | 2022-08-06 | WV02 | 0.71 | 104 |
+| `10300100D8484400` | 2022-08-06 | WV02 | 0.84 | 103 |
+| `10300100D861DD00` | 2022-08-06 | WV02 | 0.65 | 29 |
 
-> Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0
+38 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (1,766 of 2,549).
 
-## Item index
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/pakistan-flooding22/items.parquet). [AGENTS.md](AGENTS.md) has queries.
 
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/pakistan-flooding22/items.parquet), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
+## License and source
 
-## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `pakistan-flooding22` |
-| Program | Maxar Open Data Program |
-| Items | 2,549 |
-| Acquisitions | 63 |
-| Acquired | 2019-11-29 to 2022-10-11 |
-| Satellites | WV02 (858), WV01 (783), WV03 (603), GE01 (305) |
-
-Item assets, by how many items carry them:
-
-| Asset key | Items | Roles |
-|---|---|---|
-| `data-mask` | 2,549 | data-mask, metadata |
-| `pan_analytic` | 2,549 | data |
-| `visual` | 2,549 | visual |
-| `ms_analytic` | 1,766 | data |
-
-## Provenance
-
-- Source: the [Maxar Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://maxar-opendata.s3.amazonaws.com/events/catalog.json](https://maxar-opendata.s3.amazonaws.com/events/catalog.json), event collection `pakistan-flooding22`.
-- Listed on AWS Open Data as [Maxar Open Data Program](https://registry.opendata.aws/maxar-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  It writes one item per scene and `items.parquet`.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
+[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `pakistan-flooding22` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

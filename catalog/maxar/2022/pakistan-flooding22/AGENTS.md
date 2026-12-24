@@ -1,59 +1,28 @@
 # AGENTS.md: Pakistan Flooding 2022, Maxar Open Data
 
-Every claim here is quoted from the upstream STAC or measured from it at build time.
+2,549 items from 63 acquisitions, 2019-11-29 to 2022-10-11, upstream event `pakistan-flooding22`. COG CRS: `EPSG:32642`, `EPSG:32643`.
+The item model, CRS rules and quirks shared by every Maxar event are in
+[the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
-## What this is
-
-2,549 STAC items for the `pakistan-flooding22` event of the Maxar Open Data Program.
-The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition. Asset hrefs point at the publisher's
-`s3://maxar-opendata` bucket, which serves range requests and CORS, so GDAL,
-rasterio and browsers read the COGs in place.
-
-License: CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0".
-
-## Query the item index
-
-`items.parquet` holds one row per item: `id`, `datetime`, `geometry` (footprint,
-EPSG:4326), `bbox`, the item properties, and `assets` as a struct. DuckDB reads it
-over HTTPS:
+## Scenes over a point
 
 ```sql
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/pakistan-flooding22/items.parquet')
-ORDER BY datetime DESC
-LIMIT 5;
+WHERE ST_Intersects(geometry, ST_Point(72.5237, 35.5557))
+ORDER BY datetime;
 ```
 
-To find scenes that cover a point, filter on the footprint:
-
-```sql
-INSTALL spatial; LOAD spatial;
-SELECT id, datetime
-FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/pakistan-flooding22/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(69.8098, 30.3259));
-```
-
-## Read a COG
+## Read the newest scene
 
 ```python
 import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/pakistan-flooding22/ard/43/031133213301/2019-11-29/1040010055A5E300-visual.tif") as src:
+with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/pakistan-flooding22/ard/43/031133212211/2022-10-11/105001002F4D9C00-visual.tif") as src:
     print(src.crs, src.shape, src.overviews(1))
 ```
 
-## Quirks
+## Particular to this event
 
-- The collection id is a lowercase form of the upstream event id. The upstream id is
-  kept verbatim in `odp:event_id` on the collection.
-- `datetime` was normalised to RFC 3339. Upstream Maxar items write it as
-  `2021-05-07 19:02:56Z`.
-- Item ids are `<catalog_id>-z<utm_zone>-<quadkey>`. Upstream ids are
-  `<utm_zone>/<quadkey>/<catalog_id>`. Group by `catalog_id` to get one acquisition.
-- Tiles are in the UTM zone in `proj:code` (for example `EPSG:32617`), not
-  EPSG:4326. Footprints in `geometry` are EPSG:4326.
-- The ARD masks carry the `metadata` role. The vector masks (`data-mask`,
-  `cloud-mask` and others) are GeoPackage, not cloud-native. The `*-raster`
-  masks are COGs.
-- Upstream items have no pre/post `phase` label. Compare `datetime` with the event
-  date yourself.
+- Check the asset key before you request it: `ms_analytic` is missing from some items.
+- Acquisitions span 2019 to 2022: filter on `datetime` to separate pre-event from post-event imagery.

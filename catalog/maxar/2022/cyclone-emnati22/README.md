@@ -4,64 +4,25 @@ Tropical Cyclone Emnati made landfall onto Madagascar on February 22, 2022, inun
 
 This collection holds 794 STAC items from 6 satellite acquisitions, captured between 2020-08-11 and 2022-02-28 by GE01 (482), WV02 (259), WV03 (53). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://maxar-opendata bucket's
-[LICENSE.TXT](https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Maxar Intelligence and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `105001001F17C100` | 2020-08-11 | GE01 | 0.50 | 125 |
+| `10300100C1AAE600` | 2021-06-30 | WV02 | 0.49 | 130 |
+| `1040010068610000` | 2021-06-30 | WV03 | 0.39 | 53 |
+| `10300100C2D81700` | 2021-07-11 | WV02 | 0.58 | 129 |
+| `10500100289B7E00` | 2021-12-05 | GE01 | 0.51 | 174 |
+| `105001002A31C400` | 2022-02-28 | GE01 | 0.52 | 183 |
 
-> Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0
+Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`.
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/cyclone-emnati22/items.parquet). [AGENTS.md](AGENTS.md) has queries.
 
-## Item index
+## License and source
 
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/cyclone-emnati22/items.parquet), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
-
-## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `cyclone-emnati22` |
-| Program | Maxar Open Data Program |
-| Items | 794 |
-| Acquisitions | 6 |
-| Acquired | 2020-08-11 to 2022-02-28 |
-| Satellites | GE01 (482), WV02 (259), WV03 (53) |
-
-Item assets, by how many items carry them:
-
-| Asset key | Items | Roles |
-|---|---|---|
-| `cloud-mask` | 794 | metadata |
-| `cloud-mask-raster` | 794 | metadata |
-| `cloud-shadow-mask` | 794 | metadata |
-| `data-mask` | 794 | metadata |
-| `ms-saturation-mask` | 794 | metadata |
-| `ms-saturation-mask-raster` | 794 | metadata |
-| `ms_analytic` | 794 | data |
-| `pan_analytic` | 794 | data |
-| `terrain-shadow-mask` | 794 | metadata |
-| `terrain-shadow-mask-raster` | 794 | metadata |
-| `visual` | 794 | visual |
-| `water-mask` | 794 | metadata |
-| `water-mask-raster` | 794 | metadata |
-
-## Provenance
-
-- Source: the [Maxar Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://maxar-opendata.s3.amazonaws.com/events/catalog.json](https://maxar-opendata.s3.amazonaws.com/events/catalog.json), event collection `cyclone-emnati22`.
-- Listed on AWS Open Data as [Maxar Open Data Program](https://registry.opendata.aws/maxar-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  It writes one item per scene and `items.parquet`.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
+[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `cyclone-emnati22` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

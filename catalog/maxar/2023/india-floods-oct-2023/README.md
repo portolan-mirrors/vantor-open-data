@@ -4,58 +4,25 @@ On October 4, 2023 a sudden cloudburst rainstorm caused the glacial South Lhonak
 
 This collection holds 51 STAC items from 6 satellite acquisitions, captured between 2022-03-07 and 2023-10-06 by WV02 (30), WV03 (12), GE01 (9). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://maxar-opendata bucket's
-[LICENSE.TXT](https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Maxar Intelligence and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `10300100CE36CE00` | 2022-03-07 | WV02 | 0.56 | 6 |
+| `10300100CE8D0400` | 2022-03-07 | WV02 | 0.49 | 9 |
+| `10300100CF621C00` | 2022-03-07 | WV02 | 0.46 | 6 |
+| `1040010073381800` | 2022-03-14 | WV03 | 0.37 | 12 |
+| `10300100E34B4D00` | 2023-02-07 | WV02 | 0.58 | 9 |
+| `1050010036A0EC00` | 2023-10-06 | GE01 | 0.49 | 9 |
 
-> Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0
+Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `data-mask` (33 of 51), `cloud-mask` (18 of 51), `cloud-mask-raster` (18 of 51), `cloud-shadow-mask` (18 of 51).
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/india-floods-oct-2023/items.parquet). [AGENTS.md](AGENTS.md) has queries.
 
-## Item index
+## License and source
 
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/india-floods-oct-2023/items.parquet), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
-
-## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `India-Floods-Oct-2023` |
-| Program | Maxar Open Data Program |
-| Items | 51 |
-| Acquisitions | 6 |
-| Acquired | 2022-03-07 to 2023-10-06 |
-| Satellites | WV02 (30), WV03 (12), GE01 (9) |
-
-Item assets, by how many items carry them:
-
-| Asset key | Items | Roles |
-|---|---|---|
-| `ms_analytic` | 51 | data |
-| `pan_analytic` | 51 | data |
-| `visual` | 51 | visual |
-| `data-mask` | 33 | data-mask, metadata |
-| `cloud-mask` | 18 | cloud, metadata |
-| `cloud-mask-raster` | 18 | cloud, cloud-shadow, metadata |
-| `cloud-shadow-mask` | 18 | cloud-shadow, metadata |
-
-## Provenance
-
-- Source: the [Maxar Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://maxar-opendata.s3.amazonaws.com/events/catalog.json](https://maxar-opendata.s3.amazonaws.com/events/catalog.json), event collection `India-Floods-Oct-2023`.
-- Listed on AWS Open Data as [Maxar Open Data Program](https://registry.opendata.aws/maxar-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  It writes one item per scene and `items.parquet`.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
+[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `India-Floods-Oct-2023` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

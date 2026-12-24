@@ -4,55 +4,22 @@ A landslide on August 3 in the mountain resort town of Shovi in Georgia has kill
 
 This collection holds 18 STAC items from 3 satellite acquisitions, captured between 2011-09-19 and 2023-08-08 by GE01 (13), WV03 (5). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://maxar-opendata bucket's
-[LICENSE.TXT](https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Maxar Intelligence and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `10504100013A2F00` | 2011-09-19 | GE01 | 0.49 | 4 |
+| `105001000A76A200` | 2017-06-27 | GE01 | 0.47 | 9 |
+| `104001008931FF00` | 2023-08-08 | WV03 | 0.38 | 5 |
 
-> Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/shovi-georgia-landslide-8aug23/items.parquet). [AGENTS.md](AGENTS.md) has queries.
 
-## Item index
+## License and source
 
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/shovi-georgia-landslide-8aug23/items.parquet), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
-
-## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `shovi-georgia-landslide-8Aug23` |
-| Program | Maxar Open Data Program |
-| Items | 18 |
-| Acquisitions | 3 |
-| Acquired | 2011-09-19 to 2023-08-08 |
-| Satellites | GE01 (13), WV03 (5) |
-
-Item assets, by how many items carry them:
-
-| Asset key | Items | Roles |
-|---|---|---|
-| `data-mask` | 18 | data-mask, metadata |
-| `ms_analytic` | 18 | data |
-| `pan_analytic` | 18 | data |
-| `visual` | 18 | visual |
-
-## Provenance
-
-- Source: the [Maxar Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://maxar-opendata.s3.amazonaws.com/events/catalog.json](https://maxar-opendata.s3.amazonaws.com/events/catalog.json), event collection `shovi-georgia-landslide-8Aug23`.
-- Listed on AWS Open Data as [Maxar Open Data Program](https://registry.opendata.aws/maxar-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  It writes one item per scene and `items.parquet`.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
+[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `shovi-georgia-landslide-8Aug23` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

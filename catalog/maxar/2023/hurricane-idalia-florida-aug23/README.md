@@ -4,55 +4,33 @@ Hurricane Idalia made landfall on Wednesday, August 30, 2023, as a Category 3 st
 
 This collection holds 677 STAC items from 14 satellite acquisitions, captured between 2017-10-20 and 2023-08-30 by WV03 (224), WV02 (223), GE01 (207), WV01 (23). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://maxar-opendata bucket's
-[LICENSE.TXT](https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Maxar Intelligence and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `105001000C7F2100` | 2017-10-20 | GE01 | 0.49 | 74 |
+| `105001000F069300` | 2018-03-21 | GE01 | 0.51 | 77 |
+| `103001008E94E400` | 2019-03-28 | WV02 | 0.49 | 75 |
+| `1040010061205400` | 2020-12-01 | WV03 | 0.35 | 31 |
+| `1050010027D71900` | 2021-10-25 | GE01 | 0.44 | 56 |
+| `10300100CF310800` | 2022-03-18 | WV02 | 0.53 | 50 |
+| `10300100D18C0D00` | 2022-04-12 | WV02 | 0.57 | 31 |
+| `1040010077338D00` | 2022-05-12 | WV03 | 0.37 | 63 |
+| `10300100D71DB500` | 2022-07-18 | WV02 | 0.54 | 48 |
+| `10300100DE2A5A00` | 2023-01-11 | WV02 | 0.58 | 19 |
+| `1040010080859100` | 2023-01-12 | WV03 | 0.34 | 50 |
+| `1040010081181200` | 2023-01-12 | WV03 | 0.37 | 39 |
+| `1040010081581C00` | 2023-01-12 | WV03 | 0.33 | 41 |
+| `10200100DEB4C800` | 2023-08-30 | WV01 | 0.64 | 23 |
 
-> Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (654 of 677).
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/hurricane-idalia-florida-aug23/items.parquet). [AGENTS.md](AGENTS.md) has queries.
 
-## Item index
+## License and source
 
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/hurricane-idalia-florida-aug23/items.parquet), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
-
-## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `Hurricane-Idalia-Florida-Aug23` |
-| Program | Maxar Open Data Program |
-| Items | 677 |
-| Acquisitions | 14 |
-| Acquired | 2017-10-20 to 2023-08-30 |
-| Satellites | WV03 (224), WV02 (223), GE01 (207), WV01 (23) |
-
-Item assets, by how many items carry them:
-
-| Asset key | Items | Roles |
-|---|---|---|
-| `data-mask` | 677 | data-mask, metadata |
-| `pan_analytic` | 677 | data |
-| `visual` | 677 | visual |
-| `ms_analytic` | 654 | data |
-
-## Provenance
-
-- Source: the [Maxar Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://maxar-opendata.s3.amazonaws.com/events/catalog.json](https://maxar-opendata.s3.amazonaws.com/events/catalog.json), event collection `Hurricane-Idalia-Florida-Aug23`.
-- Listed on AWS Open Data as [Maxar Open Data Program](https://registry.opendata.aws/maxar-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  It writes one item per scene and `items.parquet`.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
+[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `Hurricane-Idalia-Florida-Aug23` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

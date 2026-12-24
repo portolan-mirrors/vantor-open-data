@@ -4,58 +4,30 @@ Severe flooding in Italy's Emilia-Romagna region has forced the evacuation of mo
 
 This collection holds 245 STAC items from 11 satellite acquisitions, captured between 2015-05-28 and 2023-05-23 by GE01 (154), WV02 (73), WV03 (18). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://maxar-opendata bucket's
-[LICENSE.TXT](https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Maxar Intelligence and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `1050410012C31100` | 2015-05-28 | GE01 | 0.50 | 14 |
+| `1040010030544E00` | 2017-08-08 | WV03 | 0.34 | 4 |
+| `103005009DF96A00` | 2020-04-16 | WV02 | 0.47 | 14 |
+| `10300100BF164000` | 2021-05-20 | WV02 | 0.58 | 10 |
+| `10300100C48E0A00` | 2021-08-20 | WV02 | 0.50 | 15 |
+| `10300100C5C14E00` | 2021-08-26 | WV02 | 0.52 | 5 |
+| `104005003ADC5C00` | 2021-10-29 | WV03 | 0.37 | 14 |
+| `10300500CCF8B300` | 2022-05-21 | WV02 | 0.50 | 17 |
+| `1050010032B2A600` | 2023-04-06 | GE01 | 0.44 | 20 |
+| `10300500DDF89E00` | 2023-04-23 | WV02 | 0.54 | 12 |
+| `1050010033C95B00` | 2023-05-23 | GE01 | 0.66 | 120 |
 
-> Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0
+Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `data-mask` (244 of 245), `cloud-mask` (1 of 245), `cloud-mask-raster` (1 of 245), `cloud-shadow-mask` (1 of 245).
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/emilia-romagna-italy-flooding-may23/items.parquet). [AGENTS.md](AGENTS.md) has queries.
 
-## Item index
+## License and source
 
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/emilia-romagna-italy-flooding-may23/items.parquet), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
-
-## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `Emilia-Romagna-Italy-flooding-may23` |
-| Program | Maxar Open Data Program |
-| Items | 245 |
-| Acquisitions | 11 |
-| Acquired | 2015-05-28 to 2023-05-23 |
-| Satellites | GE01 (154), WV02 (73), WV03 (18) |
-
-Item assets, by how many items carry them:
-
-| Asset key | Items | Roles |
-|---|---|---|
-| `ms_analytic` | 245 | data |
-| `pan_analytic` | 245 | data |
-| `visual` | 245 | visual |
-| `data-mask` | 244 | data-mask, metadata |
-| `cloud-mask` | 1 | cloud, metadata |
-| `cloud-mask-raster` | 1 | cloud, cloud-shadow, metadata |
-| `cloud-shadow-mask` | 1 | cloud-shadow, metadata |
-
-## Provenance
-
-- Source: the [Maxar Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://maxar-opendata.s3.amazonaws.com/events/catalog.json](https://maxar-opendata.s3.amazonaws.com/events/catalog.json), event collection `Emilia-Romagna-Italy-flooding-may23`.
-- Listed on AWS Open Data as [Maxar Open Data Program](https://registry.opendata.aws/maxar-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  It writes one item per scene and `items.parquet`.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
+[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `Emilia-Romagna-Italy-flooding-may23` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

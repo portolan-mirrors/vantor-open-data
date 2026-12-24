@@ -4,60 +4,46 @@ A devastating magnitude 7.8 earthquake struck the Turkish province of Kahramanma
 
 This collection holds 2,115 STAC items from 76 satellite acquisitions, captured between 2021-02-28 and 2023-03-11 by WV02 (1615), WV03 (436), GE01 (58), WV01 (6). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://maxar-opendata bucket's
-[LICENSE.TXT](https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Maxar Intelligence and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `1040010067C49900` | 2021-02-28 | WV03 | 0.39 | 12 |
+| `10200100B5C3A800` | 2021-08-17 | WV01 | 0.52 | 6 |
+| `104001006D138700` | 2021-08-18 | WV03 | 0.36 | 4 |
+| `10500500F0DD9700` | 2021-09-09 | GE01 | 0.49 | 9 |
+| `10300500BFF94800` | 2021-09-27 | WV02 | 0.59 | 12 |
+| `10300500BFF94C00` | 2021-09-27 | WV02 | 0.51 | 4 |
+| `10300500BFF95000` | 2021-09-27 | WV02 | 0.58 | 17 |
+| `1040010077137900` | 2022-06-18 | WV03 | 0.37 | 12 |
+| `10300100D6740900` | 2022-07-20 | WV02 | 0.56 | 14 |
+| `10300100D6789800` | 2022-07-20 | WV02 | 0.55 | 8 |
+| `10300100D797E100` | 2022-07-26 | WV02 | 0.54 | 4 |
+| `10300100D76F1300` | 2022-08-05 | WV02 | 0.58 | 8 |
+| `10300100DB913300` | 2022-10-10 | WV02 | 0.52 | 9 |
+| `104001007DAE2D00` | 2022-10-17 | WV03 | 0.35 | 4 |
+| `104001007E564300` | 2022-10-17 | WV03 | 0.36 | 6 |
+| `10300100DC08C900` | 2022-10-31 | WV02 | 0.57 | 9 |
+| `10300100DD62DB00` | 2022-12-16 | WV02 | 0.57 | 13 |
+| `10300100DF6BFE00` | 2022-12-22 | WV02 | 0.51 | 9 |
+| `10300100DF069700` | 2022-12-27 | WV02 | 0.50 | 4 |
+| `10300100E0287700` | 2022-12-27 | WV02 | 0.49 | 14 |
+| `10300100DF1DB000` | 2023-01-02 | WV02 | 0.53 | 12 |
+| `10300100DFA9DD00` | 2023-01-02 | WV02 | 0.55 | 9 |
+| `104001008058CD00` | 2023-01-07 | WV03 | 0.37 | 7 |
+| `10300500D8F90C00` | 2023-01-18 | WV02 | 0.47 | 4 |
+| `10300100E1700300` | 2023-01-26 | WV02 | 0.66 | 9 |
 
-> Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0
+51 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+Every item has `data-mask`, `visual`. Not every item has `pan_analytic` (2,096 of 2,115), `ms_analytic` (2,090 of 2,115), `building-centroids` (19 of 2,115), `building-footprints` (19 of 2,115), `cloud-mask` (19 of 2,115), `cloud-mask-raster` (19 of 2,115), `cloud-shadow-mask` (19 of 2,115).
 
-## Item index
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/kahramanmaras-turkey-earthquake-23/items.parquet). [AGENTS.md](AGENTS.md) has queries.
 
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/kahramanmaras-turkey-earthquake-23/items.parquet), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
+## License and source
 
-## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `Kahramanmaras-turkey-earthquake-23` |
-| Program | Maxar Open Data Program |
-| Items | 2,115 |
-| Acquisitions | 76 |
-| Acquired | 2021-02-28 to 2023-03-11 |
-| Satellites | WV02 (1615), WV03 (436), GE01 (58), WV01 (6) |
-
-Item assets, by how many items carry them:
-
-| Asset key | Items | Roles |
-|---|---|---|
-| `data-mask` | 2,115 | data-mask, metadata |
-| `visual` | 2,115 | visual |
-| `pan_analytic` | 2,096 | data |
-| `ms_analytic` | 2,090 | data |
-| `building-centroids` | 19 | building-centroids, metadata |
-| `building-footprints` | 19 | building-footprints, metadata |
-| `cloud-mask` | 19 | cloud, metadata |
-| `cloud-mask-raster` | 19 | cloud, cloud-shadow, metadata |
-| `cloud-shadow-mask` | 19 | cloud-shadow, metadata |
-
-## Provenance
-
-- Source: the [Maxar Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://maxar-opendata.s3.amazonaws.com/events/catalog.json](https://maxar-opendata.s3.amazonaws.com/events/catalog.json), event collection `Kahramanmaras-turkey-earthquake-23`.
-- Listed on AWS Open Data as [Maxar Open Data Program](https://registry.opendata.aws/maxar-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  It writes one item per scene and `items.parquet`.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
+[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `Kahramanmaras-turkey-earthquake-23` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

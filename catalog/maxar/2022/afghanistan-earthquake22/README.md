@@ -4,55 +4,34 @@ On Wednesday, June 22, 2022, a 5.9 magnitude earthquake struck eastern Afghanist
 
 This collection holds 395 STAC items from 15 satellite acquisitions, captured between 2021-06-09 and 2022-06-27 by WV02 (234), WV03 (119), GE01 (42). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://maxar-opendata bucket's
-[LICENSE.TXT](https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Maxar Intelligence and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `10300100BFCFAF00` | 2021-06-09 | WV02 | 0.51 | 40 |
+| `10300100C028B900` | 2021-06-09 | WV02 | 0.47 | 50 |
+| `10300100C04CC000` | 2021-06-09 | WV02 | 0.57 | 40 |
+| `10300100C0C06900` | 2021-06-09 | WV02 | 0.53 | 18 |
+| `10300100C084CC00` | 2021-06-14 | WV02 | 0.57 | 50 |
+| `105001002998D400` | 2022-01-31 | GE01 | 0.42 | 9 |
+| `10400100737B8400` | 2022-02-04 | WV03 | 0.38 | 16 |
+| `1040010077468F00` | 2022-06-23 | WV03 | 0.37 | 20 |
+| `10400100777CAA00` | 2022-06-23 | WV03 | 0.35 | 20 |
+| `1040010077B01400` | 2022-06-23 | WV03 | 0.39 | 21 |
+| `10400100779DDF00` | 2022-06-24 | WV03 | 0.55 | 42 |
+| `105001002CB61600` | 2022-06-25 | GE01 | 0.59 | 21 |
+| `105001002CB9D600` | 2022-06-26 | GE01 | 0.50 | 12 |
+| `10300100D4928800` | 2022-06-27 | WV02 | 0.52 | 20 |
+| `10300100D5B4AB00` | 2022-06-27 | WV02 | 0.50 | 16 |
 
-> Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/afghanistan-earthquake22/items.parquet). [AGENTS.md](AGENTS.md) has queries.
 
-## Item index
+## License and source
 
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/afghanistan-earthquake22/items.parquet), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
-
-## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `afghanistan-earthquake22` |
-| Program | Maxar Open Data Program |
-| Items | 395 |
-| Acquisitions | 15 |
-| Acquired | 2021-06-09 to 2022-06-27 |
-| Satellites | WV02 (234), WV03 (119), GE01 (42) |
-
-Item assets, by how many items carry them:
-
-| Asset key | Items | Roles |
-|---|---|---|
-| `data-mask` | 395 | data-mask, metadata |
-| `ms_analytic` | 395 | data |
-| `pan_analytic` | 395 | data |
-| `visual` | 395 | visual |
-
-## Provenance
-
-- Source: the [Maxar Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://maxar-opendata.s3.amazonaws.com/events/catalog.json](https://maxar-opendata.s3.amazonaws.com/events/catalog.json), event collection `afghanistan-earthquake22`.
-- Listed on AWS Open Data as [Maxar Open Data Program](https://registry.opendata.aws/maxar-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  It writes one item per scene and `items.parquet`.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
+[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `afghanistan-earthquake22` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

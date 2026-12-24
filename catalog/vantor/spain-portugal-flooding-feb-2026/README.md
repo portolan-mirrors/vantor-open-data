@@ -4,50 +4,20 @@ Heavy rains in early 2026 caused severe flooding across Spain and Portugal.
 
 This collection holds one scene, captured on 2026-02-15 by WV02. The publisher labels it `post`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. This collection links its one scene in place as a collection asset. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://vantor-opendata bucket's
-[LICENSE.TXT](https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Vantor and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Phase |
+|---|---|---|---|---|
+| `103001012263FC00` | 2026-02-15 | WV02 | 0.83 | post |
 
-> Imagery © Vantor, CC BY-NC 4.0
+The collection carries the scene's COG itself: `thumbnail` (thumbnail), `visual` (data).
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
 
-## Contents
 
-| | |
-|---|---|
-| Event (upstream id) | `Spain-Portugal-Flooding-Feb-2026` |
-| Program | Vantor Open Data Program |
-| Scenes | 1 |
-| Acquisitions | 1 |
-| Acquired | 2026-02-15 to 2026-02-15 |
-| Satellites | WV02 (1) |
+## License and source
 
-The publisher's `phase` property marks each scene as `pre` or `post` event: 1 `post`.
-
-The scene's assets, which the collection carries itself:
-
-| Asset key | Scenes | Roles |
-|---|---|---|
-| `thumbnail` | 1 | thumbnail |
-| `visual` | 1 | data |
-
-## Provenance
-
-- Source: the [Vantor Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://vantor-opendata.s3.amazonaws.com/events/catalog.json](https://vantor-opendata.s3.amazonaws.com/events/catalog.json), event collection `Spain-Portugal-Flooding-Feb-2026`.
-- Listed on AWS Open Data as [Vantor Open Data Program](https://registry.opendata.aws/vantor-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  This event has one scene, so its COG is a collection asset and there are no items.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Vantor, CC BY-NC 4.0". The
+[root README](../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `Spain-Portugal-Flooding-Feb-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

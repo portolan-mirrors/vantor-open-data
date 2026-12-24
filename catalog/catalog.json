@@ -21,7 +21,7 @@
     "CC-BY-NC-4.0"
   ],
   "odp:non_commercial": true,
-  "updated": "2026-12-24T17:31:48Z",
+  "updated": "2026-12-24T16:26:32Z",
   "links": [
     {
       "rel": "self",
@@ -46,6 +46,12 @@
       "href": "./AGENTS.md",
       "type": "text/markdown",
       "title": "Catalog agent guide"
+    },
+    {
+      "rel": "icon",
+      "href": "./_assets/icon.png",
+      "type": "image/png",
+      "title": "Catalog icon: a generic imaging satellite, drawn for this mirror (not a Vantor or Maxar logo)"
     },
     {
       "rel": "child",

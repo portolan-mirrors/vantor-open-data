@@ -4,55 +4,46 @@ A strong magnitude 6.8 earthquake struck Morocco at 11:11 p.m. local time on Fri
 
 This collection holds 8,724 STAC items from 238 satellite acquisitions, captured between 2010-06-02 and 2023-09-11 by WV03 (4626), WV02 (2830), GE01 (1028), WV04 (240). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The s3://maxar-opendata bucket's
-[LICENSE.TXT](https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT) says its contents "are copyright
-Maxar Intelligence and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `1030050003F8D200` | 2010-06-02 | WV02 | 0.48 | 28 |
+| `1030010006CA6400` | 2010-08-26 | WV02 | 0.48 | 103 |
+| `103001000DA1E700` | 2011-08-26 | WV02 | 0.48 | 40 |
+| `103001001A7CAE00` | 2012-08-29 | WV02 | 0.48 | 43 |
+| `10300100295F5E00` | 2013-11-12 | WV02 | 0.47 | 120 |
+| `103001003B299500` | 2014-12-16 | WV02 | 0.47 | 104 |
+| `103001003B745200` | 2014-12-16 | WV02 | 0.47 | 111 |
+| `1040010006B2B200` | 2015-01-08 | WV03 | 0.32 | 93 |
+| `1050410012230300` | 2015-02-01 | GE01 | 0.47 | 16 |
+| `1030010053894200` | 2016-04-17 | WV02 | 0.47 | 74 |
+| `1050010007D50700` | 2017-01-20 | GE01 | 0.49 | 119 |
+| `10400100300A1900` | 2017-08-25 | WV03 | 0.34 | 41 |
+| `1030010076672300` | 2017-12-15 | WV02 | 0.49 | 117 |
+| `104001003659B000` | 2017-12-28 | WV03 | 0.37 | 30 |
+| `1040010037027600` | 2018-01-03 | WV03 | 0.34 | 16 |
+| `1040010037542B00` | 2018-01-03 | WV03 | 0.37 | 16 |
+| `104001003E687200` | 2018-06-28 | WV03 | 0.36 | 20 |
+| `104001003F7B9A00` | 2018-07-17 | WV03 | 0.38 | 97 |
+| `10400100406FA800` | 2018-07-23 | WV03 | 0.33 | 66 |
+| `1040010040D30400` | 2018-07-23 | WV03 | 0.34 | 71 |
+| `104001003FAD9700` | 2018-07-29 | WV03 | 0.36 | 65 |
+| `103001008244DA00` | 2018-08-09 | WV02 | 0.48 | 91 |
+| `1030010083A10700` | 2018-08-09 | WV02 | 0.49 | 96 |
+| `10400100405FEB00` | 2018-08-17 | WV03 | 0.34 | 96 |
+| `69ba0f63-4e24-41b8-bdac-7de80adc868c-inv` | 2018-08-20 | WV04 | 0.39 | 35 |
 
-> Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0
+213 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 
-## Item index
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/morocco-earthquake-sept-2023/items.parquet). [AGENTS.md](AGENTS.md) has queries.
 
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/morocco-earthquake-sept-2023/items.parquet), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
+## License and source
 
-## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `Morocco-Earthquake-Sept-2023` |
-| Program | Maxar Open Data Program |
-| Items | 8,724 |
-| Acquisitions | 238 |
-| Acquired | 2010-06-02 to 2023-09-11 |
-| Satellites | WV03 (4626), WV02 (2830), GE01 (1028), WV04 (240) |
-
-Item assets, by how many items carry them:
-
-| Asset key | Items | Roles |
-|---|---|---|
-| `data-mask` | 8,724 | data-mask, metadata |
-| `ms_analytic` | 8,724 | data |
-| `pan_analytic` | 8,724 | data |
-| `visual` | 8,724 | visual |
-
-## Provenance
-
-- Source: the [Maxar Open Data Program](https://vantor.com/company/open-data-program/) STAC catalog at
-  [https://maxar-opendata.s3.amazonaws.com/events/catalog.json](https://maxar-opendata.s3.amazonaws.com/events/catalog.json), event collection `Morocco-Earthquake-Sept-2023`.
-- Listed on AWS Open Data as [Maxar Open Data Program](https://registry.opendata.aws/maxar-open-data/).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  It writes one item per scene and `items.parquet`.
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository](https://github.com/portolan-mirrors/vantor-open-data#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
+[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `Morocco-Earthquake-Sept-2023` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
+mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).

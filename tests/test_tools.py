@@ -176,9 +176,34 @@ check("phases: collections and their guides before the catalogs above them",
       order[2] == ["catalog/v/e/collection.json", "catalog/v/e/README.md"])
 check("phases: root guides before the root catalog", order[3] == ["catalog/README.md"])
 check("phases: the root catalog last, alone", order[-1] == ["catalog/catalog.json"])
+deep = [Upload(Path("/x/versions/repo") / u.local, u.key, "x") for u in ups]
+order_deep = [[u.key for u in ph] for ph in phases(deep, Path("/x/versions/repo/catalog"))]
+check("phases: a 'versions' directory above the checkout changes nothing",
+      order_deep[-1] == ["catalog/catalog.json"] and order_deep[0] == order[0])
 check("phases: nothing lost or repeated", sorted(k for g in order for k in g) == sorted(u.key for u in ups))
 
 print()
+# --- doc-query guard ---------------------------------------------------------
+import test_doc_queries as dq  # noqa: E402
+
+doc = dq.CATALOG / "vantor" / "ev" / "AGENTS.md"
+good = ("INSTALL spatial; LOAD spatial;\nSELECT id, datetime, platform, assets.visual.href AS cog\n"
+        f"FROM read_parquet('{dq.PUBLIC}/vantor/ev/items.parquet')\n"
+        "WHERE ST_Intersects(geometry, ST_Point(-76.5, 4.25))\nORDER BY datetime;\n")
+check("doc queries: the generator's query over its own index runs", dq.generated_ok(doc, good))
+check("doc queries: another collection's index does not", not dq.generated_ok(doc, good.replace("/ev/", "/other/")))
+check("doc queries: anything added to it does not",
+      not dq.generated_ok(doc, good.replace("ORDER BY datetime;", "ORDER BY datetime; COPY (SELECT 1) TO 'x';")))
+check("doc queries: a stated row compares every column",
+      dq.stated_rows("id  cog\nA  https://x/a.tif\n") == [["A", "https://x/a.tif"]])
+
+# --- example point -----------------------------------------------------------
+from shapely.geometry import Point, shape  # noqa: E402
+
+u_shape = {"type": "Polygon", "coordinates": [[[0, 0], [3, 0], [3, 3], [2, 3], [2, 1], [1, 1], [1, 3], [0, 3], [0, 0]]]}
+pt = shape(u_shape).representative_point()
+check("example point: inside a concave footprint", shape(u_shape).intersects(Point(round(pt.x, 6), round(pt.y, 6))))
+
 if failures:
     raise SystemExit(f"{len(failures)} check(s) failed")
 print("OK: tooling checks pass")

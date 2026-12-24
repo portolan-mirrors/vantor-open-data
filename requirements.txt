@@ -7,3 +7,4 @@ geoparquet-io==1.8.0
 rasterio==1.5.2
 pillow==13.0.0
 numpy
+shapely==2.2.0

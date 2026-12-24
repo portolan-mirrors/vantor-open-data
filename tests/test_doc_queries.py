@@ -5,8 +5,13 @@ Each ```sql block in catalog/**/README.md and catalog/**/AGENTS.md reads a
 published URL (an items.parquet on data.source.coop, or the registry). This
 runs each one with DuckDB and fails when a block errors or returns no rows.
 When a block is followed by a ```text block of stated output, the first
-column of every stated row must appear in the result, so a stated result
-that the data no longer gives fails too.
+rows of the result must be the stated rows, every column, in order.
+
+Only the hand-written root guides (catalog/README.md, catalog/AGENTS.md)
+may hold free SQL. Every other guide is generated and carries upstream
+text, so its SQL blocks must be the generator's point query, exactly, over
+its own collection's index: anything else fails unrun. Each guide is also
+compared with its published copy, so the check covers what readers see.
 
 It needs the network and duckdb, so it runs on a schedule
 (.github/workflows/docs.yml), not on every pull request.
@@ -23,6 +28,42 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "catalog"
 FENCE = re.compile(r"```(\w+)\n(.*?)```", re.S)
+PUBLIC = "https://data.source.coop/portolan-mirrors/vantor-open-data"
+TRUSTED = {CATALOG / "README.md", CATALOG / "AGENTS.md"}
+NUM = r"-?\d{1,3}(?:\.\d{1,12})?"
+TEMPLATE = (r"INSTALL spatial; LOAD spatial;\n"
+            r"SELECT id, datetime, platform, assets\.visual\.href AS cog\n"
+            r"FROM read_parquet\('URL'\)\n"
+            rf"WHERE ST_Intersects\(geometry, ST_Point\({NUM}, {NUM}\)\)\n"
+            r"ORDER BY datetime;\n")
+
+
+def generated_ok(doc: Path, sql: str) -> bool:
+    """A generated guide's SQL is the point query over its own index."""
+    url = f"{PUBLIC}/{doc.parent.relative_to(CATALOG).as_posix()}/items.parquet"
+    return re.fullmatch(TEMPLATE.replace("URL", re.escape(url)), sql) is not None
+
+
+def cell(v) -> str:
+    """A result value as the guides print it."""
+    import datetime as dt
+    if isinstance(v, dt.datetime):
+        v = v.astimezone(dt.timezone.utc)
+        return v.strftime("%Y-%m-%d %H:%M:%S.") + f"{v.microsecond // 1000:03d}Z"
+    return str(v)
+
+
+def published(doc: Path) -> bytes | None:
+    import urllib.error
+    import urllib.request
+    url = f"{PUBLIC}/{doc.relative_to(CATALOG).as_posix()}"
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            return r.read()
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise
 
 
 def blocks(path: Path) -> list[tuple[str, str | None]]:
@@ -37,10 +78,9 @@ def blocks(path: Path) -> list[tuple[str, str | None]]:
     return out
 
 
-def stated_keys(text: str) -> list[str]:
-    """First column of each row of a stated output table, header skipped."""
-    rows = [line.split()[0] for line in text.strip().splitlines() if line.strip()]
-    return rows[1:]
+def stated_rows(text: str) -> list[list[str]]:
+    """The tokens of each row of a stated output table, header skipped."""
+    return [line.split() for line in text.strip().splitlines() if line.strip()][1:]
 
 
 def main() -> int:
@@ -57,11 +97,19 @@ def main() -> int:
     con.execute("INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;")
     ran = failed = 0
     for doc in docs:
+        rel = doc.relative_to(ROOT)
+        live = published(doc)
+        if live != doc.read_bytes():
+            failed += 1
+            print(f"FAIL  {rel}: the published copy {'is missing' if live is None else 'differs'}")
         for sql, stated in blocks(doc):
             if args.max and ran >= args.max:
                 break
             ran += 1
-            rel = doc.relative_to(ROOT)
+            if doc not in TRUSTED and not generated_ok(doc, sql):
+                failed += 1
+                print(f"FAIL  {rel}: not the generator's query; not run")
+                continue
             body = re.sub(r"^\s*(INSTALL|LOAD) \w+;\s*", "", sql, flags=re.M | re.I)
             try:
                 rows = con.execute(body).fetchall()
@@ -74,11 +122,12 @@ def main() -> int:
                 print(f"FAIL  {rel}: the query returned no rows")
                 continue
             if stated:
-                got = {str(r[0]) for r in rows}
-                missing = [k for k in stated_keys(stated) if k not in got]
-                if missing:
+                want = stated_rows(stated)
+                got = [" ".join(cell(v) for v in r).split() for r in rows[:len(want)]]
+                if got != want:
                     failed += 1
-                    print(f"FAIL  {rel}: stated rows not returned: {', '.join(missing)}")
+                    bad = next(i for i, w in enumerate(want) if i >= len(got) or got[i] != w)
+                    print(f"FAIL  {rel}: stated row {bad + 1} is not returned: {' '.join(want[bad])}")
                     continue
             print(f"ok    {rel}: {len(rows)} row(s)")
     print(f"\n{ran} SQL block(s), {failed} failing")

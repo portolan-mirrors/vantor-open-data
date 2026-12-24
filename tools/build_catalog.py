@@ -380,7 +380,9 @@ def event_text(ev: dict, upstream: dict) -> str:
             f"{PROGRAMS[ev['program']]['name']} imagery released for the event "
             f"`{ev['upstream_id']}`. The publisher gives no description of this event."
         )
-    return desc
+    # Upstream text is untrusted: a code fence in it would become a block
+    # that readers, and tests/test_doc_queries.py, take for ours.
+    return desc.replace("`" * 3, "'" * 3)
 
 
 def summarise(items: list[dict]) -> dict:
@@ -686,12 +688,14 @@ def acquisitions(items: list[dict]) -> list[dict]:
     rows = []
     for acq, its in groups.items():
         p = its[0]["properties"]
+        gsds = [g for i in its for g in [i["properties"].get("gsd") or i["properties"].get("pan_gsd")]
+                if isinstance(g, (int, float))]
         rows.append({
             "id": acq,
             "date": min(i["properties"]["datetime"] for i in its)[:10],
             "platform": p.get("platform") or "unknown",
             "phase": p.get("phase"),
-            "gsd": p.get("gsd") or p.get("pan_gsd"),
+            "gsd": (min(gsds), max(gsds)) if gsds else None,
             "items": len(its),
         })
     return sorted(rows, key=lambda r: (r["date"], r["id"]))
@@ -737,11 +741,13 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
         head = ["Acquisition", "Date", "Satellite", "GSD (m)"] + (["Phase"] if has_phase else []) + (["Items"] if tiles else [])
         out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
         for r in rows[:ACQ_ROWS]:
-            gsd = f"{r['gsd']:.2f}" if isinstance(r["gsd"], (int, float)) else ""
+            lo, hi = r["gsd"] or (None, None)
+            gsd = "" if lo is None else f"{lo:.2f}" if f"{lo:.2f}" == f"{hi:.2f}" else f"{lo:.2f}-{hi:.2f}"
             cells = [f"`{r['id']}`", r["date"], r["platform"], gsd] + ([r["phase"] or ""] if has_phase else [])
             out.append("| " + " | ".join(cells + ([f"{r['items']:,}"] if tiles else [])) + " |")
         if len(rows) > ACQ_ROWS:
-            out.append(f"\n{len(rows) - ACQ_ROWS} more acquisitions are in `items.parquet` (group by `catalog_id`).")
+            how = "group by `catalog_id`" if tiles else "one row each"
+            out.append(f"\n{len(rows) - ACQ_ROWS} more acquisitions are in `items.parquet` ({how}).")
         return "\n".join(out)
 
     event_date = coll.get("odp:event_date")
@@ -775,10 +781,12 @@ current by the daily sync. Report problems in the [issue tracker]({REPO}/issues)
     # A point inside the newest item's footprint, so the example returns
     # rows: the mean of its outer ring's vertices. tests/test_doc_queries.py
     # checks that it returns rows.
-    geom = newest["geometry"]
-    ring = geom["coordinates"][0] if geom["type"] == "Polygon" else geom["coordinates"][0][0]
-    ring = ring[:-1] if ring[0] == ring[-1] else ring
-    cx, cy = sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
+    from shapely.geometry import Point, shape
+    footprint = shape(newest["geometry"])
+    pt = footprint.representative_point()
+    cx, cy = round(pt.x, 6), round(pt.y, 6)
+    if not footprint.intersects(Point(cx, cy)):
+        raise ValueError(f"{coll['id']}: the example point is outside the newest footprint")
     crs = sorted({c for i in items for c in [i["properties"].get("proj:code"),
                                               *(a.get("proj:code") for a in i["assets"].values())] if c})
     crs_line = (f"COG CRS: {', '.join(f'`{c}`' for c in crs)}." if crs else
@@ -792,7 +800,7 @@ current by the daily sync. Report problems in the [issue tracker]({REPO}/issues)
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('{url}')
-WHERE ST_Intersects(geometry, ST_Point({cx:.4f}, {cy:.4f}))
+WHERE ST_Intersects(geometry, ST_Point({cx}, {cy}))
 ORDER BY datetime;
 ```
 
@@ -909,7 +917,8 @@ def build_groups(built: list[dict]) -> None:
         "`vantor-opendata.s3.amazonaws.com`.\n\nLicense: CC BY-NC 4.0, non-commercial only.\n\n"
         "## The item model, for every Vantor event\n\n"
         "- One item is one full acquisition strip. Its id is the upstream id.\n"
-        "- `visual` is the only image: an RGB COG in EPSG:4326 with roles `visual` and `data`. "
+        "- `visual` is the only image: an RGB COG in EPSG:4326, with roles `visual` and `data` on "
+        "an item, and role `data` where a one-scene event carries it as a collection asset. "
         "The publisher's band list, which it puts in the item properties, is moved to the asset's "
         "`eo:bands`.\n"
         "- `phase` (`pre` or `post`) is the publisher's label. `published` is when it released "
@@ -918,7 +927,8 @@ def build_groups(built: list[dict]) -> None:
         "Vantor and Maxar.\n\n"
         "## Quirks\n\n"
         "- A strip COG can be tens of GB. Read overviews or windows, never the whole file.\n"
-        "- Collection ids are lowercase upstream event ids; `odp:event_id` keeps the upstream id.\n"
+        "- Collection ids are slugs of the upstream event ids; `odp:event_id` keeps the exact "
+        "upstream id.\n"
         "- `odp:event_date` is the publisher's event date, normalised to RFC 3339; where the "
         "publisher's text was malformed it is kept in `odp:event_date_upstream`.\n\n"
         "## Events\n\n" + toc(vantor, vdir) + "\n",
@@ -980,7 +990,8 @@ def build_groups(built: list[dict]) -> None:
         "yourself; several events include imagery from years before.\n\n"
         "## Quirks\n\n"
         "- Upstream writes `datetime` as `2021-05-07 19:02:56Z`; it is normalised to RFC 3339.\n"
-        "- Collection ids are lowercase upstream event ids; `odp:event_id` keeps the upstream id.\n"
+        "- Collection ids are slugs of the upstream event ids (`Iceland-Volcano_Eruption-Dec-2023` "
+        "is `iceland-volcano-eruption-dec-2023`); `odp:event_id` keeps the exact upstream id.\n"
         "- The upstream item is linked from each item with `rel: derived_from`.\n",
         newest(maxar),
     )

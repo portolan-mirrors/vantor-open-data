@@ -20,7 +20,7 @@ WHERE ST_Intersects(geometry, ST_Point(85.59064, 28.251227))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/Nepal-Earthquake-Apr-2015/ard/45/031331102320/2023-10-25/10500100371C7600-visual.tif`
 
 ## Particular to this event

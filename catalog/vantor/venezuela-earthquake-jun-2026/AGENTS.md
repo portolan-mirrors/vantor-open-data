@@ -46,7 +46,7 @@ WHERE ST_Intersects(geometry, ST_Point(-68.19615, 10.480543))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://vantor-opendata.s3.amazonaws.com/events/Venezuela-Earthquake-Jun-2026/B1500011018A1110.tif`
 
 ## Particular to this event

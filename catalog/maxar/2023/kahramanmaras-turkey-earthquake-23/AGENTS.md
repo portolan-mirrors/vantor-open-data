@@ -46,7 +46,7 @@ WHERE ST_Intersects(geometry, ST_Point(36.404213, 36.105042))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/Kahramanmaras-turkey-earthquake-23/ard/37/031133210001/2023-03-11/10300100E49E8000-visual.tif`
 
 ## Particular to this event

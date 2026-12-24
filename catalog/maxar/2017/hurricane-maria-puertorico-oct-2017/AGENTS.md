@@ -21,7 +21,7 @@ WHERE ST_Intersects(geometry, ST_Point(-66.095166, 18.475295))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/Hurricane-Maria-PuertoRico-Oct-2017/ard/19/122002311321/2017-10-12/105001000C60ED00-visual.tif`
 
 ## Particular to this event

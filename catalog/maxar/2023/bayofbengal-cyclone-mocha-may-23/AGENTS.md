@@ -24,7 +24,7 @@ WHERE ST_Intersects(geometry, ST_Point(92.873912, 20.596523))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/BayofBengal-Cyclone-Mocha-May-23/ard/46/033111333101/2023-05-22/10300110E84B5A00-visual.tif`
 
 ## Particular to this event

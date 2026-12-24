@@ -218,7 +218,7 @@ with tempfile.TemporaryDirectory() as tmp:
     old, new = Path(tmp) / "old", Path(tmp) / "new"
     old.mkdir()
     new.mkdir()
-    (old / "AGENTS.md").write_text("The newest scene's COG, to open as the program guide shows:\n`https://x/old.tif`\n")
+    (old / "AGENTS.md").write_text("The newest listed scene's COG, to open as the program guide shows:\n`https://x/old.tif`\n")
     (new / "AGENTS.md").write_text("One scene, no example here.\n")
     built = [{"dir": old, "summary": {"end": "2025"}}, {"dir": new, "summary": {"end": "2026"}}]
     check("program COG example: read from tracked guides, no item JSON needed",

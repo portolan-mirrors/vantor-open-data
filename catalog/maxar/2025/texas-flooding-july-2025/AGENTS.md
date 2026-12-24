@@ -23,7 +23,7 @@ WHERE ST_Intersects(geometry, ST_Point(-99.436684, 29.987679))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/Texas-Flooding-July-2025/ard/14/031313312111/2025-07-09/1050010043672D00-visual.tif`
 
 ## Particular to this event

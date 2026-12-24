@@ -33,7 +33,7 @@ WHERE ST_Intersects(geometry, ST_Point(-82.640159, 28.826239))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/Hurricane-Idalia-Florida-Aug23/ard/17/031331100020/2023-08-30/10200100DEB4C800-visual.tif`
 
 ## Particular to this event

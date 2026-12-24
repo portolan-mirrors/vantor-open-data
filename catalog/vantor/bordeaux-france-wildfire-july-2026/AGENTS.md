@@ -27,7 +27,7 @@ WHERE ST_Intersects(geometry, ST_Point(-0.909737, 44.884797))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://vantor-opendata.s3.amazonaws.com/events/Bordeaux-France-Wildfire-July-2026/B150002101AF5610.tif`
 
 ## Particular to this event

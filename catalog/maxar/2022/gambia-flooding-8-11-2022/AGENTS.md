@@ -25,7 +25,7 @@ WHERE ST_Intersects(geometry, ST_Point(-16.570575, 13.450518))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/Gambia-flooding-8-11-2022/ard/28/033133031330/2022-08-13/104001007B1A7600-visual.tif`
 
 ## Particular to this event

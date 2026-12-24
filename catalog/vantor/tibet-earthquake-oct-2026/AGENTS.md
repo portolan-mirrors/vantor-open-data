@@ -25,7 +25,7 @@ WHERE ST_Intersects(geometry, ST_Point(92.063923, 31.44266))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://vantor-opendata.s3.amazonaws.com/events/Tibet-Earthquake-Oct-2026/B110001101732410.tif`
 
 ## Particular to this event

@@ -14,7 +14,7 @@ The item model, CRS rules and quirks shared by every Vantor event are in
 
 One scene, carried as a collection asset: there is no `items.parquet`.
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://vantor-opendata.s3.amazonaws.com/events/Spain-Portugal-Flooding-Feb-2026/103001012263FC00.tif`
 
 ## Particular to this event

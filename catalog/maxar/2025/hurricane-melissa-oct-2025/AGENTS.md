@@ -46,7 +46,7 @@ WHERE ST_Intersects(geometry, ST_Point(-76.481204, 21.001095))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/Hurricane-Melissa-Oct-2025/ard/18/033111302223/2025-11-09/10400100B1A8E900-visual.tif`
 
 ## Particular to this event

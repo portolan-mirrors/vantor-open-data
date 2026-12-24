@@ -784,7 +784,7 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
 {acq_table(acqs)}
 
 {asset_line}
-{"[AGENTS.md](AGENTS.md) gives its href." if single else f"Every item is a row of [`items.parquet`]({url}); [AGENTS.md](AGENTS.md) has queries."}
+{("[AGENTS.md](AGENTS.md) gives its href." if listed else "") if single else f"Every item is a row of [`items.parquet`]({url}); [AGENTS.md](AGENTS.md) has queries."}
 
 ## License and source
 
@@ -817,7 +817,7 @@ ORDER BY datetime;
 
 """
     # Only a COG the bucket listing shows: the program guides reuse it.
-    cog_line = (f"The newest scene's COG, to open as the program guide shows:\n"
+    cog_line = (f"The newest listed scene's COG, to open as the program guide shows:\n"
                 f"`{listed[-1]['assets']['visual']['href']}`\n") if listed else ""
     quirks = []
     if partial:
@@ -899,7 +899,7 @@ def newest(entries: list[dict]) -> str:
     return max(e["coll"]["updated"] for e in entries)
 
 
-NEWEST_COG = re.compile(r"The newest scene's COG, to open as the program guide shows:\n`(https://[^`]+)`")
+NEWEST_COG = re.compile(r"The newest listed scene's COG, to open as the program guide shows:\n`(https://[^`]+)`")
 
 
 def newest_visual(built: list[dict]) -> str | None:

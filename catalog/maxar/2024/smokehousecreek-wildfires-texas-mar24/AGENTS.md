@@ -35,7 +35,7 @@ WHERE ST_Intersects(geometry, ST_Point(-100.806249, 36.010534))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/SmokeHouseCreek-Wildfires-Texas-Mar24/ard/14/031133211131/2024-03-04/1050010039625600-visual.tif`
 
 ## Particular to this event

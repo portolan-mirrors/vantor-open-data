@@ -21,7 +21,7 @@ WHERE ST_Intersects(geometry, ST_Point(-119.410255, 49.987128))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/McDougallCreekWildfire-BC-Canada-Aug-23/ard/11/013331213123/2022-07-14/105001002D3C0200-visual.tif`
 
 ## Particular to this event

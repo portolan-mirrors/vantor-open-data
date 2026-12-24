@@ -29,7 +29,7 @@ WHERE ST_Intersects(geometry, ST_Point(-175.20046, -21.333888))
 ORDER BY datetime;
 ```
 
-The newest scene's COG, to open as the program guide shows:
+The newest listed scene's COG, to open as the program guide shows:
 `https://maxar-opendata.s3.amazonaws.com/events/tonga-volcano21/ard/01/300222122101/2022-01-18/10400100718A2000-visual.tif`
 
 ## Particular to this event

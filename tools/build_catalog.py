@@ -798,7 +798,9 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
             out.append("| " + " | ".join(cells + ([f"{r['items']:,}"] if tiles else [])) + " |")
         if len(rows) > ACQ_ROWS:
             how = "group by `catalog_id`" if tiles else "one row each"
-            out.append(f"\n{len(rows) - ACQ_ROWS} more acquisitions are in `items.parquet` ({how}).")
+            more = len(rows) - ACQ_ROWS
+            out.append(f"\n{plural(more, 'more acquisition')} "
+                       f"{'is' if more == 1 else 'are'} in `items.parquet` ({how}).")
         return "\n".join(out)
 
     event_date = coll.get("odp:event_date")
@@ -806,7 +808,7 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
     if event_date:
         before = [r for r in acqs if utc(r["time"]) < utc(event_date)]
         timing = (f"The publisher dates the event {event_date[:10]}; {len(before)} of the "
-                  f"{plural(len(acqs), 'acquisition')} predate it.")
+                  f"{plural(len(acqs), 'acquisition')} {'predates' if len(before) == 1 else 'predate'} it.")
     # The description's first paragraph is the publisher's account; the
     # second opens with this collection's counts, then program-wide text that
     # the program README states once.

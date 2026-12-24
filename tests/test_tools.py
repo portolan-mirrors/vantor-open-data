@@ -251,6 +251,17 @@ q = event_quirks({}, c, day, [])
 check("quirks: a post scene earlier on the event day is counted, alone and singular",
       has(q, "1 acquisition labelled `post` predates"))
 
+# --- slug clashes --------------------------------------------------------------
+from sync import slug_clash  # noqa: E402
+
+drc = {"upstream_id": "DRC-Ebola-May-2026", "slug": "drc-ebola-may-2026"}
+check("slug clash: an underscore twin of an existing event is refused",
+      slug_clash({"upstream_id": "DRC_Ebola-May-2026", "slug": "drc-ebola-may-2026"}, [drc]) is not None)
+check("slug clash: an unrelated new event proceeds",
+      slug_clash({"upstream_id": "Peru-Flood-2027", "slug": "peru-flood-2027"}, [drc]) is None)
+check("slug clash: two new events sharing a slug, the second is refused",
+      slug_clash({"upstream_id": "X_Y", "slug": "x-y"}, [drc, {"upstream_id": "X-Y", "slug": "x-y"}]) is not None)
+
 if failures:
     raise SystemExit(f"{len(failures)} check(s) failed")
 print("OK: tooling checks pass")

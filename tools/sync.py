@@ -188,7 +188,7 @@ def new_event_entry(program: str, event: str, snapshot: Path) -> dict:
     return {
         "upstream_id": event,
         "program": program,
-        "slug": build.safe_component(lowered, "collection id"),
+        "slug": build.safe_component(lowered.replace("_", "-"), "collection id"),
         "title": title,
         "year": guess_year(event, upstream.get("odp:event_date"), latest),
         "hazard": hazard,

@@ -828,6 +828,12 @@ ORDER BY datetime;
     if span >= 2:
         quirks.append(f"Acquisitions span {acqs[0]['date'][:4]} to {acqs[-1]['date'][:4]}: filter on "
                       "`datetime` to separate pre-event from post-event imagery.")
+    if event_date:
+        early_post = [r for r in acqs if r["phase"] == "post" and r["date"] < event_date[:10]]
+        if early_post:
+            quirks.append(f"{len(early_post)} acquisitions labelled `post` predate the publisher's event date "
+                          f"({event_date[:10]}), the first on {early_post[0]['date']}: decide on "
+                          "`datetime`, not on `phase` alone.")
     if coll.get("odp:event_date_upstream"):
         quirks.append(f"The publisher wrote the event date as `{coll['odp:event_date_upstream']}`; "
                       f"`odp:event_date` holds it as `{coll['odp:event_date']}`.")

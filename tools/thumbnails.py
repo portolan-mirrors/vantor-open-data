@@ -54,19 +54,24 @@ def candidates(coll_dir: Path) -> list[str]:
     if not items:  # single-scene collection: the COG is a collection asset
         return [a["href"] for a in coll["assets"].values() if a["type"].startswith("image/tiff")]
 
+    def acquisition(it: dict) -> str:
+        # Maxar ARD tiles share a catalog_id per acquisition; a Vantor item is
+        # one whole acquisition and has no catalog_id.
+        return it["properties"].get("catalog_id") or it["id"]
+
     def score(it: dict) -> tuple:
         p = it["properties"]
         bands = it["assets"].get("visual", {}).get("eo:bands") or []
         return (
             p.get("phase") == "post",
             len(bands) != 1,  # WorldView-1 visual tiles are panchromatic
-            p.get("catalog_id", it["id"]) == latest_acq,
+            acquisition(it) == latest_acq,
             p.get("tile:data_area", 0) * (1 - p.get("tile:clouds_percent", 0) / 100),
             -(p.get("eo:cloud_cover") or 0),
             p["datetime"],
         )
 
-    latest_acq = max(items, key=lambda it: it["properties"]["datetime"])["properties"].get("catalog_id")
+    latest_acq = acquisition(max(items, key=lambda it: it["properties"]["datetime"]))
     items.sort(key=score, reverse=True)
     return [it["assets"]["visual"]["href"] for it in items[:25] if "visual" in it["assets"]]
 
@@ -133,6 +138,8 @@ def thumbnail(coll_dir: Path, force: bool) -> str:
         except (rasterio.errors.RasterioIOError, ValueError, IndexError) as exc:
             print(f"warn   {coll_dir.name}: {href}: {exc}", file=sys.stderr)
             continue
+        if not crops:
+            continue  # all nodata or uniform: not a usable candidate
         for score, img in crops:
             if best is None or score > best[0]:
                 best = (score, img, href)
@@ -149,11 +156,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--workers", type=int, default=8)
-    parser.add_argument("--only", help="one collection id")
+    parser.add_argument("--only", help="comma-separated collection ids")
     args = parser.parse_args()
     dirs = sorted(p.parent for p in CATALOG.glob("**/collection.json"))
     if args.only:
-        dirs = [d for d in dirs if d.name == args.only]
+        wanted = set(args.only.split(","))
+        dirs = [d for d in dirs if d.name in wanted]
     with ThreadPoolExecutor(args.workers) as pool:
         results = list(pool.map(lambda d: thumbnail(d, args.force), dirs))
     for line in results:

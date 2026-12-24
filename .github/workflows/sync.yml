@@ -1,0 +1,163 @@
+name: sync
+
+# Bring the catalog level with upstream once a day. tools/sync.py lists both
+# upstream buckets (about 270 anonymous list calls), compares a hash of each
+# event's STAC JSON with tools/upstream_state.json, and stops there when
+# nothing changed. Otherwise it crawls and rebuilds only the changed or new
+# events, archives their outgoing items.parquet under versions/, gates the
+# result and publishes it. A second job commits the tracked metadata.
+#
+# Both programs release imagery within days of a disaster, with no fixed
+# schedule, so the check runs daily.
+
+on:
+  schedule:
+    - cron: "41 7 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Rebuild and gate, upload nothing"
+        type: boolean
+        default: false
+      force:
+        description: "Rebuild every event, changed or not"
+        type: boolean
+        default: false
+      events:
+        description: "Comma-separated upstream event ids to rebuild anyway"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# One writer at a time: a manual run and the schedule must not interleave.
+concurrency:
+  group: catalog-write
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      published: ${{ steps.run.outputs.published }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      - name: Install the build, the gates and boto3
+        run: |
+          python -m pip install 'rashid>=0.5.2,<0.6.0' boto3 -r requirements.txt
+          npm install --global stac-node-validator@2.0.0
+
+      # Source Cooperative's bucket is reached by assuming the role it has
+      # approved for the portolan-mirrors org, as firms-catalog does. GitHub
+      # mints the token per job, so there is no stored key.
+      - name: Assume the Source Cooperative write role
+        if: ${{ !inputs.dry_run }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
+          role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
+          aws-region: us-west-2
+
+      - name: Sync
+        id: run
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          FORCE: ${{ inputs.force }}
+          EVENTS: ${{ inputs.events }}
+        run: |
+          set -euo pipefail
+          mode=--publish
+          [ "$DRY_RUN" = "true" ] && mode=--dry-run
+          extra=()
+          [ "$FORCE" = "true" ] && extra+=(--force)
+          [ -n "$EVENTS" ] && extra+=(--events "$EVENTS")
+          status=0
+          python tools/sync.py "$mode" "${extra[@]}" \
+            --snapshot "$RUNNER_TEMP/upstream" --summary "$RUNNER_TEMP/summary.json" || status=$?
+          published=$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["published"]).lower())' "$RUNNER_TEMP/summary.json")
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+          # The tracked files the run changed: collection.json and docs of the
+          # rebuilt events, the subcatalogs, the root, the event table and the
+          # state. The item JSON, items.parquet and archives are gitignored.
+          git ls-files --modified --others --exclude-standard > "$RUNNER_TEMP/changed.txt"
+          tar -czf "$RUNNER_TEMP/metadata.tgz" -T "$RUNNER_TEMP/changed.txt"
+          cat "$RUNNER_TEMP/summary.json" >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Keep the published metadata for the commit job
+        if: ${{ always() && steps.run.outputs.published == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: metadata
+          path: |
+            ${{ runner.temp }}/metadata.tgz
+            ${{ runner.temp }}/summary.json
+          retention-days: 30
+
+  # A separate job with write access to the repository and no cloud
+  # credentials. If it fails, the bucket is ahead of git, and the next sync
+  # refuses to publish until the artifact above is committed.
+  commit:
+    needs: sync
+    if: ${{ always() && needs.sync.outputs.published == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: metadata
+          path: ${{ runner.temp }}/metadata
+      - name: Commit the published metadata
+        run: |
+          set -euo pipefail
+          tar -xzf "$RUNNER_TEMP/metadata/metadata.tgz"
+          git add -A catalog tools/events.yaml tools/upstream_state.json
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          events=$(python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); print(", ".join(s["changed"] + s["new"]) or "state only")' "$RUNNER_TEMP/metadata/summary.json")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "sync: rebuild ${events}" -m "Published by the sync workflow, run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
+          git push
+
+  # One open issue collects failures: the first opens it, later ones comment.
+  report-failure:
+    needs: [sync, commit]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Sync workflow failing"
+          num=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" -R "$GITHUB_REPOSITORY" --body "Failed again: $RUN"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" \
+              --body "The scheduled sync failed: $RUN. The run log names the events that rolled back; see README, How this mirror stays current."
+          fi

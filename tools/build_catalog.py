@@ -15,14 +15,20 @@ and, untracked by git (they go to the bucket only):
     <collection>/<item-id>/<item-id>.json                  one item per scene
     <collection>/items.parquet                             stac-geoparquet mirror
 
-The root catalog/catalog.json, README.md and AGENTS.md are hand-written and
-are not touched here.
+The root catalog/catalog.json, README.md and AGENTS.md are hand-written. The
+build only sets the root's `updated` to the newest collection `updated`.
+
+With --events, only those events are rebuilt from the snapshot. The
+subcatalogs are always regenerated, from every collection.json on disk, so a
+partial rebuild (tools/sync.py) leaves the other collections as they were.
+An event in tools/events.yaml that the snapshot lacks keeps its last build.
+An upstream event that tools/events.yaml lacks is reported, not built.
 
 Every asset href points at the publisher's own bucket. No imagery is copied.
 
 Usage (portolan-cli's Python has stac_geoparquet, geoparquet_io and pyarrow):
     ~/.local/share/uv/tools/portolan-cli/bin/python tools/build_catalog.py \
-        --snapshot ../work/upstream
+        --snapshot ../work/upstream [--events ID,ID]
 """
 from __future__ import annotations
 
@@ -107,9 +113,6 @@ HOST = {
     "email": CONTACT,
 }
 
-# The sync time of the snapshot being built, set in main().
-UPDATED = {"at": None}
-
 STANDARD_MASK_ROLES = {"data-mask", "cloud", "cloud-shadow", "water-mask", "saturation", "terrain-shadow"}
 
 
@@ -130,17 +133,26 @@ def rfc3339(value: str) -> str:
     return text
 
 
+SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+
+
+def safe_component(value: str, what: str) -> str:
+    """An upstream-controlled id that is about to become a path component."""
+    if not SAFE_ID.match(value) or ".." in value:
+        raise SystemExit(f"refusing unsafe {what} {value!r}: not a single plain path component")
+    return value
+
+
 def item_id(program: str, upstream: dict) -> str:
     if program == "vantor":
-        return upstream["id"]
+        return safe_component(upstream["id"], "item id")
     p = upstream["properties"]
     # Upstream ids are "<utm zone>/<quadkey>/<catalog id>". The quadkey grid is
     # per UTM zone, so the zone stays in the id.
-    return f"{p['catalog_id']}-z{p['utm_zone']}-{p['quadkey']}"
+    return safe_component(f"{p['catalog_id']}-z{p['utm_zone']}-{p['quadkey']}", "item id")
 
 
 ASSET_DESCRIPTIONS = {
-    "visual": "Display-ready RGB image (red, green, blue bands, see eo:bands), the asset to show on a map.",
     "pan_analytic": "Panchromatic image, one band. The finest-resolution analytic asset of the tile.",
     "ms_analytic": "Multispectral image. eo:bands lists the bands, which differ by satellite.",
     "data-mask": "Polygons of the part of the tile that holds valid image data, as GeoPackage.",
@@ -152,6 +164,13 @@ def asset_description(key: str, asset: dict) -> str | None:
     """A one-line description, built from the key and the upstream title."""
     if asset.get("description"):
         return asset["description"]
+    if key == "visual":
+        bands = asset.get("eo:bands") or []
+        if len(bands) == 1:
+            return "Display-ready panchromatic image, one band, the asset to show on a map."
+        if len(bands) == 3:
+            return "Display-ready RGB image, three bands (see eo:bands), the asset to show on a map."
+        return "Display-ready image, the asset to show on a map."
     if key in ASSET_DESCRIPTIONS:
         return ASSET_DESCRIPTIONS[key]
     title = asset.get("title") or key
@@ -185,10 +204,31 @@ def load_sizes(snap: Path, program: str) -> dict[str, int]:
     """Object sizes from the bucket listing the crawler wrote."""
     sizes = {}
     path = snap / program / "sizes.tsv"
+    if not path.exists():
+        print(f"note   no {path}; item assets get no file:size", file=sys.stderr)
+        return sizes
     for line in path.read_text().splitlines():
-        url, size = line.rsplit("\t", 1)
+        url, size = line.split("\t")[:2]
         sizes[unquote(url)] = int(size)
     return sizes
+
+
+def load_source_updated(snap: Path, program: str) -> dict[str, str]:
+    """The newest LastModified of each event's STAC JSON in the bucket listing:
+    when the publisher last touched the event's metadata."""
+    out: dict[str, str] = {}
+    path = snap / program / "sizes.tsv"
+    if not path.exists():
+        return out
+    for line in path.read_text().splitlines():
+        cols = line.split("\t")
+        if len(cols) < 4 or not cols[0].endswith(".json") or "/events/" not in cols[0]:
+            continue
+        event = unquote(cols[0]).split("/events/", 1)[1].split("/", 1)[0]
+        stamp = cols[3].replace(".000Z", "Z")
+        if stamp > out.get(event, ""):
+            out[event] = stamp
+    return out
 
 
 def upgrade_projection(obj: dict) -> None:
@@ -225,6 +265,7 @@ def normalise_item(program: str, slug: str, href: str, upstream: dict, sizes: di
         if key in props:
             props[key] = rfc3339(props[key])
     props["license"] = LICENSE
+    props["keywords"] = list(dict.fromkeys([*(props.get("keywords") or []), *NC_KEYWORDS]))
     if "platform" not in props and props.get("vehicle_name"):
         # Vantor items name the satellite in vehicle_name only. Copy it to the
         # STAC common `platform` field so one query works across both programs.
@@ -242,9 +283,6 @@ def normalise_item(program: str, slug: str, href: str, upstream: dict, sizes: di
             del a["eo:bands"]  # some upstream ARD items carry an empty list, invalid in eo v1.0
         upgrade_projection(a)
         move_classes(a)
-        desc = asset_description(key, a)
-        if desc:
-            a["description"] = desc
         if a.get("type") == "image/jpg":
             a["type"] = "image/jpeg"
         assets[key] = a
@@ -252,6 +290,10 @@ def normalise_item(program: str, slug: str, href: str, upstream: dict, sizes: di
         # eo v1.0 allows eo:bands on assets only. Vantor puts the RGB band list
         # in the item properties; it describes the visual COG.
         assets["visual"].setdefault("eo:bands", props.pop("eo:bands"))
+    for key, a in assets.items():
+        desc = asset_description(key, a)
+        if desc:
+            a["description"] = desc
     if not any("data" in a["roles"] for a in assets.values()) and "visual" in assets:
         # Vantor items carry only the RGB visual COG. It is the primary data.
         assets["visual"]["roles"] = ["visual", "data"]
@@ -351,7 +393,44 @@ def collection_title(ev: dict) -> str:
     return f"{t}, {PROGRAMS[ev['program']]['short']} Open Data"
 
 
-def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int]) -> dict:
+def collection_dir(ev: dict) -> Path:
+    safe_component(ev["slug"], "collection id")
+    if ev["program"] == "vantor":
+        return CATALOG / "vantor" / ev["slug"]
+    return CATALOG / "maxar" / str(ev["year"]) / ev["slug"]
+
+
+def version_assets(coll_dir: Path) -> dict:
+    """Archived item indexes: the ones collection.json already lists, plus any
+    tools/sync.py staged under versions/ in this run."""
+    assets = {}
+    path = coll_dir / "collection.json"
+    previous = json.loads(path.read_text()) if path.exists() else {}
+    for key, a in previous.get("assets", {}).items():
+        if key.startswith("version-"):
+            assets[key] = a
+    for archived in sorted((coll_dir / "versions").glob("items-*.parquet")):
+        label = archived.stem[len("items-"):]
+        key = f"version-{label}"
+        if key in assets:
+            continue
+        assets[key] = {
+            "href": f"./versions/{archived.name}",
+            "type": PARQUET,
+            "title": f"Item index, version of {label}",
+            "description": f"items.parquet as extracted on {label}, kept unchanged when a later "
+            "sync replaced it.",
+            "roles": ["archive", "metadata"],
+            "file:size": archived.stat().st_size,
+            "file:checksum": multihash(archived),
+        }
+        if previous.get("odp:source_updated"):
+            assets[key]["odp:source_updated"] = previous["odp:source_updated"]
+    return dict(sorted(assets.items()))
+
+
+def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int],
+                     source_updated: str | None = None) -> dict:
     program = ev["program"]
     prog = PROGRAMS[program]
     src = snap / program / ev["upstream_id"]
@@ -360,18 +439,16 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
     if not rows:
         raise SystemExit(f"{ev['upstream_id']}: no items in snapshot")
 
-    if program == "vantor":
-        coll_dir = CATALOG / "vantor" / ev["slug"]
-        depth = 2
-    else:
-        coll_dir = CATALOG / "maxar" / str(ev["year"]) / ev["slug"]
-        depth = 3
+    coll_dir = collection_dir(ev)
+    depth = 2 if program == "vantor" else 3
     root_href = "../" * depth + "catalog.json"
+    versions = version_assets(coll_dir)
 
-    # Clear stale generated items, keep tracked files.
+    # Clear stale generated item directories. Keep tracked files, the
+    # thumbnail and archived versions.
     if coll_dir.exists():
         for child in coll_dir.iterdir():
-            if child.is_dir():
+            if child.is_dir() and child.name != "versions":
                 shutil.rmtree(child)
     coll_dir.mkdir(parents=True, exist_ok=True)
 
@@ -395,7 +472,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         for item in items:
             write_json(coll_dir / item["id"] / f"{item['id']}.json", item)
         # Cheap correctness guard: one item JSON per upstream item, nothing else.
-        written = sum(1 for p in coll_dir.glob("*/*.json"))
+        written = sum(1 for p in coll_dir.glob("*/*.json") if p.parent.name != "versions")
         if written != len(rows):
             raise SystemExit(f"{ev['upstream_id']}: wrote {written} items for {len(rows)} upstream")
         write_items_parquet(items, parquet)
@@ -468,6 +545,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
             "file:size": parquet.stat().st_size,
             "file:checksum": multihash(parquet),
         }
+    assets.update(versions)
 
     summaries = {
         "platform": sorted(s["platforms"]),
@@ -527,9 +605,20 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
     }
     if upstream.get("odp:event_date"):
         coll["odp:event_date"] = upstream["odp:event_date"]
+    if source_updated:
+        # When the publisher last changed this event's STAC JSON, from the
+        # bucket listing. `updated` is the time of the last sync.
+        coll["odp:source_updated"] = source_updated
     write_json(coll_dir / "collection.json", coll)
     write_collection_docs(coll_dir, ev, coll, s, upstream, items)
-    return {"ev": ev, "coll": coll, "summary": s, "dir": coll_dir}
+    return entry(ev, coll, coll_dir)
+
+
+def entry(ev: dict, coll: dict, coll_dir: Path) -> dict:
+    """What the subcatalog tables need from one collection."""
+    n = sum(1 for link in coll["links"] if link["rel"] == "item") or 1
+    start, end = coll["extent"]["temporal"]["interval"][0]
+    return {"ev": ev, "coll": coll, "dir": coll_dir, "summary": {"n": n, "start": start, "end": end}}
 
 
 def sample_query(coll_dir: Path) -> str:
@@ -541,7 +630,9 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
     prog = PROGRAMS[ev["program"]]
     url = sample_query(coll_dir)
     first = items[0]
-    data_key = next(k for k, a in first["assets"].items() if "data" in a["roles"])
+    # Every item of both programs has `visual`, so the examples use it.
+    data_key = "visual"
+    single = "items" not in coll["assets"]
     asset_keys = collections.Counter(k for i in items for k in i["assets"])
     asset_rows = "\n".join(
         f"| `{k}` | {v:,} | {', '.join(next(i['assets'][k]['roles'] for i in items if k in i['assets']))} |"
@@ -582,9 +673,9 @@ Commercial use needs separate terms from Vantor. The collection declares
 | Acquired | {s['start'][:10]} to {s['end'][:10]} |
 | Satellites | {fmt_platforms(s['platforms'])} |
 {phase_line}
-Item assets, by how many items carry them:
+{"The scene's assets, which the collection carries itself:" if single else "Item assets, by how many items carry them:"}
 
-| Asset key | Items | Roles |
+| Asset key | {"Scenes" if single else "Items"} | Roles |
 |---|---|---|
 {asset_rows}
 
@@ -593,11 +684,14 @@ Item assets, by how many items carry them:
 - Source: the [{prog['name']}]({prog['producer']['url']}) STAC catalog at
   [{prog['root']}]({prog['root']}), event collection `{ev['upstream_id']}`.
 - Listed on AWS Open Data as [{prog['name']}]({prog['aws']}).
-- The STAC metadata was crawled on {coll['updated'][:10]} by
+- The STAC metadata is crawled by
   [`tools/crawl_upstream.py`]({REPO}/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`]({REPO}/blob/main/tools/build_catalog.py). The build makes
-  asset hrefs absolute, normalises datetimes to RFC 3339, gives each item a data role,
-  and writes `items.parquet`. It copies no imagery.
+  [`tools/build_catalog.py`]({REPO}/blob/main/tools/build_catalog.py); `updated` in
+  `collection.json` records the last sync. The build makes asset hrefs absolute,
+  normalises datetimes to RFC 3339 and gives each scene a data role.
+  {"This event has one scene, so its COG is a collection asset and there are no items." if single else "It writes one item per scene and `items.parquet`."}
+  It copies no imagery. A daily job adds new scenes and events, see the
+  [repository]({REPO}#how-this-mirror-stays-current).
 - Report a problem in the [issue tracker]({REPO}/issues).
 """
     (coll_dir / "README.md").write_text(readme)
@@ -642,7 +736,7 @@ Every claim here is quoted from the upstream STAC or measured from it at build t
 
 ## What this is
 
-{s['n']:,} STAC items for the `{ev['upstream_id']}` event of the {prog['name']}.
+{"One scene" if single else f"{s['n']:,} STAC items"} for the `{ev['upstream_id']}` event of the {prog['name']}.
 The imagery is {prog['format']}. Asset hrefs point at the publisher's
 `{prog['bucket']}` bucket, which serves range requests and CORS, so GDAL,
 rasterio and browsers read the COGs in place.
@@ -667,10 +761,11 @@ with rasterio.open("{first['assets'][data_key]['href']}") as src:
     if ev["program"] == "maxar":
         agents += """- Item ids are `<catalog_id>-z<utm_zone>-<quadkey>`. Upstream ids are
   `<utm_zone>/<quadkey>/<catalog_id>`. Group by `catalog_id` to get one acquisition.
-- Tiles are in the UTM zone in `proj:epsg`, not EPSG:4326. Footprints in
-  `geometry` are EPSG:4326.
-- The ARD masks (`data-mask`, `cloud-mask` and others) are GeoPackage sidecars with
-  the `metadata` role. They are not cloud-native vector files.
+- Tiles are in the UTM zone in `proj:code` (for example `EPSG:32617`), not
+  EPSG:4326. Footprints in `geometry` are EPSG:4326.
+- The ARD masks carry the `metadata` role. The vector masks (`data-mask`,
+  `cloud-mask` and others) are GeoPackage, not cloud-native. The `*-raster`
+  masks are COGs.
 - Upstream items have no pre/post `phase` label. Compare `datetime` with the event
   date yourself.
 """
@@ -684,7 +779,7 @@ with rasterio.open("{first['assets'][data_key]['href']}") as src:
 
 
 def group_catalog(path: Path, cid: str, title: str, description: str, root_href: str,
-                  children: list[tuple[str, str]], readme: str, agents: str) -> None:
+                  children: list[tuple[str, str]], readme: str, agents: str, updated: str) -> None:
     doc = {
         "type": "Catalog",
         "stac_version": "1.1.0",
@@ -695,7 +790,7 @@ def group_catalog(path: Path, cid: str, title: str, description: str, root_href:
         "license": LICENSE,
         "keywords": ["disaster response", "satellite imagery", *NC_KEYWORDS],
         "odp:non_commercial": True,
-        "updated": UPDATED["at"],
+        "updated": updated,
         "links": [
             {"rel": "root", "href": root_href, "type": JSON},
             {"rel": "parent", "href": "../catalog.json", "type": JSON},
@@ -722,6 +817,15 @@ def toc(built: list[dict], base: Path) -> str:
     return "\n".join(rows)
 
 
+def year_span(entries: list[dict]) -> str:
+    years = sorted({e["ev"]["year"] for e in entries})
+    return str(years[0]) if len(years) == 1 else f"{years[0]} to {years[-1]}"
+
+
+def newest(entries: list[dict]) -> str:
+    return max(e["coll"]["updated"] for e in entries)
+
+
 def build_groups(built: list[dict]) -> None:
     vantor = [b for b in built if b["ev"]["program"] == "vantor"]
     maxar = [b for b in built if b["ev"]["program"] == "maxar"]
@@ -732,10 +836,10 @@ def build_groups(built: list[dict]) -> None:
     )
 
     vdir = CATALOG / "vantor"
-    vtitle = "Vantor Open Data Program events, 2026"
+    vtitle = f"Vantor Open Data Program events, {year_span(vantor)}"
     vdesc = (
         f"The {len(vantor)} events the Vantor Open Data Program has released since the company "
-        "renamed itself from Maxar, each a collection of full-strip Cloud-Optimized GeoTIFFs "
+        "changed its name from Maxar, each a collection of full-strip Cloud-Optimized GeoTIFFs "
         f"linked in place from `s3://vantor-opendata`. {nc} Imagery © Vantor."
     )
     group_catalog(
@@ -745,10 +849,12 @@ def build_groups(built: list[dict]) -> None:
         "## License\n\nCC BY-NC 4.0, non-commercial only. Credit: \"Imagery © Vantor, CC BY-NC 4.0\".\n\n"
         f"## Provenance\n\nCrawled from [{PROGRAMS['vantor']['root']}]({PROGRAMS['vantor']['root']}). "
         f"See the [repository]({REPO}) for the build.\n",
-        f"# AGENTS.md: {vtitle}\n\nOne collection per event, newest first. Each collection has "
-        "`items.parquet`, a stac-geoparquet index of its items. Items carry a `phase` (`pre`/`post`) "
+        f"# AGENTS.md: {vtitle}\n\nOne collection per event, newest first. Each collection with "
+        "more than one scene has `items.parquet`, a stac-geoparquet index of its items; a "
+        "one-scene event carries its COG as a collection asset. Items carry a `phase` (`pre`/`post`) "
         "label from the publisher. Every COG href points at `vantor-opendata.s3.amazonaws.com`.\n\n"
         "License: CC BY-NC 4.0, non-commercial only.\n\n## Events\n\n" + toc(vantor, vdir) + "\n",
+        newest(vantor),
     )
 
     mdir = CATALOG / "maxar"
@@ -775,8 +881,9 @@ def build_groups(built: list[dict]) -> None:
             "collection has `items.parquet`. Items are Maxar ARD tiles; group by `catalog_id` for "
             "one acquisition.\n\nLicense: CC BY-NC 4.0, non-commercial only.\n\n## Events\n\n"
             + toc(evs, ydir) + "\n",
+            newest(evs),
         )
-    mtitle = "Maxar Open Data Program events, 2015 to 2025"
+    mtitle = f"Maxar Open Data Program events, {year_span(maxar)}"
     total = sum(b["summary"]["n"] for b in maxar)
     mdesc = (
         f"The {len(maxar)} events of the legacy Maxar Open Data Program, from before the company "
@@ -792,47 +899,104 @@ def build_groups(built: list[dict]) -> None:
         f"[{PROGRAMS['maxar']['root']}]({PROGRAMS['maxar']['root']}). See the [repository]({REPO}).\n",
         f"# AGENTS.md: {mtitle}\n\nOne subcatalog per event year, one collection per event. "
         "Items are Maxar ARD tiles cut to a quadkey grid in UTM; each has `pan_analytic`, "
-        "`ms_analytic` (most), `visual` COGs and GeoPackage masks.\n\nLicense: CC BY-NC 4.0, "
-        "non-commercial only.\n",
+        "`ms_analytic` (most), `visual` COGs, and masks as GeoPackage and COG.\n\nLicense: "
+        "CC BY-NC 4.0, non-commercial only.\n",
+        newest(maxar),
     )
+
+
+def upstream_events(snap: Path) -> dict[str, set[str]]:
+    """Event ids each upstream root catalog lists, from the snapshot."""
+    out = {}
+    for program in PROGRAMS:
+        path = snap / program / "catalog.json"
+        if not path.exists():
+            continue
+        root = json.loads(path.read_text())
+        out[program] = {
+            link["href"].rstrip("/").split("/")[-2] for link in root["links"] if link["rel"] == "child"
+        }
+    return out
+
+
+def load_events() -> list[dict]:
+    return yaml.safe_load((ROOT / "tools" / "events.yaml").read_text())["events"]
+
+
+def run(snapshot: Path, wanted: set[str] | None = None) -> int:
+    """Rebuild the wanted events (all in the snapshot when None), then the
+    subcatalogs and the root's `updated`. Returns how many were rebuilt."""
+    events = load_events()
+    known = {ev["upstream_id"] for ev in events}
+    if wanted and wanted - known:
+        raise SystemExit(f"not in tools/events.yaml: {', '.join(sorted(wanted - known))}")
+
+    for program, ids in upstream_events(snapshot).items():
+        for new in sorted(ids - known):
+            print(f"notice upstream {program} event {new} is not in tools/events.yaml; "
+                  "tools/sync.py adds new events", flush=True)
+
+    builder = Builder(snapshot)
+    rebuilt = 0
+    for ev in events:
+        if wanted is not None and ev["upstream_id"] not in wanted:
+            continue
+        if not (snapshot / ev["program"] / ev["upstream_id"] / "items.jsonl").exists():
+            if wanted is not None:
+                raise SystemExit(f"{ev['upstream_id']}: not in the snapshot")
+            print(f"notice {ev['upstream_id']} is not in the snapshot; keeping its last build", flush=True)
+            continue
+        builder.build(ev)
+        rebuilt += 1
+    finish(events)
+    return rebuilt
+
+
+class Builder:
+    """Builds single events from one snapshot, loading each listing once."""
+
+    def __init__(self, snapshot: Path):
+        self.snapshot = snapshot
+        self.crawled_at = json.loads((snapshot / "crawl.json").read_text())["crawled_at"]
+        self.sizes: dict[str, dict[str, int]] = {}
+        self.source: dict[str, dict[str, str]] = {}
+
+    def build(self, ev: dict) -> dict:
+        p = ev["program"]
+        if p not in self.sizes:
+            self.sizes[p] = load_sizes(self.snapshot, p)
+            self.source[p] = load_source_updated(self.snapshot, p)
+        b = build_collection(ev, self.snapshot, self.crawled_at, self.sizes[p],
+                             self.source[p].get(ev["upstream_id"]))
+        print(f"ok  {p}/{ev['slug']}: {b['summary']['n']} items", flush=True)
+        return b
+
+
+def finish(events: list[dict]) -> None:
+    """Regenerate the subcatalogs and the root's `updated` from every
+    collection.json on disk, rebuilt in this run or not."""
+    entries = []
+    for ev in events:
+        path = collection_dir(ev) / "collection.json"
+        if path.exists():
+            entries.append(entry(ev, json.loads(path.read_text()), path.parent))
+    build_groups(entries)
+    root_path = CATALOG / "catalog.json"
+    root = json.loads(root_path.read_text())
+    root["updated"] = newest(entries)
+    for link in root["links"]:
+        if link["rel"] == "child":  # titles follow the generated subcatalogs
+            link["title"] = json.loads((CATALOG / link["href"]).read_text())["title"]
+    write_json(root_path, root)
+    print(f"the catalog lists {len(entries)} collection(s)")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--snapshot", required=True, type=Path)
-    parser.add_argument("--only", help="build one upstream event id (for testing)")
+    parser.add_argument("--events", help="comma-separated upstream event ids to rebuild (default: all in the snapshot)")
     args = parser.parse_args()
-
-    events = yaml.safe_load((ROOT / "tools" / "events.yaml").read_text())["events"]
-    crawl = json.loads((args.snapshot / "crawl.json").read_text())
-    crawled_at = crawl["crawled_at"]
-    UPDATED["at"] = crawled_at
-    sizes: dict[str, dict[str, int]] = {}
-    built = []
-    for ev in events:
-        if args.only and ev["upstream_id"] != args.only:
-            continue
-        if ev["program"] not in sizes:
-            sizes[ev["program"]] = load_sizes(args.snapshot, ev["program"])
-        b = build_collection(ev, args.snapshot, crawled_at, sizes[ev["program"]])
-        print(f"ok  {ev['program']}/{ev['slug']}: {b['summary']['n']} items", flush=True)
-        built.append(b)
-    if not args.only:
-        got = collections.Counter(b["ev"]["program"] for b in built)
-        for p in PROGRAMS:
-            children = sum(
-                1 for link in json.loads((args.snapshot / p / "catalog.json").read_text())["links"]
-                if link["rel"] == "child"
-            )
-            if got[p] != children:
-                raise SystemExit(f"{p}: built {got[p]} events, upstream lists {children}")
-        build_groups(built)
-        # The hand-written root records the same sync time as everything below it.
-        root_path = CATALOG / "catalog.json"
-        root = json.loads(root_path.read_text())
-        root["updated"] = crawled_at
-        write_json(root_path, root)
-        print(f"built {len(built)} collections, {sum(b['summary']['n'] for b in built):,} items")
+    run(args.snapshot, set(args.events.split(",")) if args.events else None)
     return 0
 
 

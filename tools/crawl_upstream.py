@@ -11,7 +11,8 @@ one directory per event under the snapshot directory:
 
     <snapshot>/<program>/<event-id>/collection.json   the upstream event collection
     <snapshot>/<program>/<event-id>/items.jsonl       one upstream item per line
-    <snapshot>/<program>/sizes.tsv                    object URL and size, from a bucket listing
+    <snapshot>/<program>/sizes.tsv                    object URL, size, ETag, LastModified (bucket listing)
+    <snapshot>/crawl.json                             crawl start time and the events crawled
 
 Each line of items.jsonl is {"href": <absolute item URL>, "item": <item JSON>}.
 The absolute URL is kept because the asset hrefs in the legacy Maxar items are
@@ -20,7 +21,10 @@ relative to it.
 Nothing is copied except STAC JSON. The imagery stays where it is.
 
 Usage:
-    python3 tools/crawl_upstream.py --snapshot ../work/upstream [--workers 16]
+    python3 tools/crawl_upstream.py --snapshot ../work/upstream [--workers 16] [--events A,B] [--resume]
+
+Every run refreshes the events it is given. --resume skips events already in
+the snapshot, to finish a crawl that was interrupted.
 """
 from __future__ import annotations
 
@@ -61,32 +65,50 @@ def fetch_json(url: str, attempts: int = 5) -> dict:
     raise RuntimeError("unreachable")
 
 
+def fetch_bytes(url: str, attempts: int = 5) -> bytes:
+    for attempt in range(attempts):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                return resp.read()
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == attempts - 1:
+                raise
+            time.sleep(2**attempt)
+    raise RuntimeError("unreachable")
+
+
 def list_sizes(root_url: str, out: Path) -> int:
-    """Write "<url>\t<bytes>" for every object under events/ in the bucket.
+    """Write "<url>\t<bytes>\t<etag>\t<last-modified>" for every object under
+    events/ in the bucket.
 
     One anonymous ListObjectsV2 call per 1,000 keys. The sizes become
-    file:size on the item assets, so nobody has to HEAD 150,000 COGs.
+    file:size on the item assets, so nobody has to HEAD 150,000 COGs, and
+    the ETags of the STAC JSON are what tools/sync.py compares to find changes.
     """
     bucket_url = root_url.split("/events/")[0]
     ns = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
     token = None
     count = 0
-    with out.open("w") as fh:
+    tmp = out.with_suffix(".tmp")
+    with tmp.open("w") as fh:
         while True:
             query = "list-type=2&prefix=events/&max-keys=1000"
             if token:
                 query += "&continuation-token=" + urllib.parse.quote(token, safe="")
-            req = urllib.request.Request(f"{bucket_url}/?{query}", headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                tree = ET.fromstring(resp.read())
+            tree = ET.fromstring(fetch_bytes(f"{bucket_url}/?{query}"))
             for obj in tree.findall("s3:Contents", ns):
                 key = obj.findtext("s3:Key", namespaces=ns)
                 size = obj.findtext("s3:Size", namespaces=ns)
-                fh.write(f"{bucket_url}/{urllib.parse.quote(key)}\t{size}\n")
+                etag = (obj.findtext("s3:ETag", namespaces=ns) or "").strip('"')
+                modified = obj.findtext("s3:LastModified", namespaces=ns) or ""
+                fh.write(f"{bucket_url}/{urllib.parse.quote(key)}\t{size}\t{etag}\t{modified}\n")
                 count += 1
             if tree.findtext("s3:IsTruncated", namespaces=ns) != "true":
-                return count
+                break
             token = tree.findtext("s3:NextContinuationToken", namespaces=ns)
+    tmp.rename(out)
+    return count
 
 
 def links(doc: dict, base: str, rel: str) -> list[str]:
@@ -118,43 +140,69 @@ def crawl_event(collection_url: str, pool: ThreadPoolExecutor) -> tuple[dict, li
     return event, items
 
 
+def event_id_of(collection_url: str) -> str:
+    return collection_url.rstrip("/").split("/")[-2]
+
+
+def write_event(out: Path, event: dict, items: list[dict]) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "collection.json").write_text(json.dumps(event, indent=1))
+    tmp = out / "items.jsonl.tmp"
+    with tmp.open("w") as fh:
+        for row in items:
+            fh.write(json.dumps(row, separators=(",", ":")) + "\n")
+    tmp.rename(out / "items.jsonl")
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def crawl(snapshot: Path, pool: ThreadPoolExecutor, events: set[str] | None = None,
+          resume: bool = False, list_buckets: bool = True) -> list[str]:
+    """Crawl the roots and the chosen events (all when None). Returns the
+    event ids crawled. Writes crawl.json last, so its time is the time of a
+    crawl that finished."""
+    started = now()
+    crawled = []
+    for program, root_url in ROOTS.items():
+        root = fetch_json(root_url)
+        out_root = snapshot / program
+        out_root.mkdir(parents=True, exist_ok=True)
+        (out_root / "catalog.json").write_text(json.dumps(root, indent=1))
+        if list_buckets:
+            n = list_sizes(root_url, out_root / "sizes.tsv")
+            print(f"listed {program}: {n} objects", flush=True)
+        for collection_url in links(root, root_url, "child"):
+            event_id = event_id_of(collection_url)
+            if events is not None and event_id not in events:
+                continue
+            out = out_root / event_id
+            if resume and (out / "items.jsonl").exists():
+                print(f"skip   {program}/{event_id} (already crawled, --resume)")
+                continue
+            event, items = crawl_event(collection_url, pool)
+            write_event(out, event, items)
+            crawled.append(event_id)
+            print(f"ok     {program}/{event_id}: {len(items)} items", flush=True)
+    # The sync time, written to `updated` on the rebuilt collections
+    # (PORTO-CORE-057). It is the start of the crawl, the oldest moment any
+    # crawled document could be from.
+    (snapshot / "crawl.json").write_text(json.dumps({"crawled_at": started, "events": sorted(crawled)}) + "\n")
+    return crawled
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--snapshot", required=True, type=Path)
     parser.add_argument("--workers", type=int, default=16)
-    parser.add_argument("--only", help="crawl one event id only")
+    parser.add_argument("--events", help="comma-separated event ids to crawl (default: all)")
+    parser.add_argument("--resume", action="store_true",
+                        help="skip events already in the snapshot, to finish an interrupted crawl")
     args = parser.parse_args()
-
+    wanted = set(args.events.split(",")) if args.events else None
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        for program, root_url in ROOTS.items():
-            root = fetch_json(root_url)
-            out_root = args.snapshot / program
-            out_root.mkdir(parents=True, exist_ok=True)
-            (out_root / "catalog.json").write_text(json.dumps(root, indent=1))
-            if not args.only:
-                n = list_sizes(root_url, out_root / "sizes.tsv")
-                print(f"listed {program}: {n} objects", flush=True)
-            for collection_url in links(root, root_url, "child"):
-                event_id = collection_url.rstrip("/").split("/")[-2]
-                if args.only and event_id != args.only:
-                    continue
-                out = out_root / event_id
-                if (out / "items.jsonl").exists() and not args.only:
-                    print(f"skip   {program}/{event_id} (already crawled)")
-                    continue
-                event, items = crawl_event(collection_url, pool)
-                out.mkdir(parents=True, exist_ok=True)
-                (out / "collection.json").write_text(json.dumps(event, indent=1))
-                tmp = out / "items.jsonl.tmp"
-                with tmp.open("w") as fh:
-                    for row in items:
-                        fh.write(json.dumps(row, separators=(",", ":")) + "\n")
-                tmp.rename(out / "items.jsonl")
-                print(f"ok     {program}/{event_id}: {len(items)} items", flush=True)
-    # The sync time, written to `updated` on every collection (PORTO-CORE-057).
-    if not args.only:
-        stamp = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-        (args.snapshot / "crawl.json").write_text(json.dumps({"crawled_at": stamp}) + "\n")
+        crawl(args.snapshot, pool, wanted, args.resume)
     return 0
 
 

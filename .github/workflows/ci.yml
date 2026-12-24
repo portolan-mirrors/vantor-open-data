@@ -4,9 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    # Weekly: catch upstream changes (new events, new scenes) as a diff.
-    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
@@ -45,12 +42,13 @@ jobs:
           python tools/crawl_upstream.py --snapshot "$RUNNER_TEMP/upstream" --workers 16
           python tools/build_catalog.py --snapshot "$RUNNER_TEMP/upstream"
 
-      # Upstream drift shows here: new events, new scenes, changed metadata.
-      # It does not fail the run; rebuild and commit to take it.
+      # Upstream changes since the last sync show here as a diff. The sync
+      # workflow takes them; this does not fail the run. Sync times alone
+      # (`updated`) differ on every rebuild and are left out.
       - name: Report drift from the tracked tree
         run: |
-          git diff --stat -- catalog/ | tail -5
-          git diff --quiet -- catalog/ || echo "::warning::the rebuilt catalog differs from the tracked tree"
+          git diff -I '"updated":' --stat -- catalog/ | tail -5
+          git diff -I '"updated":' --quiet -- catalog/ || echo "::warning::the rebuilt catalog differs from the tracked tree beyond sync times"
 
       - name: Catalog gates
         run: python3 tests/run_all.py

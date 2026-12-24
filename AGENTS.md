@@ -95,9 +95,10 @@ archives the outgoing `items.parquet` before replacing it.
 ```bash
 PY=~/.local/share/uv/tools/portolan-cli/bin/python   # or the venv of Build
 git pull    # the working tree must be level with main
+RUN=../work/sync-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$RUN"   # a fresh directory per run
 eval "$(~/.cargo/bin/source-coop creds --format env)"
 env -u AWS_PROFILE $PY tools/sync.py --publish --config catalog.publish.gateway.yaml \
-  --summary ../work/sync-summary.json
+  --snapshot "$RUN/upstream" --summary "$RUN/summary.json"
 ```
 
 That rebuilds what changed upstream. To rebuild everything on purpose, add
@@ -110,18 +111,36 @@ commit job does: `catalog/`, `tools/events.yaml` and
 `tools/upstream_state.json` together. Until that lands on `main`, the
 scheduled sync refuses to publish. If it says `false` and the run printed
 that the working tree was restored, nothing was uploaded: fix the cause and
-rerun. If an upload failed partway, the tree is left as built; rerun the
-same command, which reuses what already landed, then commit.
-
-A change to the hand-written files only goes out with a narrowed publish,
-never a bare one: a bare publish walks the gitignored item JSON and
-`items.parquet` too, and an old local copy would overwrite a newer one.
+rerun. If an upload failed partway, the tree is left as built and a plain
+rerun would refuse it as uncommitted. Retry that exact upload, which skips
+what already landed and then records the state, and commit:
 
 ```bash
-printf 'catalog.json\nREADME.md\nAGENTS.md\n' > ../work/only.txt
+env -u AWS_PROFILE $PY tools/sync.py --finish --config catalog.publish.gateway.yaml \
+  --snapshot "$RUN/upstream" --summary "$RUN/summary.json"
+```
+
+In CI the snapshot is gone, so a partial upload is retried by the next
+scheduled run: it detects the same events, reuses an archive that already
+landed when its bytes match, and republishes. If the published root itself
+moved ahead of `main`, that run stops instead; commit the failed run's
+`metadata` artifact first.
+
+A change to the hand-written files under `catalog/` goes out with a
+narrowed publish, never a bare one: a bare publish walks the gitignored item
+JSON and `items.parquet` too, and an old local copy would overwrite a newer
+one.
+
+```bash
+mkdir -p ../work && printf 'catalog.json\nREADME.md\nAGENTS.md\n' > ../work/only.txt
 env -u AWS_PROFILE $PY tools/publish.py --config catalog.publish.gateway.yaml \
   --only-from ../work/only.txt --confirm
 ```
+
+An edit to `tools/events.yaml` (a title, a hazard, a year) changes generated
+collections: commit it, then rebuild those events with `tools/sync.py
+--publish --events <upstream ids>`. That run also takes any other event that
+changed upstream.
 
 A bare `tools/publish.py --config catalog.publish.gateway.yaml --confirm`
 is for the first publication only.

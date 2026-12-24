@@ -1,0 +1,209 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "typhoon-gezani-feb-2026",
+  "title": "Typhoon Gezani Feb 2026, Vantor Open Data",
+  "description": "Cyclone Gezani made landfall on February 10, 2026 near the city of Toamasina, Madagascar. Early estimates have 75% of buildings destroyed.\n\nThis collection holds 8 STAC items from 8 satellite acquisitions, captured between 2025-04-09 and 2026-02-15 by LG05 (2), LG02 (1), LG03 (1), LG04 (1), LG06 (1), WV02 (1), WV03 (1). The publisher labels 3 as `post`-event and 5 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "tropical cyclone",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Vantor Open Data Program",
+    "2026",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Vantor",
+      "description": "Formerly Maxar Technologies. Releases pre- and post-event satellite imagery of sudden-onset disasters through its Open Data Program, and is the copyright holder and licensor.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "vantor",
+  "odp:event_id": "Typhoon-Gezani-Feb-2026",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          35.3204773,
+          -24.51409782485032,
+          49.5000011,
+          -17.5
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2025-04-09T06:49:50.411043Z",
+          "2026-02-15T04:16:25.999651Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "LG02",
+      "LG03",
+      "LG04",
+      "LG05",
+      "LG06",
+      "WV02",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.34,
+      "maximum": 0.81
+    },
+    "phase": [
+      "post",
+      "pre"
+    ]
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 95405,
+      "file:checksum": "1220a4d4b58a65cbfeaf492c37b46ab17bbe08b8e257431a47f4459f0516cbe61499"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (8 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 29663,
+      "file:checksum": "12205fb76e1332373c287fdcf2682b7bc66f6c7578479248eb0152c58b52716e5885"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://vantor-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/vantor-opendata.s3.amazonaws.com/events/Typhoon-Gezani-Feb-2026/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Vantor Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Typhoon-Gezani-Feb-2026/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100A4305600/10400100A4305600.json",
+      "type": "application/geo+json",
+      "title": "2025-04-09 WV03 10400100A4305600"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001102F60700/B120001102F60700.json",
+      "type": "application/geo+json",
+      "title": "2026-01-04 LG02 B120001102F60700"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101A36400/B150001101A36400.json",
+      "type": "application/geo+json",
+      "title": "2026-01-04 LG05 B150001101A36400"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101B05900/B150001101B05900.json",
+      "type": "application/geo+json",
+      "title": "2026-01-16 LG05 B150001101B05900"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110002C910/B13000110002C910.json",
+      "type": "application/geo+json",
+      "title": "2026-02-02 LG03 B13000110002C910"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001100D2AF10/B160001100D2AF10.json",
+      "type": "application/geo+json",
+      "title": "2026-02-08 LG06 B160001100D2AF10"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010122291A00/1030010122291A00.json",
+      "type": "application/geo+json",
+      "title": "2026-02-12 WV02 1030010122291A00"
+    },
+    {
+      "rel": "item",
+      "href": "./B140001100103610/B140001100103610.json",
+      "type": "application/geo+json",
+      "title": "2026-02-15 LG04 B140001100103610"
+    }
+  ],
+  "odp:source_updated": "2026-02-27T22:45:07Z"
+}

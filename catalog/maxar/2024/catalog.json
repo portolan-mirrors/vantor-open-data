@@ -1,0 +1,128 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+  ],
+  "id": "maxar-events-2024",
+  "title": "Maxar Open Data Program events, 2024",
+  "description": "The 13 events of 2024 in the legacy Maxar Open Data Program, as Maxar ARD tiles linked in place from `s3://maxar-opendata`. All imagery is licensed CC BY-NC 4.0: non-commercial use only, with credit to the copyright holder. Imagery © Maxar Intelligence.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "disaster response",
+    "satellite imagery",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "odp:non_commercial": true,
+  "updated": "2026-12-24T16:26:32Z",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Agent guide"
+    },
+    {
+      "rel": "child",
+      "href": "./belize-wildfires-june24/collection.json",
+      "type": "application/json",
+      "title": "Belize Wildfires 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./brazil-flooding-may24/collection.json",
+      "type": "application/json",
+      "title": "Brazil Flooding 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./cyclone-chido-dec15/collection.json",
+      "type": "application/json",
+      "title": "Cyclone Chido 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./floods-spain-oct24/collection.json",
+      "type": "application/json",
+      "title": "Floods Spain Oct24 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./hurricanehelene-oct24/collection.json",
+      "type": "application/json",
+      "title": "Hurricane Helene 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./hurricanemilton-oct24/collection.json",
+      "type": "application/json",
+      "title": "Hurricane Milton 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./japan-earthquake-jan-2024/collection.json",
+      "type": "application/json",
+      "title": "Japan Earthquake Jan 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./kenya-flooding-may24/collection.json",
+      "type": "application/json",
+      "title": "Kenya Flooding 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./nepal-floods-sept-2024/collection.json",
+      "type": "application/json",
+      "title": "Nepal Flooding 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./nigeria-floods-sept-2024/collection.json",
+      "type": "application/json",
+      "title": "Nigeria Flooding 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./png-landslide-june24/collection.json",
+      "type": "application/json",
+      "title": "Papua New Guinea Landslide 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./smokehousecreek-wildfires-texas-mar24/collection.json",
+      "type": "application/json",
+      "title": "Smokehouse Creek Wildfires 2024, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./vanuatu-earthquake-dec17/collection.json",
+      "type": "application/json",
+      "title": "Vanuatu Earthquake 2024, Maxar Open Data"
+    }
+  ]
+}

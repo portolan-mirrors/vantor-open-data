@@ -1,0 +1,259 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "nigeria-flooding-may-2025",
+  "title": "Nigeria Flooding May 2025, Maxar Open Data",
+  "description": "Heavy rainfall caused severe flooding in the town of Mockwa, Nigeria. Initial reports estimate 200 dead, 1000 possibly missing, and thousands of homes destroyed.\n\nThis collection holds 18 STAC items from 2 satellite acquisitions, captured between 2023-10-09 and 2025-06-02 by GE01 (18). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "flood",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Maxar Open Data Program",
+    "2025",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Maxar Intelligence (now Vantor)",
+      "description": "Released this event imagery through the Maxar Open Data Program before the company became Vantor, and is named as copyright holder in the bucket's LICENSE.TXT.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "maxar",
+  "odp:event_id": "Nigeria-Flooding-May-2025",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          5.00538615,
+          9.24800223,
+          5.1018944,
+          9.34266009
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2023-10-09T10:14:02Z",
+          "2025-06-02T10:24:19Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "GE01"
+    ],
+    "gsd": {
+      "minimum": 0.41,
+      "maximum": 0.54
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 110541,
+      "file:checksum": "12200fb74ffdc734880667b43a4e0937d8250f275cf6175a2db04a0ad739b7ea5d76"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (18 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 44893,
+      "file:checksum": "12203b8cbb04ef8595286d6b525402f1498d53e821b337998a7c71de8fc0ee571cb1"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://maxar-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/maxar-opendata.s3.amazonaws.com/events/Nigeria-Flooding-May-2025/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Maxar Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://maxar-opendata.s3.amazonaws.com/events/Nigeria-Flooding-May-2025/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010036AF0F00-z31-122200321122/1050010036AF0F00-z31-122200321122.json",
+      "type": "application/geo+json",
+      "title": "2023-10-09 GE01 1050010036AF0F00-z31-122200321122"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010036AF0F00-z31-122200321123/1050010036AF0F00-z31-122200321123.json",
+      "type": "application/geo+json",
+      "title": "2023-10-09 GE01 1050010036AF0F00-z31-122200321123"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010036AF0F00-z31-122200321132/1050010036AF0F00-z31-122200321132.json",
+      "type": "application/geo+json",
+      "title": "2023-10-09 GE01 1050010036AF0F00-z31-122200321132"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010036AF0F00-z31-122200321120/1050010036AF0F00-z31-122200321120.json",
+      "type": "application/geo+json",
+      "title": "2023-10-09 GE01 1050010036AF0F00-z31-122200321120"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010036AF0F00-z31-122200321121/1050010036AF0F00-z31-122200321121.json",
+      "type": "application/geo+json",
+      "title": "2023-10-09 GE01 1050010036AF0F00-z31-122200321121"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010036AF0F00-z31-122200321130/1050010036AF0F00-z31-122200321130.json",
+      "type": "application/geo+json",
+      "title": "2023-10-09 GE01 1050010036AF0F00-z31-122200321130"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010036AF0F00-z31-122200321102/1050010036AF0F00-z31-122200321102.json",
+      "type": "application/geo+json",
+      "title": "2023-10-09 GE01 1050010036AF0F00-z31-122200321102"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010036AF0F00-z31-122200321103/1050010036AF0F00-z31-122200321103.json",
+      "type": "application/geo+json",
+      "title": "2023-10-09 GE01 1050010036AF0F00-z31-122200321103"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010036AF0F00-z31-122200321112/1050010036AF0F00-z31-122200321112.json",
+      "type": "application/geo+json",
+      "title": "2023-10-09 GE01 1050010036AF0F00-z31-122200321112"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010042BCF300-z31-122200321102/1050010042BCF300-z31-122200321102.json",
+      "type": "application/geo+json",
+      "title": "2025-06-02 GE01 1050010042BCF300-z31-122200321102"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010042BCF300-z31-122200321103/1050010042BCF300-z31-122200321103.json",
+      "type": "application/geo+json",
+      "title": "2025-06-02 GE01 1050010042BCF300-z31-122200321103"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010042BCF300-z31-122200321112/1050010042BCF300-z31-122200321112.json",
+      "type": "application/geo+json",
+      "title": "2025-06-02 GE01 1050010042BCF300-z31-122200321112"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010042BCF300-z31-122200321120/1050010042BCF300-z31-122200321120.json",
+      "type": "application/geo+json",
+      "title": "2025-06-02 GE01 1050010042BCF300-z31-122200321120"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010042BCF300-z31-122200321121/1050010042BCF300-z31-122200321121.json",
+      "type": "application/geo+json",
+      "title": "2025-06-02 GE01 1050010042BCF300-z31-122200321121"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010042BCF300-z31-122200321130/1050010042BCF300-z31-122200321130.json",
+      "type": "application/geo+json",
+      "title": "2025-06-02 GE01 1050010042BCF300-z31-122200321130"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010042BCF300-z31-122200321122/1050010042BCF300-z31-122200321122.json",
+      "type": "application/geo+json",
+      "title": "2025-06-02 GE01 1050010042BCF300-z31-122200321122"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010042BCF300-z31-122200321123/1050010042BCF300-z31-122200321123.json",
+      "type": "application/geo+json",
+      "title": "2025-06-02 GE01 1050010042BCF300-z31-122200321123"
+    },
+    {
+      "rel": "item",
+      "href": "./1050010042BCF300-z31-122200321132/1050010042BCF300-z31-122200321132.json",
+      "type": "application/geo+json",
+      "title": "2025-06-02 GE01 1050010042BCF300-z31-122200321132"
+    }
+  ],
+  "odp:source_updated": "2025-06-05T15:59:51Z"
+}

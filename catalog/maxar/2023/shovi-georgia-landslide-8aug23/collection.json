@@ -1,0 +1,260 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "shovi-georgia-landslide-8aug23",
+  "title": "Shovi Landslide 2023, Maxar Open Data",
+  "description": "A landslide on August 3 in the mountain resort town of Shovi in Georgia has killed up to 19 people as of Tuesday, August 9 and dozens more are missing. More than 200 people were evacuated from the area, located at the confluence of two rivers. Drone footage showed mud, trees and other debris covering the town. A geologist from Georgia's National Environmental Agency said the landslide was caused by heavy rainfall and intensified melting of two glaciers into the at the headwaters of the river.\n\nThis collection holds 18 STAC items from 3 satellite acquisitions, captured between 2011-09-19 and 2023-08-08 by GE01 (13), WV03 (5). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "landslide",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Maxar Open Data Program",
+    "2023",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Maxar Intelligence (now Vantor)",
+      "description": "Released this event imagery through the Maxar Open Data Program before the company became Vantor, and is named as copyright holder in the bucket's LICENSE.TXT.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "maxar",
+  "odp:event_id": "shovi-georgia-landslide-8Aug23",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          43.60888672,
+          42.6506958,
+          43.785276,
+          42.778842
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2011-09-19T08:15:02Z",
+          "2023-08-08T07:46:56Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "GE01",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.38,
+      "maximum": 0.49
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 97748,
+      "file:checksum": "1220062367270da86ed78f7344b00618d19afd8142aa70b363bb0b67574a3839f866"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (18 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 47202,
+      "file:checksum": "12209beac605cef0516c20f02885bd9a4aa6fe30f1c16878c3a006938a5f95f6f427"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://maxar-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/maxar-opendata.s3.amazonaws.com/events/shovi-georgia-landslide-8Aug23/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Maxar Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://maxar-opendata.s3.amazonaws.com/events/shovi-georgia-landslide-8Aug23/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./10504100013A2F00-z38-031113103300/10504100013A2F00-z38-031113103300.json",
+      "type": "application/geo+json",
+      "title": "2011-09-19 GE01 10504100013A2F00-z38-031113103300"
+    },
+    {
+      "rel": "item",
+      "href": "./10504100013A2F00-z38-031113103302/10504100013A2F00-z38-031113103302.json",
+      "type": "application/geo+json",
+      "title": "2011-09-19 GE01 10504100013A2F00-z38-031113103302"
+    },
+    {
+      "rel": "item",
+      "href": "./10504100013A2F00-z38-031113103211/10504100013A2F00-z38-031113103211.json",
+      "type": "application/geo+json",
+      "title": "2011-09-19 GE01 10504100013A2F00-z38-031113103211"
+    },
+    {
+      "rel": "item",
+      "href": "./10504100013A2F00-z38-031113103213/10504100013A2F00-z38-031113103213.json",
+      "type": "application/geo+json",
+      "title": "2011-09-19 GE01 10504100013A2F00-z38-031113103213"
+    },
+    {
+      "rel": "item",
+      "href": "./105001000A76A200-z38-031113103223/105001000A76A200-z38-031113103223.json",
+      "type": "application/geo+json",
+      "title": "2017-06-27 GE01 105001000A76A200-z38-031113103223"
+    },
+    {
+      "rel": "item",
+      "href": "./105001000A76A200-z38-031113103232/105001000A76A200-z38-031113103232.json",
+      "type": "application/geo+json",
+      "title": "2017-06-27 GE01 105001000A76A200-z38-031113103232"
+    },
+    {
+      "rel": "item",
+      "href": "./105001000A76A200-z38-031113103233/105001000A76A200-z38-031113103233.json",
+      "type": "application/geo+json",
+      "title": "2017-06-27 GE01 105001000A76A200-z38-031113103233"
+    },
+    {
+      "rel": "item",
+      "href": "./105001000A76A200-z38-031113103221/105001000A76A200-z38-031113103221.json",
+      "type": "application/geo+json",
+      "title": "2017-06-27 GE01 105001000A76A200-z38-031113103221"
+    },
+    {
+      "rel": "item",
+      "href": "./105001000A76A200-z38-031113103230/105001000A76A200-z38-031113103230.json",
+      "type": "application/geo+json",
+      "title": "2017-06-27 GE01 105001000A76A200-z38-031113103230"
+    },
+    {
+      "rel": "item",
+      "href": "./105001000A76A200-z38-031113103231/105001000A76A200-z38-031113103231.json",
+      "type": "application/geo+json",
+      "title": "2017-06-27 GE01 105001000A76A200-z38-031113103231"
+    },
+    {
+      "rel": "item",
+      "href": "./105001000A76A200-z38-031113103203/105001000A76A200-z38-031113103203.json",
+      "type": "application/geo+json",
+      "title": "2017-06-27 GE01 105001000A76A200-z38-031113103203"
+    },
+    {
+      "rel": "item",
+      "href": "./105001000A76A200-z38-031113103212/105001000A76A200-z38-031113103212.json",
+      "type": "application/geo+json",
+      "title": "2017-06-27 GE01 105001000A76A200-z38-031113103212"
+    },
+    {
+      "rel": "item",
+      "href": "./105001000A76A200-z38-031113103213/105001000A76A200-z38-031113103213.json",
+      "type": "application/geo+json",
+      "title": "2017-06-27 GE01 105001000A76A200-z38-031113103213"
+    },
+    {
+      "rel": "item",
+      "href": "./104001008931FF00-z38-031113103211/104001008931FF00-z38-031113103211.json",
+      "type": "application/geo+json",
+      "title": "2023-08-08 WV03 104001008931FF00-z38-031113103211"
+    },
+    {
+      "rel": "item",
+      "href": "./104001008931FF00-z38-031113103213/104001008931FF00-z38-031113103213.json",
+      "type": "application/geo+json",
+      "title": "2023-08-08 WV03 104001008931FF00-z38-031113103213"
+    },
+    {
+      "rel": "item",
+      "href": "./104001008931FF00-z38-031113103231/104001008931FF00-z38-031113103231.json",
+      "type": "application/geo+json",
+      "title": "2023-08-08 WV03 104001008931FF00-z38-031113103231"
+    },
+    {
+      "rel": "item",
+      "href": "./104001008931FF00-z38-031113103300/104001008931FF00-z38-031113103300.json",
+      "type": "application/geo+json",
+      "title": "2023-08-08 WV03 104001008931FF00-z38-031113103300"
+    },
+    {
+      "rel": "item",
+      "href": "./104001008931FF00-z38-031113103302/104001008931FF00-z38-031113103302.json",
+      "type": "application/geo+json",
+      "title": "2023-08-08 WV03 104001008931FF00-z38-031113103302"
+    }
+  ],
+  "odp:source_updated": "2023-09-28T20:49:55Z"
+}

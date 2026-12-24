@@ -1,0 +1,208 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "bordeaux-france-wildfire-july-2026",
+  "title": "Bordeaux France Wildfire July 2026, Vantor Open Data",
+  "description": "Around July 23rd,a wildfire started outside of Bordeaux, France. The fire spread to become the largest wildfire to date in the country's history. Approximately 250,000 people were evacuated.\n\nThis collection holds 8 STAC items from 8 satellite acquisitions, captured between 2025-06-28 and 2026-08-02 by LG06 (3), LG04 (2), LG01 (1), LG03 (1), LG05 (1). The publisher labels 3 as `post`-event and 5 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "wildfire",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Vantor Open Data Program",
+    "2026",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Vantor",
+      "description": "Formerly Maxar Technologies. Releases pre- and post-event satellite imagery of sudden-onset disasters through its Open Data Program, and is the copyright holder and licensor.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "vantor",
+  "odp:event_id": "Bordeaux-France-Wildfire-July-2026",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -1.2742225653789223,
+          43.49679588933845,
+          -0.6395789564247755,
+          45.13192945640946
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2025-06-28T11:12:56.499706Z",
+          "2026-08-02T13:01:20.124598Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "LG01",
+      "LG03",
+      "LG04",
+      "LG05",
+      "LG06"
+    ],
+    "gsd": {
+      "minimum": 0.34,
+      "maximum": 0.49
+    },
+    "phase": [
+      "post",
+      "pre"
+    ]
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 89229,
+      "file:checksum": "1220c57988b619a4c30be73cc967bcf895a9b493fbfcb8aeae2c76e937a61c56bcef"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (8 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 27866,
+      "file:checksum": "1220bf514377f665a99e0265851fd2ae833c4e7dc235f92fbcad4d6db82d2e29fe9e"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://vantor-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/vantor-opendata.s3.amazonaws.com/events/Bordeaux-France-Wildfire-July-2026/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Vantor Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Bordeaux-France-Wildfire-July-2026/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./B110002101F01500/B110002101F01500.json",
+      "type": "application/geo+json",
+      "title": "2025-06-28 LG01 B110002101F01500"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110028C410/B13000110028C410.json",
+      "type": "application/geo+json",
+      "title": "2026-03-04 LG03 B13000110028C410"
+    },
+    {
+      "rel": "item",
+      "href": "./B1400011003A5A10/B1400011003A5A10.json",
+      "type": "application/geo+json",
+      "title": "2026-03-20 LG04 B1400011003A5A10"
+    },
+    {
+      "rel": "item",
+      "href": "./B140001100C98210/B140001100C98210.json",
+      "type": "application/geo+json",
+      "title": "2026-07-11 LG04 B140001100C98210"
+    },
+    {
+      "rel": "item",
+      "href": "./B1600011019EED10/B1600011019EED10.json",
+      "type": "application/geo+json",
+      "title": "2026-07-21 LG06 B1600011019EED10"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001101B07110/B160001101B07110.json",
+      "type": "application/geo+json",
+      "title": "2026-08-01 LG06 B160001101B07110"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001101B0A210/B160001101B0A210.json",
+      "type": "application/geo+json",
+      "title": "2026-08-01 LG06 B160001101B0A210"
+    },
+    {
+      "rel": "item",
+      "href": "./B150002101AF5610/B150002101AF5610.json",
+      "type": "application/geo+json",
+      "title": "2026-08-02 LG05 B150002101AF5610"
+    }
+  ],
+  "odp:event_date": "2026-07-23T00:00:00Z",
+  "odp:source_updated": "2026-08-04T22:30:07Z"
+}

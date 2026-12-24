@@ -1,0 +1,440 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "png-landslide-june24",
+  "title": "Papua New Guinea Landslide 2024, Maxar Open Data",
+  "description": "A massive landslide has buried homes in a remote village in northern Papua New Guinea, causing over 300 casualties thus far.\n\nThis collection holds 48 STAC items from 2 satellite acquisitions, captured between 2023-06-27 and 2024-05-27 by WV03 (30), GE01 (18). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "landslide",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Maxar Open Data Program",
+    "2024",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Maxar Intelligence (now Vantor)",
+      "description": "Released this event imagery through the Maxar Open Data Program before the company became Vantor, and is named as copyright holder in the bucket's LICENSE.TXT.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "maxar",
+  "odp:event_id": "PNG-Landslide-June24",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          143.29639861,
+          -5.48321185,
+          143.45098896,
+          -5.27895649
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2023-06-27T00:40:13Z",
+          "2024-05-27T00:42:42Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "GE01",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.38,
+      "maximum": 0.41
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 104285,
+      "file:checksum": "1220c1c2f7b21d96cd823148b868cfdca52c12d9a2b223d419506b28393a61d88bd7"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (48 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 54695,
+      "file:checksum": "12206e05b1ad4b10964811758111e33666ac3a3984769220b6dad5fac8ebd7be5898"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://maxar-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/maxar-opendata.s3.amazonaws.com/events/PNG-Landslide-June24/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Maxar Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://maxar-opendata.s3.amazonaws.com/events/PNG-Landslide-June24/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330210/10400100864E9900-z54-300002330210.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330210"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330211/10400100864E9900-z54-300002330211.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330211"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330212/10400100864E9900-z54-300002330212.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330212"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330213/10400100864E9900-z54-300002330213.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330213"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330300/10400100864E9900-z54-300002330300.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330300"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330301/10400100864E9900-z54-300002330301.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330301"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330310/10400100864E9900-z54-300002330310.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330310"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330230/10400100864E9900-z54-300002330230.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330230"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330231/10400100864E9900-z54-300002330231.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330231"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330302/10400100864E9900-z54-300002330302.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330302"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330303/10400100864E9900-z54-300002330303.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330303"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330312/10400100864E9900-z54-300002330312.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330312"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330320/10400100864E9900-z54-300002330320.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330320"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330321/10400100864E9900-z54-300002330321.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330321"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330330/10400100864E9900-z54-300002330330.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330330"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330232/10400100864E9900-z54-300002330232.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330232"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330233/10400100864E9900-z54-300002330233.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330233"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330322/10400100864E9900-z54-300002330322.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330322"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330323/10400100864E9900-z54-300002330323.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330323"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002330332/10400100864E9900-z54-300002330332.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002330332"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332010/10400100864E9900-z54-300002332010.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332010"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332011/10400100864E9900-z54-300002332011.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332011"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332012/10400100864E9900-z54-300002332012.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332012"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332013/10400100864E9900-z54-300002332013.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332013"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332100/10400100864E9900-z54-300002332100.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332100"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332101/10400100864E9900-z54-300002332101.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332101"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332102/10400100864E9900-z54-300002332102.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332102"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332103/10400100864E9900-z54-300002332103.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332103"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332110/10400100864E9900-z54-300002332110.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332110"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100864E9900-z54-300002332112/10400100864E9900-z54-300002332112.json",
+      "type": "application/geo+json",
+      "title": "2023-06-27 WV03 10400100864E9900-z54-300002332112"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330300/105001003B4A9000-z54-300002330300.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330300"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330301/105001003B4A9000-z54-300002330301.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330301"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330310/105001003B4A9000-z54-300002330310.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330310"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330302/105001003B4A9000-z54-300002330302.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330302"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330303/105001003B4A9000-z54-300002330303.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330303"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330312/105001003B4A9000-z54-300002330312.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330312"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330320/105001003B4A9000-z54-300002330320.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330320"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330321/105001003B4A9000-z54-300002330321.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330321"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330330/105001003B4A9000-z54-300002330330.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330330"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330322/105001003B4A9000-z54-300002330322.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330322"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330323/105001003B4A9000-z54-300002330323.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330323"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002330332/105001003B4A9000-z54-300002330332.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002330332"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002332100/105001003B4A9000-z54-300002332100.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002332100"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002332101/105001003B4A9000-z54-300002332101.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002332101"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002332110/105001003B4A9000-z54-300002332110.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002332110"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002332102/105001003B4A9000-z54-300002332102.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002332102"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002332103/105001003B4A9000-z54-300002332103.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002332103"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003B4A9000-z54-300002332112/105001003B4A9000-z54-300002332112.json",
+      "type": "application/geo+json",
+      "title": "2024-05-27 GE01 105001003B4A9000-z54-300002332112"
+    }
+  ],
+  "odp:source_updated": "2024-06-05T16:43:07Z"
+}

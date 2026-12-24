@@ -1,0 +1,122 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+  ],
+  "id": "vantor-events",
+  "title": "Vantor Open Data Program events, 2026",
+  "description": "The 12 events the Vantor Open Data Program has released since the company changed its name from Maxar, each a collection of full-strip Cloud-Optimized GeoTIFFs linked in place from `s3://vantor-opendata`. All imagery is licensed CC BY-NC 4.0: non-commercial use only, with credit to the copyright holder. Imagery © Vantor.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "disaster response",
+    "satellite imagery",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "odp:non_commercial": true,
+  "updated": "2026-12-24T16:26:32Z",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Agent guide"
+    },
+    {
+      "rel": "child",
+      "href": "./tibet-earthquake-oct-2026/collection.json",
+      "type": "application/json",
+      "title": "Tibet Earthquake Oct 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./drc-ebola-may-2026/collection.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./mexico-hurricane-simon-oct-2026/collection.json",
+      "type": "application/json",
+      "title": "Mexico Hurricane Simon Oct 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./nepal-flooding-aug-2026/collection.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./colombia-earthquake-aug-2026/collection.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./indonesia-earthquakes-aug-2026/collection.json",
+      "type": "application/json",
+      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./spokane-washington-wildfire-aug-2026/collection.json",
+      "type": "application/json",
+      "title": "Spokane Washington Wildfire Aug 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./bordeaux-france-wildfire-july-2026/collection.json",
+      "type": "application/json",
+      "title": "Bordeaux France Wildfire July 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./marianas-typhoon-bavi-jul-2026/collection.json",
+      "type": "application/json",
+      "title": "Marianas Typhoon Bavi Jul 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./venezuela-earthquake-jun-2026/collection.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./spain-portugal-flooding-feb-2026/collection.json",
+      "type": "application/json",
+      "title": "Spain Portugal Flooding Feb 2026, Vantor Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./typhoon-gezani-feb-2026/collection.json",
+      "type": "application/json",
+      "title": "Typhoon Gezani Feb 2026, Vantor Open Data"
+    }
+  ]
+}

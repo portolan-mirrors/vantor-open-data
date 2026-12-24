@@ -1,0 +1,214 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "spokane-washington-wildfire-aug-2026",
+  "title": "Spokane Washington Wildfire Aug 2026, Vantor Open Data",
+  "description": "On August 1, 2026, a wildfire started outside of Spokane, Washington. Driven by high winds, the fire quickly grew and within 24 hours had caused 65,000 people to be evacuated and destroyed approximately 700 structures.\n\nThis collection holds 9 STAC items from 9 satellite acquisitions, captured between 2026-06-23 and 2026-08-08 by GE01 (2), LG01 (2), LG02 (2), WV03 (2), WV02 (1). The publisher labels 7 as `post`-event and 2 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "wildfire",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Vantor Open Data Program",
+    "2026",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Vantor",
+      "description": "Formerly Maxar Technologies. Releases pre- and post-event satellite imagery of sudden-onset disasters through its Open Data Program, and is the copyright holder and licensor.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "vantor",
+  "odp:event_id": "Spokane-Washington-Wildfire-Aug-2026",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -117.6213520387283,
+          47.44127015106578,
+          -117.01393391074764,
+          48.044120923255726
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2026-06-23T19:05:17.026056Z",
+          "2026-08-08T19:02:04.624682Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "GE01",
+      "LG01",
+      "LG02",
+      "WV02",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.35,
+      "maximum": 0.58
+    },
+    "phase": [
+      "post",
+      "pre"
+    ]
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 100711,
+      "file:checksum": "12204b112d0822ee0f712f7883ff16a987664f833b445757e386b9e745dea98320a0"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (9 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 34199,
+      "file:checksum": "1220e9544e8b74b14d35f3786460f33385c20ec78c0ca73994bedc23740f38474c07"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://vantor-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/vantor-opendata.s3.amazonaws.com/events/Spokane-Washington-Wildfire-Aug-2026/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Vantor Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Spokane-Washington-Wildfire-Aug-2026/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100002410/B040001100002410.json",
+      "type": "application/geo+json",
+      "title": "2026-06-23 WV03 B040001100002410"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100002710/B040001100002710.json",
+      "type": "application/geo+json",
+      "title": "2026-06-23 WV03 B040001100002710"
+    },
+    {
+      "rel": "item",
+      "href": "./B0500011003DB010/B0500011003DB010.json",
+      "type": "application/geo+json",
+      "title": "2026-08-03 GE01 B0500011003DB010"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001100F60310/B110001100F60310.json",
+      "type": "application/geo+json",
+      "title": "2026-08-04 LG01 B110001100F60310"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001100F63410/B110001100F63410.json",
+      "type": "application/geo+json",
+      "title": "2026-08-04 LG01 B110001100F63410"
+    },
+    {
+      "rel": "item",
+      "href": "./B050001100414A10/B050001100414A10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-05 GE01 B050001100414A10"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011008F4310/B0300011008F4310.json",
+      "type": "application/geo+json",
+      "title": "2026-08-06 WV02 B0300011008F4310"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001100FCD710/B120001100FCD710.json",
+      "type": "application/geo+json",
+      "title": "2026-08-08 LG02 B120001100FCD710"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001100FCD810/B120001100FCD810.json",
+      "type": "application/geo+json",
+      "title": "2026-08-08 LG02 B120001100FCD810"
+    }
+  ],
+  "odp:event_date": "2026-08-01T19:00:00Z",
+  "odp:source_updated": "2026-08-08T21:56:11Z"
+}

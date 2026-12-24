@@ -1,0 +1,170 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "spain-portugal-flooding-feb-2026",
+  "title": "Spain Portugal Flooding Feb 2026, Vantor Open Data",
+  "description": "Heavy rains in early 2026 caused severe flooding across Spain and Portugal.\n\nThis collection holds 1 STAC items from 1 satellite acquisitions, captured between 2026-02-15 and 2026-02-15 by WV02 (1). The publisher labels 1 as `post`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. This collection links its one scene in place as a collection asset. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "flood",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Vantor Open Data Program",
+    "2026",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Vantor",
+      "description": "Formerly Maxar Technologies. Releases pre- and post-event satellite imagery of sudden-onset disasters through its Open Data Program, and is the copyright holder and licensor.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "vantor",
+  "odp:event_id": "Spain-Portugal-Flooding-Feb-2026",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -5.356694321354673,
+          36.64943761047809,
+          -4.957435645240557,
+          36.85502905263383
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2026-02-15T11:41:24.955033Z",
+          "2026-02-15T11:41:24.955033Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "WV02"
+    ],
+    "gsd": {
+      "minimum": 0.83,
+      "maximum": 0.83
+    },
+    "phase": [
+      "post"
+    ]
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 73932,
+      "file:checksum": "1220511066b2571d42242b265d682b53a24b58a26b662bb0579d1c55c9009a4d0ca7"
+    },
+    "visual": {
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Spain-Portugal-Flooding-Feb-2026/103001012263FC00.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Visual COG, scene 103001012263FC00 (2026-02-15)",
+      "roles": [
+        "data"
+      ],
+      "file:size": 6627742033,
+      "eo:bands": [
+        {
+          "name": "b1",
+          "description": "Red",
+          "common_name": "red"
+        },
+        {
+          "name": "b2",
+          "description": "Green",
+          "common_name": "green"
+        },
+        {
+          "name": "b3",
+          "description": "Blue",
+          "common_name": "blue"
+        }
+      ],
+      "description": "Display-ready RGB image, three bands (see eo:bands), the asset to show on a map."
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://vantor-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/vantor-opendata.s3.amazonaws.com/events/Spain-Portugal-Flooding-Feb-2026/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Vantor Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Spain-Portugal-Flooding-Feb-2026/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    }
+  ],
+  "odp:source_updated": "2026-03-02T17:23:41Z"
+}

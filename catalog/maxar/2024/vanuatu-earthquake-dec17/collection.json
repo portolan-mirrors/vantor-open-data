@@ -1,0 +1,261 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "vanuatu-earthquake-dec17",
+  "title": "Vanuatu Earthquake 2024, Maxar Open Data",
+  "description": "A magnitude 7.3 earthquake off the coast of Vanuatu rocked the Pacific island nation, causing landslides and widespread structural damage.\n\nThis collection holds 18 STAC items from 6 satellite acquisitions, captured between 2024-09-21 and 2024-12-02 by WV02 (15), WV03 (2), GE01 (1). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "earthquake",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Maxar Open Data Program",
+    "2024",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Maxar Intelligence (now Vantor)",
+      "description": "Released this event imagery through the Maxar Open Data Program before the company became Vantor, and is named as copyright holder in the bucket's LICENSE.TXT.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "maxar",
+  "odp:event_id": "Vanuatu-Earthquake-Dec17",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          168.27284203,
+          -17.78491556,
+          168.36715797,
+          -17.69508444
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2024-09-21T23:05:30Z",
+          "2024-12-02T23:03:43Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "GE01",
+      "WV02",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.37,
+      "maximum": 0.55
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 97134,
+      "file:checksum": "12200adb104588415c3700b0fef2ec337e8318fc764fd0404ff1d95e3bf860377bf8"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (18 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 58845,
+      "file:checksum": "12208b3c8ebd352773951e0afc8e92b4808e58bed8de97fc0c31c2b19309b2c8a6fa"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://maxar-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/maxar-opendata.s3.amazonaws.com/events/Vanuatu-Earthquake-Dec17/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Maxar Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://maxar-opendata.s3.amazonaws.com/events/Vanuatu-Earthquake-Dec17/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010105395900-z59-211331002112/1030010105395900-z59-211331002112.json",
+      "type": "application/geo+json",
+      "title": "2024-09-21 WV02 1030010105395900-z59-211331002112"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010105395900-z59-211331002113/1030010105395900-z59-211331002113.json",
+      "type": "application/geo+json",
+      "title": "2024-09-21 WV02 1030010105395900-z59-211331002113"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010105395900-z59-211331003002/1030010105395900-z59-211331003002.json",
+      "type": "application/geo+json",
+      "title": "2024-09-21 WV02 1030010105395900-z59-211331003002"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010105395900-z59-211331002110/1030010105395900-z59-211331002110.json",
+      "type": "application/geo+json",
+      "title": "2024-09-21 WV02 1030010105395900-z59-211331002110"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010105CED800-z59-211331002110/1030010105CED800-z59-211331002110.json",
+      "type": "application/geo+json",
+      "title": "2024-10-02 WV02 1030010105CED800-z59-211331002110"
+    },
+    {
+      "rel": "item",
+      "href": "./105001003E2D2500-z59-211331002112/105001003E2D2500-z59-211331002112.json",
+      "type": "application/geo+json",
+      "title": "2024-10-08 GE01 105001003E2D2500-z59-211331002112"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010107D6DD00-z59-211331000332/1030010107D6DD00-z59-211331000332.json",
+      "type": "application/geo+json",
+      "title": "2024-10-19 WV02 1030010107D6DD00-z59-211331000332"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010107D6DD00-z59-211331000333/1030010107D6DD00-z59-211331000333.json",
+      "type": "application/geo+json",
+      "title": "2024-10-19 WV02 1030010107D6DD00-z59-211331000333"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010107D6DD00-z59-211331001222/1030010107D6DD00-z59-211331001222.json",
+      "type": "application/geo+json",
+      "title": "2024-10-19 WV02 1030010107D6DD00-z59-211331001222"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010107D6DD00-z59-211331002110/1030010107D6DD00-z59-211331002110.json",
+      "type": "application/geo+json",
+      "title": "2024-10-19 WV02 1030010107D6DD00-z59-211331002110"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010107D6DD00-z59-211331002111/1030010107D6DD00-z59-211331002111.json",
+      "type": "application/geo+json",
+      "title": "2024-10-19 WV02 1030010107D6DD00-z59-211331002111"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010107D6DD00-z59-211331002112/1030010107D6DD00-z59-211331002112.json",
+      "type": "application/geo+json",
+      "title": "2024-10-19 WV02 1030010107D6DD00-z59-211331002112"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010107D6DD00-z59-211331002113/1030010107D6DD00-z59-211331002113.json",
+      "type": "application/geo+json",
+      "title": "2024-10-19 WV02 1030010107D6DD00-z59-211331002113"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010107D6DD00-z59-211331003000/1030010107D6DD00-z59-211331003000.json",
+      "type": "application/geo+json",
+      "title": "2024-10-19 WV02 1030010107D6DD00-z59-211331003000"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010107D6DD00-z59-211331003002/1030010107D6DD00-z59-211331003002.json",
+      "type": "application/geo+json",
+      "title": "2024-10-19 WV02 1030010107D6DD00-z59-211331003002"
+    },
+    {
+      "rel": "item",
+      "href": "./104001009CD41800-z59-211331002112/104001009CD41800-z59-211331002112.json",
+      "type": "application/geo+json",
+      "title": "2024-11-10 WV03 104001009CD41800-z59-211331002112"
+    },
+    {
+      "rel": "item",
+      "href": "./104001009CD41800-z59-211331003002/104001009CD41800-z59-211331003002.json",
+      "type": "application/geo+json",
+      "title": "2024-11-10 WV03 104001009CD41800-z59-211331003002"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010109153D00-z59-211331002112/1030010109153D00-z59-211331002112.json",
+      "type": "application/geo+json",
+      "title": "2024-12-02 WV02 1030010109153D00-z59-211331002112"
+    }
+  ],
+  "odp:source_updated": "2024-12-22T05:07:38Z"
+}

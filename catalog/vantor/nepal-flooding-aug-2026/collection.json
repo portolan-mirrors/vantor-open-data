@@ -1,0 +1,361 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "nepal-flooding-aug-2026",
+  "title": "Nepal Flooding Aug 2026, Vantor Open Data",
+  "description": "On August 26, 2026, a major flash flood caused by a glacier collapse struck Rasuwa District in northern Nepal after a sudden and intense surge of water entered the Bhote Koshi River from the Tibet (China) side at approximately 9:15 AM local time. The event rapidly affected the border areas of Timure and Rasuwagadhi before moving downstream towards Syabrubesi and the Trishuli River corridor.\n\nThis collection holds 33 STAC items from 33 satellite acquisitions, captured between 2021-10-16 and 2026-09-18 by WV02 (10), WV03 (5), LG03 (4), LG04 (4), LG06 (4), LG02 (3), GE01 (2), LG01 (1). The publisher labels 29 as `post`-event and 4 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "flood",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Vantor Open Data Program",
+    "2026",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Vantor",
+      "description": "Formerly Maxar Technologies. Releases pre- and post-event satellite imagery of sudden-onset disasters through its Open Data Program, and is the copyright holder and licensor.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "vantor",
+  "odp:event_id": "Nepal-Flooding-Aug-2026",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          84.35541227950617,
+          26.924453383659284,
+          85.82023439067271,
+          29.03598409372348
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2021-10-16T05:22:48.188180Z",
+          "2026-09-18T01:21:57.499590Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "GE01",
+      "LG01",
+      "LG02",
+      "LG03",
+      "LG04",
+      "LG06",
+      "WV02",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.31,
+      "maximum": 0.77
+    },
+    "phase": [
+      "post",
+      "pre"
+    ]
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 67324,
+      "file:checksum": "12206c8340e4183fa0189b5e3c144496995c95a6a8de5aa0dcd724ec3fa180fb9e6e"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (33 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 145309,
+      "file:checksum": "122071cc869bf6ce59e20d7720d2998c69db0dafa1515543803194938ed14ed132db"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://vantor-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/vantor-opendata.s3.amazonaws.com/events/Nepal-Flooding-Aug-2026/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Vantor Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Nepal-Flooding-Aug-2026/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./10300100C86CED00/10300100C86CED00.json",
+      "type": "application/geo+json",
+      "title": "2021-10-16 WV02 10300100C86CED00"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100364E8400/10500100364E8400.json",
+      "type": "application/geo+json",
+      "title": "2023-09-17 GE01 10500100364E8400"
+    },
+    {
+      "rel": "item",
+      "href": "./10300100FCB83600/10300100FCB83600.json",
+      "type": "application/geo+json",
+      "title": "2024-05-29 WV02 10300100FCB83600"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001100CDB210/B160001100CDB210.json",
+      "type": "application/geo+json",
+      "title": "2026-02-05 LG06 B160001100CDB210"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100881410/B040001100881410.json",
+      "type": "application/geo+json",
+      "title": "2026-08-27 WV03 B040001100881410"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100881610/B040001100881610.json",
+      "type": "application/geo+json",
+      "title": "2026-08-27 WV03 B040001100881610"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100882F10/B040001100882F10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-27 WV03 B040001100882F10"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100881710/B040001100881710.json",
+      "type": "application/geo+json",
+      "title": "2026-08-27 WV03 B040001100881710"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100CF1110/B030001100CF1110.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 WV02 B030001100CF1110"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100CF1310/B030001100CF1310.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 WV02 B030001100CF1310"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100CF1210/B030001100CF1210.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 WV02 B030001100CF1210"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100CF1610/B030001100CF1610.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 WV02 B030001100CF1610"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001101165110/B110001101165110.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 LG01 B110001101165110"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101153A10/B130001101153A10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-31 LG03 B130001101153A10"
+    },
+    {
+      "rel": "item",
+      "href": "./B1400011010A2910/B1400011010A2910.json",
+      "type": "application/geo+json",
+      "title": "2026-09-01 LG04 B1400011010A2910"
+    },
+    {
+      "rel": "item",
+      "href": "./B1400011010A2E10/B1400011010A2E10.json",
+      "type": "application/geo+json",
+      "title": "2026-09-01 LG04 B1400011010A2E10"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001101226410/B120001101226410.json",
+      "type": "application/geo+json",
+      "title": "2026-09-05 LG02 B120001101226410"
+    },
+    {
+      "rel": "item",
+      "href": "./B0500011006DC010/B0500011006DC010.json",
+      "type": "application/geo+json",
+      "title": "2026-09-06 GE01 B0500011006DC010"
+    },
+    {
+      "rel": "item",
+      "href": "./B1300011011E5610/B1300011011E5610.json",
+      "type": "application/geo+json",
+      "title": "2026-09-07 LG03 B1300011011E5610"
+    },
+    {
+      "rel": "item",
+      "href": "./B1300011011E5810/B1300011011E5810.json",
+      "type": "application/geo+json",
+      "title": "2026-09-07 LG03 B1300011011E5810"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001101250A10/B120001101250A10.json",
+      "type": "application/geo+json",
+      "title": "2026-09-07 LG02 B120001101250A10"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001101DA4B10/B160001101DA4B10.json",
+      "type": "application/geo+json",
+      "title": "2026-09-07 LG06 B160001101DA4B10"
+    },
+    {
+      "rel": "item",
+      "href": "./B14000110114DC10/B14000110114DC10.json",
+      "type": "application/geo+json",
+      "title": "2026-09-07 LG04 B14000110114DC10"
+    },
+    {
+      "rel": "item",
+      "href": "./B1300011011F4F10/B1300011011F4F10.json",
+      "type": "application/geo+json",
+      "title": "2026-09-08 LG03 B1300011011F4F10"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100EF5510/B030001100EF5510.json",
+      "type": "application/geo+json",
+      "title": "2026-09-08 WV02 B030001100EF5510"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100EF5910/B030001100EF5910.json",
+      "type": "application/geo+json",
+      "title": "2026-09-08 WV02 B030001100EF5910"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100EF5110/B030001100EF5110.json",
+      "type": "application/geo+json",
+      "title": "2026-09-08 WV02 B030001100EF5110"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100EF5210/B030001100EF5210.json",
+      "type": "application/geo+json",
+      "title": "2026-09-08 WV02 B030001100EF5210"
+    },
+    {
+      "rel": "item",
+      "href": "./B14000110116A310/B14000110116A310.json",
+      "type": "application/geo+json",
+      "title": "2026-09-08 LG04 B14000110116A310"
+    },
+    {
+      "rel": "item",
+      "href": "./B0400011009ECD10/B0400011009ECD10.json",
+      "type": "application/geo+json",
+      "title": "2026-09-09 WV03 B0400011009ECD10"
+    },
+    {
+      "rel": "item",
+      "href": "./B1200011012B2A10/B1200011012B2A10.json",
+      "type": "application/geo+json",
+      "title": "2026-09-12 LG02 B1200011012B2A10"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001101ECBC10/B160001101ECBC10.json",
+      "type": "application/geo+json",
+      "title": "2026-09-18 LG06 B160001101ECBC10"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001101ECBD10/B160001101ECBD10.json",
+      "type": "application/geo+json",
+      "title": "2026-09-18 LG06 B160001101ECBD10"
+    }
+  ],
+  "odp:event_date": "2026-08-26T03:30:00Z",
+  "odp:source_updated": "2026-09-22T21:15:01Z"
+}

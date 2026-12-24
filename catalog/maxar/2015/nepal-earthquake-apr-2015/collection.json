@@ -1,0 +1,223 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "nepal-earthquake-apr-2015",
+  "title": "Nepal Earthquake Apr 2015, Maxar Open Data",
+  "description": "Maxar Open Data Program imagery released for the event `Nepal-Earthquake-Apr-2015`. The publisher gives no description of this event.\n\nThis collection holds 12 STAC items from 1 satellite acquisitions, captured between 2023-10-25 and 2023-10-25 by GE01 (12). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "earthquake",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Maxar Open Data Program",
+    "2015",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Maxar Intelligence (now Vantor)",
+      "description": "Released this event imagery through the Maxar Open Data Program before the company became Vantor, and is named as copyright holder in the bucket's LICENSE.TXT.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "maxar",
+  "odp:event_id": "Nepal-Earthquake-Apr-2015",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          85.454495,
+          28.16,
+          85.61,
+          28.26000552
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2023-10-25T04:57:18Z",
+          "2023-10-25T04:57:20Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "GE01"
+    ],
+    "gsd": {
+      "minimum": 0.48,
+      "maximum": 0.5
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 77446,
+      "file:checksum": "1220955cf6e6032dcb1ec3782d7d30ac418febeca751da0277902deb204a54480220"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (12 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 45633,
+      "file:checksum": "1220b91252ffd5f95d4cc72a58312bf7c2be3fe0d577e48088d1a55b6e18f66a3e6a"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://maxar-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/maxar-opendata.s3.amazonaws.com/events/Nepal-Earthquake-Apr-2015/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Maxar Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://maxar-opendata.s3.amazonaws.com/events/Nepal-Earthquake-Apr-2015/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331120001/10500100371C7600-z45-031331120001.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331120001"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331120010/10500100371C7600-z45-031331120010.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331120010"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331120011/10500100371C7600-z45-031331120011.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331120011"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331120100/10500100371C7600-z45-031331120100.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331120100"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331102223/10500100371C7600-z45-031331102223.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331102223"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331102232/10500100371C7600-z45-031331102232.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331102232"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331102233/10500100371C7600-z45-031331102233.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331102233"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331102322/10500100371C7600-z45-031331102322.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331102322"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331102221/10500100371C7600-z45-031331102221.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331102221"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331102230/10500100371C7600-z45-031331102230.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331102230"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331102231/10500100371C7600-z45-031331102231.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331102231"
+    },
+    {
+      "rel": "item",
+      "href": "./10500100371C7600-z45-031331102320/10500100371C7600-z45-031331102320.json",
+      "type": "application/geo+json",
+      "title": "2023-10-25 GE01 10500100371C7600-z45-031331102320"
+    }
+  ],
+  "odp:source_updated": "2024-01-08T22:19:58Z"
+}

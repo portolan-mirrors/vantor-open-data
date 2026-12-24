@@ -1,0 +1,92 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+  ],
+  "id": "maxar-events",
+  "title": "Maxar Open Data Program events, 2015 to 2025",
+  "description": "The 55 events of the legacy Maxar Open Data Program, from before the company became Vantor, grouped by event year. 40,027 Maxar ARD tiles, linked in place from `s3://maxar-opendata`. All imagery is licensed CC BY-NC 4.0: non-commercial use only, with credit to the copyright holder. Imagery © Maxar Intelligence.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "disaster response",
+    "satellite imagery",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "odp:non_commercial": true,
+  "updated": "2026-12-24T16:26:32Z",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Agent guide"
+    },
+    {
+      "rel": "child",
+      "href": "./2025/catalog.json",
+      "type": "application/json",
+      "title": "Maxar Open Data Program events, 2025"
+    },
+    {
+      "rel": "child",
+      "href": "./2024/catalog.json",
+      "type": "application/json",
+      "title": "Maxar Open Data Program events, 2024"
+    },
+    {
+      "rel": "child",
+      "href": "./2023/catalog.json",
+      "type": "application/json",
+      "title": "Maxar Open Data Program events, 2023"
+    },
+    {
+      "rel": "child",
+      "href": "./2022/catalog.json",
+      "type": "application/json",
+      "title": "Maxar Open Data Program events, 2022"
+    },
+    {
+      "rel": "child",
+      "href": "./2021/catalog.json",
+      "type": "application/json",
+      "title": "Maxar Open Data Program events, 2021"
+    },
+    {
+      "rel": "child",
+      "href": "./2017/catalog.json",
+      "type": "application/json",
+      "title": "Maxar Open Data Program events, 2017"
+    },
+    {
+      "rel": "child",
+      "href": "./2015/catalog.json",
+      "type": "application/json",
+      "title": "Maxar Open Data Program events, 2015"
+    }
+  ]
+}

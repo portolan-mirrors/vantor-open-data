@@ -1,0 +1,196 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "tibet-earthquake-oct-2026",
+  "title": "Tibet Earthquake Oct 2026, Vantor Open Data",
+  "description": "On October 22nd 2026 a 7.0 earthquake struck the northern part of Nagqu, part of the Tibet Autonomous Region in Southwestern China. At least 16 people were killed and 76 others were injured.\n\nThis collection holds 6 STAC items from 6 satellite acquisitions, captured between 2026-10-07 and 2026-11-05 by LG06 (2), LG01 (1), LG03 (1), LG05 (1), WV03 (1). The publisher labels 5 as `post`-event and 1 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "earthquake",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Vantor Open Data Program",
+    "2026",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Vantor",
+      "description": "Formerly Maxar Technologies. Releases pre- and post-event satellite imagery of sudden-onset disasters through its Open Data Program, and is the copyright holder and licensor.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "vantor",
+  "odp:event_id": "Tibet-Earthquake-Oct-2026",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          91.91062887676183,
+          31.287818249612325,
+          92.2015196090354,
+          31.618077663034473
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2026-10-07T06:04:28.749691Z",
+          "2026-11-05T04:56:19.249484Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "LG01",
+      "LG03",
+      "LG05",
+      "LG06",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.31,
+      "maximum": 0.62
+    },
+    "phase": [
+      "post",
+      "pre"
+    ]
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 75796,
+      "file:checksum": "1220d0e6b8fbfdb54478955b7bd92aae122d5f1ed4af1442e862812014c99e809512"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (6 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 32407,
+      "file:checksum": "12207d46b41bb829a10740c5dc5c4d62c33690e61e429d9ade9abb9a887a68cfc743"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://vantor-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/vantor-opendata.s3.amazonaws.com/events/Tibet-Earthquake-Oct-2026/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Vantor Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Tibet-Earthquake-Oct-2026/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001102071810/B150001102071810.json",
+      "type": "application/geo+json",
+      "title": "2026-10-07 LG05 B150001102071810"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110169DA10/B13000110169DA10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-28 LG03 B13000110169DA10"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001101034010/B040001101034010.json",
+      "type": "application/geo+json",
+      "title": "2026-10-28 WV03 B040001101034010"
+    },
+    {
+      "rel": "item",
+      "href": "./B1600011028DCE10/B1600011028DCE10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-30 LG06 B1600011028DCE10"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001102901710/B160001102901710.json",
+      "type": "application/geo+json",
+      "title": "2026-11-01 LG06 B160001102901710"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001101732410/B110001101732410.json",
+      "type": "application/geo+json",
+      "title": "2026-11-05 LG01 B110001101732410"
+    }
+  ],
+  "odp:event_date": "2026-10-22T14:33:39Z",
+  "odp:source_updated": "2026-11-05T08:01:38Z"
+}

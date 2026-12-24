@@ -1,0 +1,194 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "marianas-typhoon-bavi-jul-2026",
+  "title": "Marianas Typhoon Bavi Jul 2026, Vantor Open Data",
+  "description": "Typhoon Bavi has been intesifying as it travels westwards across the Pacific ocean. It is expected to reach the Mariana Islands on Monday July 6th and may strengthen to a Category 4 or 5 storm.\n\nThis collection holds 6 STAC items from 6 satellite acquisitions, captured between 2026-04-25 and 2026-07-03 by WV02 (2), WV03 (2), LG01 (1), LG02 (1). The publisher labels 6 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "tropical cyclone",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Vantor Open Data Program",
+    "2026",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Vantor",
+      "description": "Formerly Maxar Technologies. Releases pre- and post-event satellite imagery of sudden-onset disasters through its Open Data Program, and is the copyright holder and licensor.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "vantor",
+  "odp:event_id": "Marianas-Typhoon-Bavi-Jul-2026",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          144.56106591096918,
+          12.97700911916687,
+          145.83083131046354,
+          15.518327558196063
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2026-04-25T00:47:06.952968Z",
+          "2026-07-03T00:46:39.466741Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "LG01",
+      "LG02",
+      "WV02",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.34,
+      "maximum": 0.52
+    },
+    "phase": [
+      "pre"
+    ]
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 84886,
+      "file:checksum": "1220a6f6679e1178f10877dcde23b5a81d61ae2fba14aeed549eb614452670619ae4"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (6 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 27009,
+      "file:checksum": "1220d893a888b054de13386c4020b5ae24d64875116e60b57411a51c19be7e3a3da5"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://vantor-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/vantor-opendata.s3.amazonaws.com/events/Marianas-Typhoon-Bavi-Jul-2026/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Vantor Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Marianas-Typhoon-Bavi-Jul-2026/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./10300101279CA500/10300101279CA500.json",
+      "type": "application/geo+json",
+      "title": "2026-04-25 WV02 10300101279CA500"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100B6AEE100/10400100B6AEE100.json",
+      "type": "application/geo+json",
+      "title": "2026-04-25 WV03 10400100B6AEE100"
+    },
+    {
+      "rel": "item",
+      "href": "./1030010128C3B600/1030010128C3B600.json",
+      "type": "application/geo+json",
+      "title": "2026-05-14 WV02 1030010128C3B600"
+    },
+    {
+      "rel": "item",
+      "href": "./B1200011008D3910/B1200011008D3910.json",
+      "type": "application/geo+json",
+      "title": "2026-05-26 LG02 B1200011008D3910"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001100926810/B110001100926810.json",
+      "type": "application/geo+json",
+      "title": "2026-05-30 LG01 B110001100926810"
+    },
+    {
+      "rel": "item",
+      "href": "./B04000110015C010/B04000110015C010.json",
+      "type": "application/geo+json",
+      "title": "2026-07-03 WV03 B04000110015C010"
+    }
+  ],
+  "odp:event_date": "2026-07-06:00:00:00Z",
+  "odp:source_updated": "2026-07-03T19:15:48Z"
+}

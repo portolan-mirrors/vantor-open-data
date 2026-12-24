@@ -1,0 +1,452 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "venezuela-earthquake-jun-2026",
+  "title": "Venezuela Earthquake Jun 2026, Vantor Open Data",
+  "description": "Two earthquakes struck Venezuela a minute apart, collapsing buildings around the capital city of Caracas. Hundreds were killed with the death toll expected to rise as search parties work through the rubble.\n\nThis collection holds 48 STAC items from 48 satellite acquisitions, captured between 2025-11-03 and 2026-06-30 by LG05 (11), WV02 (9), LG06 (8), LG01 (4), LG04 (4), WV03 (4), GE01 (3), LG02 (3), LG03 (2). The publisher labels 38 as `post`-event and 10 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "earthquake",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Vantor Open Data Program",
+    "2026",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Vantor",
+      "description": "Formerly Maxar Technologies. Releases pre- and post-event satellite imagery of sudden-onset disasters through its Open Data Program, and is the copyright holder and licensor.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "vantor",
+  "odp:event_id": "Venezuela-Earthquake-Jun-2026",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -68.87645983302886,
+          9.485856990655082,
+          -66.43490520353038,
+          10.802938794903389
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2025-11-03T12:56:33.749851Z",
+          "2026-06-30T12:59:55.374598Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "GE01",
+      "LG01",
+      "LG02",
+      "LG03",
+      "LG04",
+      "LG05",
+      "LG06",
+      "WV02",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.32,
+      "maximum": 1.01
+    },
+    "phase": [
+      "post",
+      "pre"
+    ]
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 105740,
+      "file:checksum": "12207d73b0bf63ee3b409fd721b405cfe8c02775a3d1ccfacda59e2125cec06ca112"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (48 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 138700,
+      "file:checksum": "1220485a7de731139347c968a9363e01c23858313e1eb0efcd774a93e8fbb550a188"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://vantor-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/vantor-opendata.s3.amazonaws.com/events/Venezuela-Earthquake-Jun-2026/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Vantor Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Venezuela-Earthquake-Jun-2026/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101BE2A00/B130001101BE2A00.json",
+      "type": "application/geo+json",
+      "title": "2025-11-03 LG03 B130001101BE2A00"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101BF9600/B130001101BF9600.json",
+      "type": "application/geo+json",
+      "title": "2025-11-04 LG03 B130001101BF9600"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001100029010/B110001100029010.json",
+      "type": "application/geo+json",
+      "title": "2026-01-31 LG01 B110001100029010"
+    },
+    {
+      "rel": "item",
+      "href": "./B1400011000BDF10/B1400011000BDF10.json",
+      "type": "application/geo+json",
+      "title": "2026-02-09 LG04 B1400011000BDF10"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101008110/B150001101008110.json",
+      "type": "application/geo+json",
+      "title": "2026-03-19 LG05 B150001101008110"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001100FD1910/B160001100FD1910.json",
+      "type": "application/geo+json",
+      "title": "2026-03-20 LG06 B160001100FD1910"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101015C10/B150001101015C10.json",
+      "type": "application/geo+json",
+      "title": "2026-03-20 LG05 B150001101015C10"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001100FF4510/B160001100FF4510.json",
+      "type": "application/geo+json",
+      "title": "2026-03-21 LG06 B160001100FF4510"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001100513B10/B120001100513B10.json",
+      "type": "application/geo+json",
+      "title": "2026-04-07 LG02 B120001100513B10"
+    },
+    {
+      "rel": "item",
+      "href": "./10400100B979DD00/10400100B979DD00.json",
+      "type": "application/geo+json",
+      "title": "2026-05-31 WV03 10400100B979DD00"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001100BB2210/B110001100BB2210.json",
+      "type": "application/geo+json",
+      "title": "2026-06-25 LG01 B110001100BB2210"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001100BB2310/B110001100BB2310.json",
+      "type": "application/geo+json",
+      "title": "2026-06-25 LG01 B110001100BB2310"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001100BB2510/B110001100BB2510.json",
+      "type": "application/geo+json",
+      "title": "2026-06-25 LG01 B110001100BB2510"
+    },
+    {
+      "rel": "item",
+      "href": "./B16000110179D310/B16000110179D310.json",
+      "type": "application/geo+json",
+      "title": "2026-06-25 LG06 B16000110179D310"
+    },
+    {
+      "rel": "item",
+      "href": "./B16000110179D410/B16000110179D410.json",
+      "type": "application/geo+json",
+      "title": "2026-06-25 LG06 B16000110179D410"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100075610/B040001100075610.json",
+      "type": "application/geo+json",
+      "title": "2026-06-26 WV03 B040001100075610"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100075510/B040001100075510.json",
+      "type": "application/geo+json",
+      "title": "2026-06-26 WV03 B040001100075510"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100074D10/B040001100074D10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-26 WV03 B040001100074D10"
+    },
+    {
+      "rel": "item",
+      "href": "./B1600011017A8610/B1600011017A8610.json",
+      "type": "application/geo+json",
+      "title": "2026-06-26 LG06 B1600011017A8610"
+    },
+    {
+      "rel": "item",
+      "href": "./B15000110186C610/B15000110186C610.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 LG05 B15000110186C610"
+    },
+    {
+      "rel": "item",
+      "href": "./B15000110186C710/B15000110186C710.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 LG05 B15000110186C710"
+    },
+    {
+      "rel": "item",
+      "href": "./B15000110186C810/B15000110186C810.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 LG05 B15000110186C810"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011000DF210/B0300011000DF210.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 WV02 B0300011000DF210"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011000DF410/B0300011000DF410.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 WV02 B0300011000DF410"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011000DF510/B0300011000DF510.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 WV02 B0300011000DF510"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011000E1810/B0300011000E1810.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 WV02 B0300011000E1810"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011000DF610/B0300011000DF610.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 WV02 B0300011000DF610"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011000DFB10/B0300011000DFB10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 WV02 B0300011000DFB10"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011000DFC10/B0300011000DFC10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 WV02 B0300011000DFC10"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011000DFE10/B0300011000DFE10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 WV02 B0300011000DFE10"
+    },
+    {
+      "rel": "item",
+      "href": "./B050001100041D10/B050001100041D10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 GE01 B050001100041D10"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001100BECE10/B120001100BECE10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 LG02 B120001100BECE10"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001100BED010/B120001100BED010.json",
+      "type": "application/geo+json",
+      "title": "2026-06-27 LG02 B120001100BED010"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100114010/B030001100114010.json",
+      "type": "application/geo+json",
+      "title": "2026-06-28 WV02 B030001100114010"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101890A10/B150001101890A10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG05 B150001101890A10"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101890C10/B150001101890C10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG05 B150001101890C10"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101891610/B150001101891610.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG05 B150001101891610"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101890E10/B150001101890E10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG05 B150001101890E10"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101890B10/B150001101890B10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG05 B150001101890B10"
+    },
+    {
+      "rel": "item",
+      "href": "./B140001100B5C710/B140001100B5C710.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG04 B140001100B5C710"
+    },
+    {
+      "rel": "item",
+      "href": "./B140001100B5C810/B140001100B5C810.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG04 B140001100B5C810"
+    },
+    {
+      "rel": "item",
+      "href": "./B140001100B5CA10/B140001100B5CA10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG04 B140001100B5CA10"
+    },
+    {
+      "rel": "item",
+      "href": "./B05000110006BA10/B05000110006BA10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 GE01 B05000110006BA10"
+    },
+    {
+      "rel": "item",
+      "href": "./B05000110006BD10/B05000110006BD10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 GE01 B05000110006BD10"
+    },
+    {
+      "rel": "item",
+      "href": "./B1600011017D8B10/B1600011017D8B10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG06 B1600011017D8B10"
+    },
+    {
+      "rel": "item",
+      "href": "./B1600011017D8D10/B1600011017D8D10.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG06 B1600011017D8D10"
+    },
+    {
+      "rel": "item",
+      "href": "./B1600011017D9010/B1600011017D9010.json",
+      "type": "application/geo+json",
+      "title": "2026-06-29 LG06 B1600011017D9010"
+    },
+    {
+      "rel": "item",
+      "href": "./B1500011018A1110/B1500011018A1110.json",
+      "type": "application/geo+json",
+      "title": "2026-06-30 LG05 B1500011018A1110"
+    }
+  ],
+  "odp:event_date": "2026-06-24T22:04:33Z",
+  "odp:source_updated": "2026-06-30T15:15:01Z"
+}

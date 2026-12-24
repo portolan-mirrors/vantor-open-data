@@ -1,0 +1,348 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "mexico-hurricane-simon-oct-2026",
+  "title": "Mexico Hurricane Simon Oct 2026, Vantor Open Data",
+  "description": "On October 10th Hurrican Simon had reached category 4 intensity and was tracking northwest to reach the west coast of Mexico. Damage and flooding are expected with authorities urging affected ares to rush to complete preparations to protect life and property.\n\nThis collection holds 31 STAC items from 31 satellite acquisitions, captured between 2026-10-10 and 2026-10-24 by LG03 (8), LG02 (7), LG04 (4), WV02 (4), WV03 (3), LG01 (2), LG05 (2), GE01 (1). The publisher labels 31 as `post`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "tropical cyclone",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Vantor Open Data Program",
+    "2026",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Vantor",
+      "description": "Formerly Maxar Technologies. Releases pre- and post-event satellite imagery of sudden-onset disasters through its Open Data Program, and is the copyright holder and licensor.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "vantor",
+  "odp:event_id": "Mexico-Hurricane-Simon-Oct-2026",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -105.67249625184658,
+          17.83994799973372,
+          -102.0428926577633,
+          21.01533442468449
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2026-10-10T15:53:13.749883Z",
+          "2026-10-24T18:55:54.499799Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "GE01",
+      "LG01",
+      "LG02",
+      "LG03",
+      "LG04",
+      "LG05",
+      "WV02",
+      "WV03"
+    ],
+    "gsd": {
+      "minimum": 0.32,
+      "maximum": 0.82
+    },
+    "phase": [
+      "post"
+    ]
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 94979,
+      "file:checksum": "12204012b019e41a24846370e512f5bf7a2ec52fe1e312b3f867e9190af8b2064fa4"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (31 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 56901,
+      "file:checksum": "122066112039223a08d3b7ae6e05fd1867eaf45d712de1574d805adae38d3f0a7414"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://vantor-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/vantor-opendata.s3.amazonaws.com/events/Mexico-Hurricane-Simon-Oct-2026/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Vantor Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/Mexico-Hurricane-Simon-Oct-2026/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101414710/B130001101414710.json",
+      "type": "application/geo+json",
+      "title": "2026-10-10 LG03 B130001101414710"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101414210/B130001101414210.json",
+      "type": "application/geo+json",
+      "title": "2026-10-10 LG03 B130001101414210"
+    },
+    {
+      "rel": "item",
+      "href": "./B1100011014C9310/B1100011014C9310.json",
+      "type": "application/geo+json",
+      "title": "2026-10-10 LG01 B1100011014C9310"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001101503B10/B030001101503B10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-12 WV02 B030001101503B10"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001101503C10/B030001101503C10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-12 WV02 B030001101503C10"
+    },
+    {
+      "rel": "item",
+      "href": "./B0500011009C4110/B0500011009C4110.json",
+      "type": "application/geo+json",
+      "title": "2026-10-13 GE01 B0500011009C4110"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001101505410/B120001101505410.json",
+      "type": "application/geo+json",
+      "title": "2026-10-13 LG02 B120001101505410"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001101505310/B120001101505310.json",
+      "type": "application/geo+json",
+      "title": "2026-10-13 LG02 B120001101505310"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001101505510/B120001101505510.json",
+      "type": "application/geo+json",
+      "title": "2026-10-13 LG02 B120001101505510"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001101505610/B120001101505610.json",
+      "type": "application/geo+json",
+      "title": "2026-10-13 LG02 B120001101505610"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001101516310/B120001101516310.json",
+      "type": "application/geo+json",
+      "title": "2026-10-14 LG02 B120001101516310"
+    },
+    {
+      "rel": "item",
+      "href": "./B120001101516210/B120001101516210.json",
+      "type": "application/geo+json",
+      "title": "2026-10-14 LG02 B120001101516210"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101475110/B130001101475110.json",
+      "type": "application/geo+json",
+      "title": "2026-10-14 LG03 B130001101475110"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101475210/B130001101475210.json",
+      "type": "application/geo+json",
+      "title": "2026-10-14 LG03 B130001101475210"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101475310/B130001101475310.json",
+      "type": "application/geo+json",
+      "title": "2026-10-14 LG03 B130001101475310"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101475410/B130001101475410.json",
+      "type": "application/geo+json",
+      "title": "2026-10-14 LG03 B130001101475410"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001102120110/B150001102120110.json",
+      "type": "application/geo+json",
+      "title": "2026-10-15 LG05 B150001102120110"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001101583910/B030001101583910.json",
+      "type": "application/geo+json",
+      "title": "2026-10-15 WV02 B030001101583910"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100DEDE10/B040001100DEDE10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-15 WV03 B040001100DEDE10"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110148A310/B13000110148A310.json",
+      "type": "application/geo+json",
+      "title": "2026-10-15 LG03 B13000110148A310"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001102133110/B150001102133110.json",
+      "type": "application/geo+json",
+      "title": "2026-10-16 LG05 B150001102133110"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100E0ED10/B040001100E0ED10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-16 WV03 B040001100E0ED10"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100E0F910/B040001100E0F910.json",
+      "type": "application/geo+json",
+      "title": "2026-10-16 WV03 B040001100E0F910"
+    },
+    {
+      "rel": "item",
+      "href": "./B12000110156B210/B12000110156B210.json",
+      "type": "application/geo+json",
+      "title": "2026-10-19 LG02 B12000110156B210"
+    },
+    {
+      "rel": "item",
+      "href": "./B140001101427C10/B140001101427C10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-19 LG04 B140001101427C10"
+    },
+    {
+      "rel": "item",
+      "href": "./B140001101440E10/B140001101440E10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-20 LG04 B140001101440E10"
+    },
+    {
+      "rel": "item",
+      "href": "./B14000110143C810/B14000110143C810.json",
+      "type": "application/geo+json",
+      "title": "2026-10-20 LG04 B14000110143C810"
+    },
+    {
+      "rel": "item",
+      "href": "./B140001101453810/B140001101453810.json",
+      "type": "application/geo+json",
+      "title": "2026-10-21 LG04 B140001101453810"
+    },
+    {
+      "rel": "item",
+      "href": "./B0300011016ABD10/B0300011016ABD10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-22 WV02 B0300011016ABD10"
+    },
+    {
+      "rel": "item",
+      "href": "./B1100011015A1310/B1100011015A1310.json",
+      "type": "application/geo+json",
+      "title": "2026-10-23 LG01 B1100011015A1310"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110155FD10/B13000110155FD10.json",
+      "type": "application/geo+json",
+      "title": "2026-10-24 LG03 B13000110155FD10"
+    }
+  ],
+  "odp:event_date": "2026-10-11T00:00:00Z",
+  "odp:source_updated": "2026-10-24T21:25:36Z"
+}

@@ -1,0 +1,110 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+  ],
+  "id": "maxar-events-2025",
+  "title": "Maxar Open Data Program events, 2025",
+  "description": "The 10 events of 2025 in the legacy Maxar Open Data Program, as Maxar ARD tiles linked in place from `s3://maxar-opendata`. All imagery is licensed CC BY-NC 4.0: non-commercial use only, with credit to the copyright holder. Imagery © Maxar Intelligence.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "disaster response",
+    "satellite imagery",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "odp:non_commercial": true,
+  "updated": "2026-12-24T16:26:32Z",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Agent guide"
+    },
+    {
+      "rel": "child",
+      "href": "./cyclone-ditwah-sri-lanka-nov-2025/collection.json",
+      "type": "application/json",
+      "title": "Cyclone Ditwah Sri Lanka November 2025, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./cyclone-senyar-indonesia-nov-2025/collection.json",
+      "type": "application/json",
+      "title": "Cyclone Senyar Indonesia November 2025, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./cyclone-senyar-thailand-nov-2025/collection.json",
+      "type": "application/json",
+      "title": "Cyclone Senyar Thailand November 2025, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./hurricane-melissa-oct-2025/collection.json",
+      "type": "application/json",
+      "title": "Hurricane Melissa October 2025, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./wildfires-losangeles-jan-2025/collection.json",
+      "type": "application/json",
+      "title": "Los Angeles Wildfires 2025, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./earthquake-myanmar-march-2025/collection.json",
+      "type": "application/json",
+      "title": "Myanmar Earthquake 2025, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./nigeria-flooding-may-2025/collection.json",
+      "type": "application/json",
+      "title": "Nigeria Flooding May 2025, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./morocco-flooding-dec-2025/collection.json",
+      "type": "application/json",
+      "title": "Safi Morocco Flooding December 2025, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./texas-flooding-july-2025/collection.json",
+      "type": "application/json",
+      "title": "Texas Flooding July 2025, Maxar Open Data"
+    },
+    {
+      "rel": "child",
+      "href": "./typhoon-kalmaegi-nov-2025/collection.json",
+      "type": "application/json",
+      "title": "Typhoons Kalmaegi and Fung-wong November 2025, Maxar Open Data"
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+  ],
+  "id": "marshall-fire-21-update",
+  "title": "Marshall Fire 2021, Maxar Open Data",
+  "description": "The Marshall Fire started on December 30, 2021 west of Boulder, Colorado. Driven by high winds, the fire progressed eastwards into the towns of Superior and Louisville. Over 1000 homes and buildings were burned.\n\nThis collection holds 15 STAC items from 1 satellite acquisitions, captured between 2021-12-30 and 2021-12-30 by WV01 (15). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "wildfire",
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "Maxar Open Data Program",
+    "2021",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "attribution": "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0",
+  "providers": [
+    {
+      "name": "Maxar Intelligence (now Vantor)",
+      "description": "Released this event imagery through the Maxar Open Data Program before the company became Vantor, and is named as copyright holder in the bucket's LICENSE.TXT.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://vantor.com/company/open-data-program/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, with generated item JSON and stac-geoparquet item indexes. The imagery stays in the publisher's AWS Open Data buckets and is linked in place.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/vantor-open-data",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "odp:program": "maxar",
+  "odp:event_id": "Marshall-Fire-21-Update",
+  "odp:non_commercial": true,
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -105.31095484471341,
+          39.921164,
+          -105.089378,
+          40.010523
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2021-12-30T21:00:34Z",
+          "2021-12-30T21:00:35Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T16:26:32Z",
+  "summaries": {
+    "platform": [
+      "WV01"
+    ],
+    "gsd": {
+      "minimum": 0.54,
+      "maximum": 0.54
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.jpg",
+      "type": "image/jpeg",
+      "title": "Preview of one scene from this event",
+      "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 96279,
+      "file:checksum": "122082464faca34f2924eb307960a26941330b4ae18d6e3b5e26d3975c68a3cbcf1a"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, stac-geoparquet (15 rows, one per item)",
+      "description": "Every item of this collection as one GeoParquet row: footprint, datetime, properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 40615,
+      "file:checksum": "1220d60e5d8cb0f14ac7831172182a66cd7f26c9dd5c19a0deea2cb43dcdf1b8062f"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "license",
+      "href": "https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT",
+      "type": "text/plain",
+      "title": "Licence notice in s3://maxar-opendata"
+    },
+    {
+      "rel": "via",
+      "href": "https://radiantearth.github.io/stac-browser/#/external/maxar-opendata.s3.amazonaws.com/events/Marshall-Fire-21-Update/collection.json",
+      "type": "text/html",
+      "title": "Upstream event in STAC Browser (Maxar Open Data Program)"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://maxar-opendata.s3.amazonaws.com/events/Marshall-Fire-21-Update/collection.json",
+      "type": "application/json",
+      "title": "Upstream STAC collection"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113120/10200100BCB1A500-z13-031131113120.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113120"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113121/10200100BCB1A500-z13-031131113121.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113121"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113130/10200100BCB1A500-z13-031131113130.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113130"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113030/10200100BCB1A500-z13-031131113030.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113030"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113031/10200100BCB1A500-z13-031131113031.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113031"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113032/10200100BCB1A500-z13-031131113032.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113032"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113033/10200100BCB1A500-z13-031131113033.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113033"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113122/10200100BCB1A500-z13-031131113122.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113122"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113123/10200100BCB1A500-z13-031131113123.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113123"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113132/10200100BCB1A500-z13-031131113132.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113132"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113210/10200100BCB1A500-z13-031131113210.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113210"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113211/10200100BCB1A500-z13-031131113211.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113211"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113300/10200100BCB1A500-z13-031131113300.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113300"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113301/10200100BCB1A500-z13-031131113301.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113301"
+    },
+    {
+      "rel": "item",
+      "href": "./10200100BCB1A500-z13-031131113310/10200100BCB1A500-z13-031131113310.json",
+      "type": "application/geo+json",
+      "title": "2021-12-30 WV01 10200100BCB1A500-z13-031131113310"
+    }
+  ],
+  "odp:source_updated": "2023-09-28T20:49:15Z"
+}

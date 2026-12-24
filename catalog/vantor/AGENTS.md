@@ -18,7 +18,6 @@ import rasterio
 href = "https://vantor-opendata.s3.amazonaws.com/events/Tibet-Earthquake-Oct-2026/B110001101732410.tif"  # any `assets.visual.href`
 with rasterio.open(href) as src:
     print(src.crs, src.shape, src.overviews(1))
-    small = src.read(out_shape=(3, 512, 512))
 ```
 
 ## Quirks

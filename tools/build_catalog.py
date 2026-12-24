@@ -898,15 +898,29 @@ def newest(entries: list[dict]) -> str:
     return max(e["coll"]["updated"] for e in entries)
 
 
-def newest_visual(built: list[dict]) -> str:
-    """The visual COG href of the newest scene of the newest collection."""
-    b = max(built, key=lambda b: b["summary"]["end"])
-    coll = b["coll"]
-    if "visual" in coll.get("assets", {}):
-        return coll["assets"]["visual"]["href"]
-    items = [json.loads((b["dir"] / link["href"]).read_text())
-             for link in coll["links"] if link["rel"] == "item"]
-    return max(items, key=lambda i: i["properties"]["datetime"])["assets"]["visual"]["href"]
+NEWEST_COG = re.compile(r"The newest scene's COG, to open as the program guide shows:\n`(https://[^`]+)`")
+
+
+def newest_visual(built: list[dict]) -> str | None:
+    """The newest collection's example COG href, read from its tracked
+    AGENTS.md: a sync from a fresh checkout has no item JSON for the
+    collections it did not rebuild. write_collection_docs chose it from the
+    scenes the bucket listing shows."""
+    for b in sorted(built, key=lambda b: b["summary"]["end"], reverse=True):
+        guide = b["dir"] / "AGENTS.md"
+        m = NEWEST_COG.search(guide.read_text()) if guide.exists() else None
+        if m:
+            return m.group(1)
+    return None
+
+
+def cog_example(href: str | None, comment: str) -> str:
+    if href is None:
+        return ""
+    return ("## Read a COG\n\n"
+            f"```python\nimport rasterio\nhref = \"{href}\"  # {comment}\n"
+            "with rasterio.open(href) as src:\n"
+            "    print(src.crs, src.shape, src.overviews(1))\n```\n\n")
 
 
 def build_groups(built: list[dict]) -> None:
@@ -946,10 +960,7 @@ def build_groups(built: list[dict]) -> None:
         "the scene.\n"
         "- `platform` is copied from the publisher's `vehicle_name`, so one query works across "
         "Vantor and Maxar.\n\n"
-        "## Read a COG\n\n"
-        f"```python\nimport rasterio\nhref = \"{newest_visual(vantor)}\"  # any `assets.visual.href`\n"
-        "with rasterio.open(href) as src:\n"
-        "    print(src.crs, src.shape, src.overviews(1))\n    small = src.read(out_shape=(3, 512, 512))\n```\n\n"
+        + cog_example(newest_visual(vantor), "any `assets.visual.href`") +
         "## Quirks\n\n"
         "- A strip COG can be tens of GB. Read overviews or windows, never the whole file.\n"
         "- Collection ids are slugs of the upstream event ids; `odp:event_id` keeps the exact "
@@ -1013,10 +1024,7 @@ def build_groups(built: list[dict]) -> None:
         "them is guaranteed; each collection's AGENTS.md names the keys some of its items lack.\n"
         "- Upstream items have no pre/post `phase` label. Compare `datetime` with the event "
         "yourself; several events include imagery from years before.\n\n"
-        "## Read a COG\n\n"
-        f"```python\nimport rasterio\nhref = \"{newest_visual(maxar)}\"  # any asset href\n"
-        "with rasterio.open(href) as src:\n"
-        "    print(src.crs, src.shape, src.overviews(1))\n```\n\n"
+        + cog_example(newest_visual(maxar), "any raster asset: visual, pan_analytic, ms_analytic") +
         "## Quirks\n\n"
         "- Upstream writes `datetime` as `2021-05-07 19:02:56Z`; it is normalised to RFC 3339.\n"
         "- Collection ids are slugs of the upstream event ids (`Iceland-Volcano_Eruption-Dec-2023` "

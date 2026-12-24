@@ -210,6 +210,21 @@ holed = {"type": "Polygon", "coordinates": [[[0, 0], [4, 0], [4, 4], [0, 4], [0,
 for name, g in (("a concave", u_shape), ("a holed", holed)):
     check(f"example point: inside {name} footprint", shape(g).intersects(Point(*example_point(g))))
 
+# --- program-guide COG example -------------------------------------------------
+import tempfile  # noqa: E402
+from build_catalog import newest_visual  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    old, new = Path(tmp) / "old", Path(tmp) / "new"
+    old.mkdir()
+    new.mkdir()
+    (old / "AGENTS.md").write_text("The newest scene's COG, to open as the program guide shows:\n`https://x/old.tif`\n")
+    (new / "AGENTS.md").write_text("One scene, no example here.\n")
+    built = [{"dir": old, "summary": {"end": "2025"}}, {"dir": new, "summary": {"end": "2026"}}]
+    check("program COG example: read from tracked guides, no item JSON needed",
+          newest_visual(built) == "https://x/old.tif")
+    check("program COG example: none when no guide names one", newest_visual(built[1:]) is None)
+
 if failures:
     raise SystemExit(f"{len(failures)} check(s) failed")
 print("OK: tooling checks pass")

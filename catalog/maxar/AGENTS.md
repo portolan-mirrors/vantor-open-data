@@ -13,7 +13,7 @@ One subcatalog per event year, one collection per event. License: CC BY-NC 4.0, 
 
 ```python
 import rasterio
-href = "https://maxar-opendata.s3.amazonaws.com/events/Morocco-Flooding-Dec-2025/ard/29/031311331221/2025-12-18/10300101205D7300-visual.tif"  # any asset href
+href = "https://maxar-opendata.s3.amazonaws.com/events/Morocco-Flooding-Dec-2025/ard/29/031311331323/2025-12-18/10300101205D7300-visual.tif"  # any raster asset: visual, pan_analytic, ms_analytic
 with rasterio.open(href) as src:
     print(src.crs, src.shape, src.overviews(1))
 ```

@@ -978,7 +978,7 @@ def acquisitions(items: list[dict]) -> list[dict]:
             "gsd": (min(gsds), max(gsds)) if gsds else None,
             "items": len(its),
         })
-    return sorted(rows, key=lambda r: (r["date"], r["id"]))
+    return sorted(rows, key=lambda r: (utc(r["time"]), r["id"]))
 
 
 ACQ_ROWS = 25

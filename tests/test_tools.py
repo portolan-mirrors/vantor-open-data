@@ -522,6 +522,10 @@ except SystemExit:
 frac = [{"id": "x", "properties": {"datetime": "2024-01-01T12:00:00.500000Z"}},
         {"id": "y", "properties": {"datetime": "2024-01-01T12:00:00Z"}}]
 span = summarise(frac)
+from build_catalog import acquisitions  # noqa: E402
+
+check("acquisitions: ordered by first time, not by date and id",
+      [r["id"] for r in acquisitions(frac)] == ["y", "x"])
 check("summarise: start and end are ordered as times",
       span["start"] == "2024-01-01T12:00:00Z" and span["end"] == "2024-01-01T12:00:00.500000Z")
 with tempfile.TemporaryDirectory() as tmp:

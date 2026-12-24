@@ -69,9 +69,12 @@ agent involved:
    `tests/run_all.py`, then `tools/publish.py` uploads archives first and
    metadata last, through the org-wide OIDC role (no stored secret). A
    second job commits the tracked metadata and the new state to `main`.
-   An event that fails rolls back to its last build; the others still
-   publish, and the run opens or comments on a "Sync workflow failing"
-   issue.
+   An event whose crawl or rebuild fails rolls back to its last build; the
+   others still publish, and the run opens or comments on a "Sync workflow
+   failing" issue. A failure that is not one event's (the bucket listing,
+   the gate, the upload) stops the whole run and leaves the state
+   unchanged, so the next run tries again. A gate failure stops it before
+   any upload.
 
 If a run published and its commit failed, the bucket is ahead of git and
 the next run stops. Download the run's `metadata` artifact, extract it at
@@ -82,5 +85,6 @@ event) or `events` (rebuild the listed events).
 ## Build, check, publish
 
 See [AGENTS.md](AGENTS.md#build). In short: crawl, build, thumbnails, build
-again, `python3 tests/run_all.py`, then `tools/publish.py --confirm` with
-Source Cooperative credentials, then `tools/sync.py --record`.
+again, `tests/run_all.py`. The first publication is `tools/publish.py --config
+catalog.publish.gateway.yaml --confirm` with Source Cooperative credentials, then
+`tools/sync.py --record`; later refreshes go through `tools/sync.py --publish`.

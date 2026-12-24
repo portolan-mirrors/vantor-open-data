@@ -28,7 +28,7 @@ range requests and CORS. Do not add a step that downloads imagery.
 | Hand-written, tracked | `catalog/catalog.json`, `catalog/README.md`, `catalog/AGENTS.md`, `tools/events.yaml` | people (the sync appends new events to `events.yaml`) |
 | Sync state, tracked | `tools/upstream_state.json`: a hash of each event's STAC JSON keys and ETags as last published | `tools/sync.py` |
 | Generated, tracked | every other `catalog.json`, every `collection.json`, collection and subcatalog `README.md` and `AGENTS.md` | `tools/build_catalog.py` |
-| Generated, bucket only (gitignored) | about 40,000 item JSON files, `items.parquet`, `versions/items-<date>.parquet`, `thumbnail.jpg` | `tools/build_catalog.py`, `tools/sync.py`, `tools/thumbnails.py` |
+| Generated, bucket only (gitignored) | one item JSON file per scene, `items.parquet`, `versions/items-<date>.parquet`, `thumbnail.jpg` | `tools/build_catalog.py`, `tools/sync.py`, `tools/thumbnails.py` |
 
 Edit the generator or `tools/events.yaml`, never generated output. The item
 JSON is regenerated from the upstream crawl on every build, so it stays out of
@@ -37,13 +37,25 @@ shows which items came or went.
 
 ### Build
 
+The gates need the validators CI installs, and a confirmed upload needs
+boto3. In a fresh environment:
+
 ```bash
-PY=~/.local/share/uv/tools/portolan-cli/bin/python   # or a venv from requirements.txt
-python3 tools/crawl_upstream.py --snapshot ../work/upstream     # 3 to 5 min, 16 workers
-$PY tools/build_catalog.py --snapshot ../work/upstream          # 3 min
-env -u AWS_PROFILE $PY tools/thumbnails.py                      # only for new events; --force redoes all
-$PY tools/build_catalog.py --snapshot ../work/upstream          # again, to record thumbnail checksums
-python3 tests/run_all.py
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt 'rashid>=0.5.2,<0.6.0' boto3 pyflakes
+npm install --global stac-node-validator@2.0.0
+```
+
+A full build, from scratch (an existing mirror is refreshed with
+`tools/sync.py` instead, see Publishing):
+
+```bash
+PY=python    # the venv above, or ~/.local/share/uv/tools/portolan-cli/bin/python
+$PY tools/crawl_upstream.py --snapshot ../work/upstream     # 3 to 5 min, 16 workers
+$PY tools/build_catalog.py --snapshot ../work/upstream      # 3 min
+env -u AWS_PROFILE $PY tools/thumbnails.py                  # only for new events; --force redoes all
+$PY tools/build_catalog.py --snapshot ../work/upstream      # again, to record thumbnail checksums
+$PY tests/run_all.py
 ```
 
 The crawl reads both STAC trees and lists both buckets for object sizes,
@@ -76,15 +88,24 @@ The sync workflow publishes from CI with the org-wide OIDC role
 repository secret exists or is needed.
 
 To publish by hand (nissim@radiant.earth), use the Source Cooperative CLI
-credentials and the gateway config, which writes the same objects:
+credentials and the gateway config, which writes the same objects. On an
+existing mirror, run a sync, not a bare publish: only `tools/sync.py`
+archives the outgoing `items.parquet` before replacing it.
 
 ```bash
+git pull    # the working tree must be level with main
 eval "$(~/.cargo/bin/source-coop creds --format env)"
-PY=~/.local/share/uv/tools/portolan-cli/bin/python
-env -u AWS_PROFILE $PY tools/publish.py --config catalog.publish.gateway.yaml            # dry run
-env -u AWS_PROFILE $PY tools/publish.py --config catalog.publish.gateway.yaml --confirm
-env -u AWS_PROFILE $PY tools/sync.py --publish --config catalog.publish.gateway.yaml     # a sync
+env -u AWS_PROFILE $PY tools/sync.py --publish --config catalog.publish.gateway.yaml
+env -u AWS_PROFILE $PY tools/sync.py --publish --force --config catalog.publish.gateway.yaml   # every event
 ```
+
+Then commit and push what it changed, as the workflow's commit job does:
+`catalog/`, `tools/events.yaml` and `tools/upstream_state.json` together.
+Until that lands on `main`, the scheduled sync refuses to publish.
+
+A bare `tools/publish.py --config catalog.publish.gateway.yaml --confirm`
+is for the first publication, or for a change to the hand-written files
+only.
 
 `tools/publish.py` walks `catalog/` on disk, so the gitignored item JSON,
 `items.parquet` and thumbnails publish with the tracked metadata. It uploads
@@ -96,11 +117,13 @@ Never publish a working tree that is behind `main`: the sync job publishes
 between your pulls, and an old `collection.json` would overwrite a newer one.
 `tools/sync.py` refuses to run when the published root is newer than git.
 
-After a full rebuild that you publish by hand, record the listing it was
-built from, so the next sync starts from it:
+After the first publication of a full build, record the listing that build
+used, so the next sync starts from it. `--record` reads the snapshot's own
+listing, refuses if that listing shows an event changed after the crawl, and
+needs a build on disk for every event. Commit the state it writes.
 
 ```bash
-python3 tools/sync.py --record
+$PY tools/sync.py --record --snapshot ../work/upstream
 ```
 
 ### The conformance allow-list

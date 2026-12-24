@@ -26,7 +26,7 @@ events are grouped by event year.
 The imagery is not copied. Every asset href points at the publisher's AWS
 Open Data bucket, which serves HTTP range requests and CORS, so GDAL,
 rasterio, QGIS and browsers read the Cloud-Optimized GeoTIFFs in place. This
-catalog adds STAC 1.1 item JSON, a stac-geoparquet item index per event
+catalog adds STAC 1.1 item JSON, a stac-geoparquet item index per event with more than one scene
 (`items.parquet`), thumbnails and documentation. Browse it in the
 [Portolan data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/vantor-open-data/catalog.json).
 
@@ -80,8 +80,9 @@ LIMIT 3;
 
 <!-- query-output:colombia -->
 
-Every collection README lists its own `items.parquet` URL. The
-[AGENTS.md](AGENTS.md) guide has more queries.
+Each indexed collection's AGENTS.md gives its `items.parquet` URL, and its
+`collection.json` lists it as the asset `items`. The [AGENTS.md](AGENTS.md)
+guide has more queries.
 
 ## Provenance
 
@@ -98,7 +99,8 @@ Every collection README lists its own `items.parquet` URL. The
   new ones. Every collection's `updated` records its last sync, and
   `odp:source_updated` when the publisher last changed it. A replaced
   `items.parquet` stays under the collection's `versions/`.
-- Changes from upstream: asset hrefs made absolute; datetimes normalised to
+- Changes from upstream: imagery and mask hrefs made absolute (the
+  thumbnail and index assets this mirror adds are relative); datetimes normalised to
   RFC 3339; projection extension upgraded to v2.0 (`proj:code`); ARD
   classification classes moved to the asset and titled; each item given a
   `data` asset; legacy item ids rewritten from `<zone>/<quadkey>/<catalog_id>`

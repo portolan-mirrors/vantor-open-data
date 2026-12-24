@@ -17,6 +17,11 @@ Commercial use needs separate terms from Vantor. The collection declares
 `license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and
 `odp:non_commercial: true`, so a client can filter it out.
 
+## Item index
+
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/iceland-volcano-eruption-dec-2023/items.parquet), a stac-geoparquet file that
+DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
+
 ## Contents
 
 | | |

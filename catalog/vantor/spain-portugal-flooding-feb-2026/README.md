@@ -2,7 +2,7 @@
 
 Heavy rains in early 2026 caused severe flooding across Spain and Portugal.
 
-This collection holds 1 STAC items from 1 satellite acquisitions, captured between 2026-02-15 and 2026-02-15 by WV02 (1). The publisher labels 1 as `post`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. This collection links its one scene in place as a collection asset. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds one scene, captured on 2026-02-15 by WV02. The publisher labels it `post`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. This collection links its one scene in place as a collection asset. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
 
 ## License
 
@@ -23,7 +23,7 @@ Commercial use needs separate terms from Vantor. The collection declares
 |---|---|
 | Event (upstream id) | `Spain-Portugal-Flooding-Feb-2026` |
 | Program | Vantor Open Data Program |
-| Items | 1 |
+| Scenes | 1 |
 | Acquisitions | 1 |
 | Acquired | 2026-02-15 to 2026-02-15 |
 | Satellites | WV02 (1) |
@@ -34,7 +34,8 @@ The scene's assets, which the collection carries itself:
 
 | Asset key | Scenes | Roles |
 |---|---|---|
-| `visual` | 1 | visual, data |
+| `thumbnail` | 1 | thumbnail |
+| `visual` | 1 | data |
 
 ## Provenance
 

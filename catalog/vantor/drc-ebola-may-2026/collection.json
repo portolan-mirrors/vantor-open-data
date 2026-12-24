@@ -320,6 +320,7 @@
       "title": "2026-11-04 LG06 B16000110293EE10"
     }
   ],
-  "odp:event_date": "2026-04-24:T00.00.00Z",
+  "odp:event_date": "2026-04-24T00:00:00Z",
+  "odp:event_date_upstream": "2026-04-24:T00.00.00Z",
   "odp:source_updated": "2026-12-04T16:18:28Z"
 }

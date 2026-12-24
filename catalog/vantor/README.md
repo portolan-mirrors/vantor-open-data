@@ -16,7 +16,7 @@ The 12 events the Vantor Open Data Program has released since the company change
 | [Bordeaux France Wildfire July 2026, Vantor Open Data](./bordeaux-france-wildfire-july-2026/README.md) | `Bordeaux-France-Wildfire-July-2026` | 8 | 2025-06-28 to 2026-08-02 |
 | [Marianas Typhoon Bavi Jul 2026, Vantor Open Data](./marianas-typhoon-bavi-jul-2026/README.md) | `Marianas-Typhoon-Bavi-Jul-2026` | 6 | 2026-04-25 to 2026-07-03 |
 | [Venezuela Earthquake Jun 2026, Vantor Open Data](./venezuela-earthquake-jun-2026/README.md) | `Venezuela-Earthquake-Jun-2026` | 48 | 2025-11-03 to 2026-06-30 |
-| [Spain Portugal Flooding Feb 2026, Vantor Open Data](./spain-portugal-flooding-feb-2026/README.md) | `Spain-Portugal-Flooding-Feb-2026` | 1 | 2026-02-15 to 2026-02-15 |
+| [Spain Portugal Flooding Feb 2026, Vantor Open Data](./spain-portugal-flooding-feb-2026/README.md) | `Spain-Portugal-Flooding-Feb-2026` | none (one scene, a collection asset) | 2026-02-15 to 2026-02-15 |
 | [Typhoon Gezani Feb 2026, Vantor Open Data](./typhoon-gezani-feb-2026/README.md) | `Typhoon-Gezani-Feb-2026` | 8 | 2025-04-09 to 2026-02-15 |
 
 ## License

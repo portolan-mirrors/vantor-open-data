@@ -37,15 +37,17 @@ catalog.json
   `versions/items-<date>.parquet`, listed as a `version-<date>` asset with
   the role `archive`. `updated` is the last sync; `odp:source_updated` is the
   newest LastModified of the event's STAC JSON in the publisher's bucket.
-- All asset hrefs are absolute and point at `vantor-opendata.s3.amazonaws.com`
-  or `maxar-opendata.s3.amazonaws.com`. Both buckets answer range requests and
-  send `Access-Control-Allow-Origin: *`, checked on 2026-12-24.
+- Every imagery and mask href is absolute and points at
+  `vantor-opendata.s3.amazonaws.com` or `maxar-opendata.s3.amazonaws.com`.
+  Both buckets answer range requests and send `Access-Control-Allow-Origin: *`,
+  checked on 2026-12-24. The assets this mirror adds (`thumbnail`, `items`,
+  `version-*`) are relative: resolve them against the `collection.json` URL.
 
 ## Query footprints and dates without fetching item JSON
 
-Use the collection's `items.parquet` (stac-geoparquet, one row per item). Its
-URL is `<collection directory>/items.parquet`, and the collection lists it as
-the asset `items`.
+Use the collection's `items.parquet` (stac-geoparquet, one row per item). The
+collection lists it as the asset `items`; a one-scene event has no `items`
+asset and no index.
 
 ```sql
 SELECT id, datetime, platform, phase, assets.visual.href AS cog
@@ -64,7 +66,8 @@ from urllib.parse import urljoin
 def walk(url):
     doc = json.load(urllib.request.urlopen(url))
     if doc["type"] == "Collection":
-        yield doc["id"], doc["odp:program"], urljoin(url, "items.parquet")
+        index = doc["assets"].get("items")  # absent for a one-scene event
+        yield doc["id"], doc["odp:program"], index and urljoin(url, index["href"])
     for link in doc["links"]:
         if link["rel"] == "child":
             yield from walk(urljoin(url, link["href"]))
@@ -79,7 +82,7 @@ for row in walk("https://data.source.coop/portolan-mirrors/vantor-open-data/cata
 |---|---|---|
 | One item is | one acquisition strip | one ARD tile of one acquisition |
 | Item id | upstream id, e.g. `10300101253EF900` | `<catalog_id>-z<utm_zone>-<quadkey>` |
-| Primary asset | `visual` (RGB COG, roles `visual`, `data`) | `pan_analytic`, `ms_analytic` (`data`); `visual` |
+| Primary asset | `visual` (RGB COG, roles `visual`, `data`) | `pan_analytic` and, on most tiles, `ms_analytic` (`data`); `visual`. Check that `ms_analytic` is present before you request it: some events have none |
 | CRS of the COG | EPSG:4326 | the UTM zone in `proj:code` |
 | `phase` (`pre`/`post`) | yes, from the publisher | no |
 | Masks | none | GeoPackage and COG masks, role `metadata` |

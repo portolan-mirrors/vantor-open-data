@@ -189,6 +189,7 @@
       "title": "2026-07-03 WV03 B04000110015C010"
     }
   ],
-  "odp:event_date": "2026-07-06:00:00:00Z",
+  "odp:event_date": "2026-07-06T00:00:00Z",
+  "odp:event_date_upstream": "2026-07-06:00:00:00Z",
   "odp:source_updated": "2026-07-03T19:15:48Z"
 }

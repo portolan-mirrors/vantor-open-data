@@ -25,4 +25,4 @@ The newest listed scene's COG, to open as the program guide shows:
 
 ## Particular to this event
 
-- None beyond the program's.
+- Every acquisition is from 2023 or later, after the event year 2015: this is the publisher's data, mirrored as is.

@@ -2,7 +2,7 @@
 
 Maxar Open Data Program imagery released for the event `Nepal-Earthquake-Apr-2015`. The publisher gives no description of this event.
 
-This collection holds 12 STAC items from 1 satellite acquisitions, captured between 2023-10-25 and 2023-10-25 by GE01 (12). 
+This collection holds 12 STAC items from 1 satellite acquisition, captured between 2023-10-25 and 2023-10-25 by GE01 (12). 
 
 ## Acquisitions
 

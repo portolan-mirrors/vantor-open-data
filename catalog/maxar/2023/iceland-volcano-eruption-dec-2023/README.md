@@ -2,7 +2,7 @@
 
 A volcano on the Reykjanes peninsula in Iceland began erupting on December 18, 2023. Lava and smoke spewing from a miles-long fissure forced the evacuation of the nearby town of Grindavik.
 
-This collection holds 32 STAC items from 1 satellite acquisitions, captured between 2023-07-08 and 2023-07-08 by GE01 (32). 
+This collection holds 32 STAC items from 1 satellite acquisition, captured between 2023-07-08 and 2023-07-08 by GE01 (32). 
 
 ## Acquisitions
 

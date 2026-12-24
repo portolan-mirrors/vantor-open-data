@@ -2,7 +2,7 @@
 
 A trio of tropical storms also dropped record rainfall over Indonesia. Flooding impacts were amplified by upstream deforestation from logging operations, and loose logs turned into floating battering rams as they were swept down. The death toll approached 1000 with hundreds still unaccounted for.
 
-This collection holds 44 STAC items from 1 satellite acquisitions, captured between 2025-11-30 and 2025-11-30 by WV01 (44). 
+This collection holds 44 STAC items from 1 satellite acquisition, captured between 2025-11-30 and 2025-11-30 by WV01 (44). 
 
 ## Acquisitions
 

@@ -2,7 +2,7 @@
 
 The Marshall Fire started on December 30, 2021 west of Boulder, Colorado. Driven by high winds, the fire progressed eastwards into the towns of Superior and Louisville. Over 1000 homes and buildings were burned.
 
-This collection holds 15 STAC items from 1 satellite acquisitions, captured between 2021-12-30 and 2021-12-30 by WV01 (15). 
+This collection holds 15 STAC items from 1 satellite acquisition, captured between 2021-12-30 and 2021-12-30 by WV01 (15). 
 
 ## Acquisitions
 

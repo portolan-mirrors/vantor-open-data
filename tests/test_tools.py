@@ -332,7 +332,7 @@ check("groups: UTM zones sort as numbers", [g["value"] for g in group_tree(zones
 def one_cog(coll):
     cogs = [a for a in coll.get("assets", {}).values()
             if "data" in a.get("roles", []) and "cloud-optimized" in a.get("type", "")]
-    return (len(cogs) == 1 and coll.get("odp:item_count") == 1
+    return (len(cogs) == 1 and coll.get("odp:item_count", 1) == 1
             and not any(link["rel"] in ("item", "child") for link in coll["links"]))
 
 
@@ -496,6 +496,42 @@ for path in sorted((ROOT / "catalog").glob("**/collection.json")):
             mismatched.append(f"{path.parent.name}/{row['id']}")
 check(f"items.parquet: root, parent and collection links match the item JSON ({compared:,} rows)"
       + (f"; first mismatches: {', '.join(mismatched[:3])}" if mismatched else ""), not mismatched)
+
+# --- review 264 regressions ----------------------------------------------------------
+check("overview: an id holding 404 is not a missing object",
+      not overviews.not_found(RuntimeError("https://x/105001004042BF00.tif: no internal overviews")))
+check("overview: GDAL's HTTP 404 is a missing object",
+      overviews.not_found(RuntimeError("HTTP response code: 404")))
+check("overview: fractional and whole seconds order as times",
+      overviews.when("2024-01-01T12:00:00Z") < overviews.when("2024-01-01T12:00:00.500000Z"))
+from build_catalog import group_id  # noqa: E402
+
+ids: set[str] = set()
+long_a = group_id("hurricane-melissa-oct-2025", ["2025-11-01--2025-11-03", "1020010119AE3000--1040010119AE3000",
+                                                  "z18", "q0331132", "q03311320"], ids)
+long_b = group_id("hurricane-melissa-oct-2025", ["2025-11-01--2025-11-03", "1020010119AE3000--1040010119AE3000",
+                                                  "z18", "q0331132", "q03311322"], ids)
+check("groups: long ids stay at 128 characters and distinct", len(long_a) <= 128 and len(long_b) <= 128 and long_a != long_b)
+try:
+    group_id("hurricane-melissa-oct-2025", ["2025-11-01--2025-11-03", "1020010119AE3000--1040010119AE3000",
+                                            "z18", "q0331132", "q03311322"], ids)
+    check("groups: a duplicate id stops the build", False)
+except SystemExit:
+    check("groups: a duplicate id stops the build", True)
+with tempfile.TemporaryDirectory() as tmp:
+    outer = Path(tmp)
+    (outer / "collection.json").write_text("{}")  # unrelated, above the catalog
+    saved = sync.CATALOG
+    sync.CATALOG = outer / "repo" / "catalog"
+    (sync.CATALOG / "vantor" / "ev" / "groups" / "d").mkdir(parents=True)
+    (sync.CATALOG / "catalog.json").write_text("{}")
+    (sync.CATALOG / "vantor" / "catalog.json").write_text("{}")
+    (sync.CATALOG / "vantor" / "ev" / "collection.json").write_text("{}")
+    (sync.CATALOG / "vantor" / "ev" / "groups" / "d" / "catalog.json").write_text("{}")
+    names = [p.relative_to(sync.CATALOG).as_posix() for p in sync.group_files()]
+    sync.CATALOG = saved
+check("publish list: a collection.json above the checkout changes nothing",
+      names == ["catalog.json", "vantor/catalog.json"])
 
 if failures:
     raise SystemExit(f"{len(failures)} check(s) failed")

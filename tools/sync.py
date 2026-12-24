@@ -384,7 +384,8 @@ def group_files() -> list[Path]:
     of its directory, never from an old local build."""
     out = []
     for cat in CATALOG.glob("**/catalog.json"):
-        if any((d / "collection.json").exists() for d in cat.parents if d != CATALOG.parent):
+        rel = cat.relative_to(CATALOG).parent.parts
+        if any((CATALOG.joinpath(*rel[:i]) / "collection.json").exists() for i in range(1, len(rel) + 1)):
             continue
         for name in ("catalog.json", "README.md", "AGENTS.md"):
             if (cat.parent / name).exists():

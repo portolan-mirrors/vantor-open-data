@@ -23,6 +23,8 @@ import argparse
 import collections
 import json
 import math
+import re
+from datetime import datetime
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -39,6 +41,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from thumbnails import CATALOG, GDAL_ENV, walk_items  # noqa: E402
 
 MAX_SIDE = 4096  # tests set it smaller
+HTTP_404 = re.compile(r"HTTP response code: 404\b")  # GDAL's wording; an id can hold "404"
+
+
+def not_found(exc: Exception) -> bool:
+    """Whether a read failed because the bucket has no such object."""
+    return bool(HTTP_404.search(str(exc)))
+
+
+def when(stamp: str) -> datetime:
+    """An RFC 3339 time as a UTC datetime: strings with and without
+    fractional seconds do not compare correctly as text."""
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
 WORKERS = 16
 NAME = "overview.tif"
 
@@ -111,7 +125,8 @@ def build(coll_dir: Path) -> Path | None:
     the build reads them for the asset's description and datetimes.
     """
     coll = json.loads((coll_dir / "collection.json").read_text())
-    items = sorted(walk_items(coll_dir / "collection.json", coll), key=lambda i: (i["properties"]["datetime"], i["id"]))
+    items = sorted(walk_items(coll_dir / "collection.json", coll),
+                   key=lambda i: (when(i["properties"]["datetime"]), i["id"]))
     scenes = [(i["bbox"], i["assets"]["visual"]["href"], i["properties"]["datetime"])
               for i in items if "visual" in i["assets"]]
     if len(items) < 2:
@@ -134,7 +149,7 @@ def build(coll_dir: Path) -> Path | None:
             try:
                 return read_scene(href, flat, transform, target_m)
             except Exception as exc:  # noqa: BLE001 - classified below
-                if "404" in str(exc) or attempt == 2:
+                if not_found(exc) or attempt == 2:
                     raise
         return None
 
@@ -148,15 +163,15 @@ def build(coll_dir: Path) -> Path | None:
                 nxt = next(todo, None)
                 if nxt is None:
                     break
-                box, href, when = nxt
-                pending.append((pool.submit(read, box, href), href, when))
+                box, href, stamp = nxt
+                pending.append((pool.submit(read, box, href), href, stamp))
             if not pending:
                 break
-            future, href, when = pending.popleft()
+            future, href, stamp = pending.popleft()
             try:
                 got = future.result()
             except Exception as exc:  # noqa: BLE001
-                if "404" in str(exc):
+                if not_found(exc):
                     unavailable += 1
                     print(f"  skip  {href}: not in the bucket (404)", file=sys.stderr)
                     continue
@@ -170,7 +185,7 @@ def build(coll_dir: Path) -> Path | None:
             for b in range(3):
                 rgb[b, r0:r0 + h, c0:c0 + wd][sub] = data[b, :h, :wd][sub]
             mask[r0:r0 + h, c0:c0 + wd] |= sub
-            used.append(when)
+            used.append(stamp)
             del got, data, valid
     if not used or not mask.any():
         raise RuntimeError(f"{coll_dir.name}: no scene gave a valid pixel; not writing an empty mosaic")
@@ -179,7 +194,7 @@ def build(coll_dir: Path) -> Path | None:
     profile = dict(driver="GTiff", width=width, height=height, count=3, dtype="uint8",
                    crs="EPSG:4326", transform=transform, photometric="RGB")
     tags = {"ODP_SCENES": str(len(used)), "ODP_ITEMS": str(len(items)),
-            "ODP_START": min(used), "ODP_END": max(used)}
+            "ODP_START": min(used, key=when), "ODP_END": max(used, key=when)}
     with rasterio.Env(GDAL_TIFF_INTERNAL_MASK=True):
         with rasterio.MemoryFile() as mem:
             with mem.open(**profile) as ds:

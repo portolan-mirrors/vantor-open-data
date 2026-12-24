@@ -615,6 +615,7 @@ def write_items(coll_dir: Path, coll_title: str, ev: dict, items: list[dict], gr
         item["links"][2]["href"] = "../" * depth + "collection.json"
         write_json(item_dir / f"{item['id']}.json", item)
 
+    seen_ids: set[str] = set()
     if groups is None:
         for item in items:
             place(item, coll_dir / item["id"], "../collection.json")
@@ -646,7 +647,7 @@ def write_items(coll_dir: Path, coll_title: str, ev: dict, items: list[dict], gr
             "type": "Catalog",
             "stac_version": "1.1.0",
             "stac_extensions": [PORTOLAN_SCHEMA],
-            "id": safe_component("-".join([ev["slug"], *names]).lower()[:128], "group id"),
+            "id": group_id(ev["slug"], names, seen_ids),
             "title": title,
             "description": description,
             "license": LICENSE,
@@ -681,6 +682,19 @@ def write_items(coll_dir: Path, coll_title: str, ev: dict, items: list[dict], gr
     for link in links:  # the top groups sit in GROUPS/, relative to the collection
         link["href"] = f"./{GROUPS}/{link['href'][2:]}"
     return links
+
+
+def group_id(slug: str, names: list[str], seen: set[str]) -> str:
+    """A browsing catalog's id: the slug and its directory names, joined.
+    One longer than 128 characters keeps a readable head and ends with a
+    digest of the whole path, so ids stay short and distinct."""
+    full = "-".join([slug, *names]).lower()
+    cid = full if len(full) <= 128 else f"{full[:111]}-{hashlib.sha256(full.encode()).hexdigest()[:16]}"
+    cid = safe_component(cid, "group id")
+    if cid in seen:
+        raise SystemExit(f"duplicate browsing catalog id {cid}")
+    seen.add(cid)
+    return cid
 
 
 def group_filter(levels: list[tuple[str, str]], item: dict) -> str:
@@ -754,7 +768,8 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         item_links = write_items(coll_dir, collection_title(ev), ev, items, group_tree(items), root_href)
         # Cheap correctness guard: one item JSON per upstream item, nothing else.
         written = sum(1 for p in coll_dir.rglob("*.json")
-                      if p.name not in ("catalog.json", "collection.json") and "versions" not in p.parts)
+                      if p.name not in ("catalog.json", "collection.json")
+                      and "versions" not in p.relative_to(coll_dir).parts)
         if written != len(rows):
             raise SystemExit(f"{ev['upstream_id']}: wrote {written} items for {len(rows)} upstream")
         write_items_parquet(items, parquet)

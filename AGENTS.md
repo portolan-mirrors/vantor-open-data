@@ -109,22 +109,16 @@ If the summary says `"published": true` (some events may still be listed
 under `failed`), commit and push what the run changed, as the workflow's
 commit job does: `catalog/`, `tools/events.yaml` and
 `tools/upstream_state.json` together. Until that lands on `main`, the
-scheduled sync refuses to publish. If it says `false` and the run printed
-that the working tree was restored, nothing was uploaded: fix the cause and
-rerun. If an upload failed partway, the tree is left as built and a plain
-rerun would refuse it as uncommitted. Retry that exact upload, which skips
-what already landed and then records the state, and commit:
+scheduled sync refuses to publish.
 
-```bash
-env -u AWS_PROFILE $PY tools/sync.py --finish --config catalog.publish.gateway.yaml \
-  --snapshot "$RUN/upstream" --summary "$RUN/summary.json"
-```
-
-In CI the snapshot is gone, so a partial upload is retried by the next
-scheduled run: it detects the same events, reuses an archive that already
-landed when its bytes match, and republishes. If the published root itself
-moved ahead of `main`, that run stops instead; commit the failed run's
-`metadata` artifact first.
+If it says `false`, the run put the working tree back as it was, and the
+published root did not move: `tools/publish.py` uploads the root
+`catalog.json` last and alone. Fix the cause and run the same command
+again, with the same `--force` or `--events` if you gave any. It rebuilds
+the same events, reuses an archive that already landed (after checking its
+bytes) and uploads the rest. The scheduled sync retries the same way on its
+own for events that changed upstream; a failed manual dispatch with `force`
+or `events` needs dispatching again with the same inputs.
 
 A change to the hand-written files under `catalog/` goes out with a
 narrowed publish, never a bare one: a bare publish walks the gitignored item
@@ -132,10 +126,15 @@ JSON and `items.parquet` too, and an old local copy would overwrite a newer
 one.
 
 ```bash
-mkdir -p ../work && printf 'catalog.json\nREADME.md\nAGENTS.md\n' > ../work/only.txt
+mkdir -p ../work && printf 'README.md\n' > ../work/only.txt   # list only the files you edited
 env -u AWS_PROFILE $PY tools/publish.py --config catalog.publish.gateway.yaml \
   --only-from ../work/only.txt --confirm
 ```
+
+The root `catalog.json` carries the sync time. Before you publish an edit to
+it, check that the published root's `updated` equals the one on `main`; if
+the published one is newer, a sync published and its commit has not landed.
+Commit that first.
 
 An edit to `tools/events.yaml` (a title, a hazard, a year) changes generated
 collections: commit it, then rebuild those events with `tools/sync.py

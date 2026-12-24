@@ -386,24 +386,6 @@ def publish(config_path: Path, listing: Path) -> int:
     ).returncode
 
 
-def finish(snapshot: Path | None, config_path: Path, summary: dict) -> int:
-    """Retry the upload of a run that failed partway, from the plan it saved
-    in the snapshot, then record its state. The working tree is the one that
-    run left, so this skips the clean-tree check."""
-    if snapshot is None or not (snapshot / "pending.json").exists():
-        sys.exit("--finish needs --snapshot holding the pending.json of a failed upload")
-    pending = json.loads((snapshot / "pending.json").read_text())
-    code = publish(config_path, snapshot / "publish-list.txt")
-    if code != 0:
-        summary["failed"].append("publish")
-        return 1
-    write_state(pending["current"], set(pending["ok"]), load_state())
-    (snapshot / "pending.json").unlink()
-    summary["published"] = True
-    log("finished the upload and recorded the state; now commit the tracked changes")
-    return 0
-
-
 TRACKED = ["catalog", "tools/events.yaml", "tools/upstream_state.json"]
 
 
@@ -421,8 +403,6 @@ def main() -> int:
     mode.add_argument("--check", action="store_true", help="detect and print the plan only")
     mode.add_argument("--dry-run", action="store_true", help="rebuild and gate, upload nothing")
     mode.add_argument("--publish", action="store_true", help="rebuild, gate, publish, record state")
-    mode.add_argument("--finish", action="store_true",
-                      help="retry the upload of a run that failed partway (needs its --snapshot)")
     mode.add_argument("--record", action="store_true",
                       help="write tools/upstream_state.json from the current listing and stop; "
                       "only after a full build of that listing is published")
@@ -442,13 +422,6 @@ def main() -> int:
         force |= {ev["upstream_id"] for ev in events}
     if args.record:
         return record(args.snapshot)
-    if args.finish:
-        summary = {"changed": [], "new": [], "removed": [], "published": False, "failed": [], "notices": []}
-        code = finish(args.snapshot, args.config, summary)
-        if args.summary:
-            args.summary.parent.mkdir(parents=True, exist_ok=True)
-            args.summary.write_text(json.dumps(summary, indent=2) + "\n")
-        return code
     current = upstream_digests(snapshot)
     state = load_state()
     p = plan(current, state, events, force)
@@ -522,10 +495,11 @@ def main() -> int:
         log(f"error  {exc}")
         summary["failed"].append("archive-conflict")
     finally:
-        if not summary.get("upload_started"):
-            # Nothing reached the bucket: put back only what this run wrote,
-            # so a dry run or a failure before upload leaves the checkout as
-            # it was.
+        if not summary["published"]:
+            # The root was not published, so git is still level with the
+            # bucket's entry point: put back only what this run wrote, so a
+            # dry run or a failed run leaves the checkout as it was and can
+            # simply be run again.
             for coll_dir, copy in saved.items():
                 restore(coll_dir, copy)
             EVENTS.write_text(events_text)
@@ -546,8 +520,8 @@ def main() -> int:
 def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, current,
                          summary, saved, saved_root) -> None:
     """Add, rebuild, gate and (with --publish) upload. Sets
-    summary["upload_started"] once an upload may have begun, after which
-    the tree must stay as published, whatever fails next."""
+    summary["published"] once every upload landed, after which the tree must
+    stay as published, whatever fails next."""
     added = []
     for program, event in p["new"]:
         if event not in crawled:
@@ -638,20 +612,19 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
         log("dry run: rebuilt and gated, uploaded nothing")
         return
 
-    # Saved so `--finish` can retry exactly this upload after a failure.
     listing = snapshot / "publish-list.txt"
     listing.write_text("\n".join(publish_list(rebuilt, new_archives)) + "\n")
-    (snapshot / "pending.json").write_text(json.dumps({"current": current, "ok": sorted(ok)}))
-    summary["upload_started"] = True
     code = publish(args.config, listing)
     if code != 0:
-        summary["failed"].append("publish")
-        if code != 3:
-            summary["upload_started"] = False  # it stopped before the first upload
+        # publish.py uploads the root catalog last, alone, so a failed run
+        # never moved it: the bucket is not ahead of git. Rolling the tree
+        # back lets the same command run again; it rebuilds the same events,
+        # reuses an archive that already landed (its bytes are checked) and
+        # uploads the rest.
+        summary["failed"].append("publish" if code == 3 else "publish-refused")
         return
     summary["published"] = True
     write_state(current, ok, load_state())
-    (snapshot / "pending.json").unlink()
 
 
 def record(snapshot: Path | None) -> int:

@@ -419,7 +419,8 @@ def phases(uploads: list[Upload]) -> list[list[Upload]]:
 
     Archives, then data and items, then the metadata documents from the
     deepest directory up: a collection lands before the catalog that links
-    it, so a failure stops before any parent points at a missing child.
+    it, so a failure stops before any parent points at a missing child. The
+    root catalog.json is last and alone.
     """
     archives = [u for u in uploads if phase_of(u) == 0]
     data = [u for u in uploads if phase_of(u) == 1]
@@ -428,6 +429,13 @@ def phases(uploads: list[Upload]) -> list[list[Upload]]:
         if phase_of(u) == 2:
             by_depth.setdefault(len(u.local.parts), []).append(u)
     groups = [archives, data] + [by_depth[d] for d in sorted(by_depth, reverse=True)]
+    # The root catalog.json goes alone, last: once it has landed, everything
+    # else of the run has, so a failed run never leaves a newer root.
+    if by_depth:
+        top = groups[-1]
+        roots = [u for u in top if u.local.name == "catalog.json"]
+        groups[-1] = [u for u in top if u.local.name != "catalog.json"]
+        groups.append(roots)
     return [g for g in groups if g]
 
 

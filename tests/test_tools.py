@@ -167,13 +167,15 @@ from publish import Upload, phases  # noqa: E402
 ups = [Upload(Path(p), p, "x") for p in [
     "catalog/catalog.json", "catalog/v/e/collection.json", "catalog/v/e/items.parquet",
     "catalog/v/e/versions/items-2026-12-24.parquet", "catalog/v/e/i/i.json", "catalog/v/e/README.md",
+    "catalog/README.md",
 ]]
 order = [[u.key for u in ph] for ph in phases(ups)]
 check("phases: archives first", order[0] == ["catalog/v/e/versions/items-2026-12-24.parquet"])
 check("phases: data and items next", order[1] == ["catalog/v/e/items.parquet", "catalog/v/e/i/i.json"])
 check("phases: collections and their guides before the catalogs above them",
       order[2] == ["catalog/v/e/collection.json", "catalog/v/e/README.md"])
-check("phases: the root catalog last", order[3] == ["catalog/catalog.json"])
+check("phases: root guides before the root catalog", order[3] == ["catalog/README.md"])
+check("phases: the root catalog last, alone", order[-1] == ["catalog/catalog.json"])
 check("phases: nothing lost or repeated", sorted(k for g in order for k in g) == sorted(u.key for u in ups))
 
 print()

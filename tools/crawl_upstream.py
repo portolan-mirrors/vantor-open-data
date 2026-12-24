@@ -21,10 +21,11 @@ relative to it.
 Nothing is copied except STAC JSON. The imagery stays where it is.
 
 Usage:
-    python3 tools/crawl_upstream.py --snapshot ../work/upstream [--workers 16] [--events A,B] [--resume]
+    python3 tools/crawl_upstream.py --snapshot ../work/upstream [--workers 16] [--events A,B]
 
-Every run refreshes the events it is given. --resume skips events already in
-the snapshot, to finish a crawl that was interrupted.
+Every run refreshes the events it is given. An interrupted crawl is run
+again from the start: its crawl.json is written last, so a half-finished
+snapshot is never taken for a finished one.
 """
 from __future__ import annotations
 
@@ -162,21 +163,14 @@ def now() -> str:
 
 
 def crawl(snapshot: Path, pool: ThreadPoolExecutor, events: set[str] | None = None,
-          resume: bool = False, list_buckets: bool = True) -> list[str]:
+          list_buckets: bool = True) -> list[str]:
     """Crawl the roots and the chosen events (all when None). Returns the
     event ids crawled. Writes crawl.json last, so its time is the time of a
     crawl that finished."""
-    # A resumed crawl is the interrupted one, finished: it keeps that run's
-    # start time and bucket listing, so the events it skips and the listing
-    # describe the same moment, and a later upstream change stays visible.
-    marker = snapshot / "crawl.started"
-    if resume and marker.exists():
-        started = marker.read_text().strip()
-        list_buckets = list_buckets and not all((snapshot / p / "sizes.tsv").exists() for p in ROOTS)
-    else:
-        started = now()
-        snapshot.mkdir(parents=True, exist_ok=True)
-        marker.write_text(started + "\n")
+    started = now()
+    # Gone until this crawl finishes, so an interrupted one never passes for
+    # the finished crawl before it.
+    (snapshot / "crawl.json").unlink(missing_ok=True)
     crawled = []
     for program, root_url in ROOTS.items():
         root = fetch_json(root_url)
@@ -191,12 +185,6 @@ def crawl(snapshot: Path, pool: ThreadPoolExecutor, events: set[str] | None = No
             if events is not None and event_id not in events:
                 continue
             out = out_root / event_id
-            if resume and (out / "items.jsonl").exists():
-                # Fetched by the interrupted run this one finishes, so it is
-                # part of this crawl.
-                print(f"skip   {program}/{event_id} (already crawled, --resume)")
-                crawled.append(event_id)
-                continue
             event, items = crawl_event(collection_url, pool)
             write_event(out, event, items)
             crawled.append(event_id)
@@ -213,12 +201,10 @@ def main() -> int:
     parser.add_argument("--snapshot", required=True, type=Path)
     parser.add_argument("--workers", type=int, default=16)
     parser.add_argument("--events", help="comma-separated event ids to crawl (default: all)")
-    parser.add_argument("--resume", action="store_true",
-                        help="skip events already in the snapshot, to finish an interrupted crawl")
     args = parser.parse_args()
     wanted = set(args.events.split(",")) if args.events else None
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        crawl(args.snapshot, pool, wanted, args.resume)
+        crawl(args.snapshot, pool, wanted)
     return 0
 
 

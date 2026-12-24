@@ -426,9 +426,11 @@ def collection_dir_for(upstream_id: str) -> Path:
     raise SystemExit(f"{upstream_id} is not in tools/events.yaml")
 
 
-def version_assets(coll_dir: Path) -> dict:
+def version_assets(coll_dir: Path, archived_source: str | None = None) -> dict:
     """Archived item indexes: the ones collection.json already lists, plus any
-    tools/sync.py staged under versions/ in this run."""
+    tools/sync.py staged under versions/ in this run. `archived_source` is
+    the publisher's edit time of the version being archived; without it the
+    previous collection.json's `odp:source_updated` is used."""
     assets = {}
     path = coll_dir / "collection.json"
     previous = json.loads(path.read_text()) if path.exists() else {}
@@ -450,13 +452,14 @@ def version_assets(coll_dir: Path) -> dict:
             "file:size": archived.stat().st_size,
             "file:checksum": multihash(archived),
         }
-        if previous.get("odp:source_updated"):
-            assets[key]["odp:source_updated"] = previous["odp:source_updated"]
+        source = archived_source or previous.get("odp:source_updated")
+        if source:
+            assets[key]["odp:source_updated"] = source
     return dict(sorted(assets.items()))
 
 
 def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int],
-                     source_updated: str | None = None) -> dict:
+                     source_updated: str | None = None, archived_source: str | None = None) -> dict:
     program = ev["program"]
     prog = PROGRAMS[program]
     src = snap / program / ev["upstream_id"]
@@ -468,7 +471,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
     coll_dir = collection_dir(ev)
     depth = 2 if program == "vantor" else 3
     root_href = "../" * depth + "catalog.json"
-    versions = version_assets(coll_dir)
+    versions = version_assets(coll_dir, archived_source)
 
     # Clear stale generated item directories. Keep tracked files, the
     # thumbnail and archived versions.
@@ -1029,13 +1032,13 @@ class Builder:
         self.sizes: dict[str, dict[str, int]] = {}
         self.source: dict[str, dict[str, str]] = {}
 
-    def build(self, ev: dict) -> dict:
+    def build(self, ev: dict, archived_source: str | None = None) -> dict:
         p = ev["program"]
         if p not in self.sizes:
             self.sizes[p] = load_sizes(self.snapshot, p)
             self.source[p] = load_source_updated(self.snapshot, p)
         b = build_collection(ev, self.snapshot, self.crawled_at, self.sizes[p],
-                             self.source[p].get(ev["upstream_id"]))
+                             self.source[p].get(ev["upstream_id"]), archived_source)
         print(f"ok  {p}/{ev['slug']}: {b['summary']['n']} items", flush=True)
         return b
 

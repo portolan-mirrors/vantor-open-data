@@ -239,14 +239,10 @@ def public_url(config: dict, path: Path) -> str:
     return f"{config['public_base'].rstrip('/')}/{rel}"
 
 
-def stage_archive(coll_dir: Path, config: dict) -> Path | None:
+def stage_archive(coll_dir: Path, config: dict, coll: dict) -> Path | None:
     """Download the published items.parquet into versions/, checked against
-    the checksum the tracked collection.json records. None when there is no
-    index to archive (a single-scene event, or a first build)."""
-    path = coll_dir / "collection.json"
-    if not path.exists():
-        return None
-    coll = json.loads(path.read_text())
+    the checksum `coll` (the collection.json as published) records. None when
+    there is no index to archive (a single-scene event, or a first build)."""
     asset = coll.get("assets", {}).get("items")
     if not asset:
         return None
@@ -502,14 +498,25 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
             old = json.loads((coll_dir / "collection.json").read_text()) if saved[coll_dir] else {}
             if "thumbnail" in old.get("assets", {}) and not (coll_dir / "thumbnail.jpg").exists():
                 raise RuntimeError("its published thumbnail could not be fetched; retrying tomorrow")
-            archive = stage_archive(coll_dir, config) if saved[coll_dir] else None
             builder.build(ev)
+            again = False
+            # A new version only when the index changed: an identical
+            # items.parquet (a forced rebuild of an unchanged event) keeps
+            # the current version and archives nothing.
+            before = old.get("assets", {}).get("items", {}).get("file:checksum")
+            now = json.loads((coll_dir / "collection.json").read_text()).get("assets", {}).get("items", {})
+            archive = None
+            if before and now.get("file:checksum") != before:
+                archive = stage_archive(coll_dir, config, old)
+                again = True
             if not (coll_dir / "thumbnail.jpg").exists():
                 render_thumbnails([ev["slug"]])
                 if (coll_dir / "thumbnail.jpg").exists():
-                    builder.build(ev)
+                    again = True
                 else:
                     summary["notices"].append(f"{event}: no thumbnail rendered; published without one")
+            if again:
+                builder.build(ev, old.get("odp:source_updated"))  # records the archive and thumbnail
             if archive:
                 log(f"archived {archive.relative_to(CATALOG)}")
             rebuilt.append(coll_dir)

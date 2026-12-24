@@ -534,6 +534,7 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
     """Add, rebuild, gate and (with --publish) upload. Sets
     summary["published"] once every upload landed, after which the tree must
     stay as published, whatever fails next."""
+    tracked_updated = json.loads((CATALOG / "catalog.json").read_text()).get("updated", "")
     added = []
     for program, event in p["new"]:
         if event not in crawled:
@@ -632,6 +633,13 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
     except Exception as exc:  # noqa: BLE001 - without it no failure can be judged
         log(f"error  cannot read the published root before publishing ({exc}); uploaded nothing")
         summary["failed"].append("publish-refused")
+        return
+    if before is not None and json.loads(before).get("updated", "") > tracked_updated:
+        # Another writer published while this run crawled and built: its
+        # root is newer than the one this run started from.
+        log("error  the published root moved on during this run; uploaded nothing. "
+            "Commit that run's changes, then sync again")
+        summary["failed"].append("bucket-ahead-of-git")
         return
     code = publish(args.config, listing)
     if code == 3 or code < 0:

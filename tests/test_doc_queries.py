@@ -79,8 +79,12 @@ def blocks(path: Path) -> list[tuple[str, str | None]]:
 
 
 def stated_rows(text: str) -> list[list[str]]:
-    """The tokens of each row of a stated output table, header skipped."""
-    return [line.split() for line in text.strip().splitlines() if line.strip()][1:]
+    """The cells of each row of a stated output table, header skipped. The
+    columns start where the header's names do, so a value may hold spaces."""
+    lines = [line for line in text.strip("\n").splitlines() if line.strip()]
+    starts = [m.start() for m in re.finditer(r"\S+", lines[0])]
+    bounds = list(zip(starts, starts[1:] + [None]))
+    return [[line[a:b].strip() for a, b in bounds] for line in lines[1:]]
 
 
 def main() -> int:
@@ -123,7 +127,7 @@ def main() -> int:
                 continue
             if stated:
                 want = stated_rows(stated)
-                got = [" ".join(cell(v) for v in r).split() for r in rows[:len(want)]]
+                got = [[cell(v) for v in r] for r in rows[:len(want)]]
                 if got != want:
                     failed += 1
                     bad = next(i for i, w in enumerate(want) if i >= len(got) or got[i] != w)

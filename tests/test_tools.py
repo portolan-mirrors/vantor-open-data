@@ -194,15 +194,21 @@ check("doc queries: the generator's query over its own index runs", dq.generated
 check("doc queries: another collection's index does not", not dq.generated_ok(doc, good.replace("/ev/", "/other/")))
 check("doc queries: anything added to it does not",
       not dq.generated_ok(doc, good.replace("ORDER BY datetime;", "ORDER BY datetime; COPY (SELECT 1) TO 'x';")))
-check("doc queries: a stated row compares every column",
-      dq.stated_rows("id  cog\nA  https://x/a.tif\n") == [["A", "https://x/a.tif"]])
+check("doc queries: a stated row splits on the header's columns",
+      dq.stated_rows("id  datetime                  sat\nA   2026-08-10 15:10:59.885Z  GE01\n")
+      == [["A", "2026-08-10 15:10:59.885Z", "GE01"]])
+check("doc queries: the same words in other columns do not match",
+      dq.stated_rows("id  sat   phase\nA   GE01  post\n") != [["A", "GE01 post"]])
 
 # --- example point -----------------------------------------------------------
 from shapely.geometry import Point, shape  # noqa: E402
+from build_catalog import example_point  # noqa: E402
 
 u_shape = {"type": "Polygon", "coordinates": [[[0, 0], [3, 0], [3, 3], [2, 3], [2, 1], [1, 1], [1, 3], [0, 3], [0, 0]]]}
-pt = shape(u_shape).representative_point()
-check("example point: inside a concave footprint", shape(u_shape).intersects(Point(round(pt.x, 6), round(pt.y, 6))))
+holed = {"type": "Polygon", "coordinates": [[[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]],
+                                            [[1, 1], [3, 1], [3, 3], [1, 3], [1, 1]]]}
+for name, g in (("a concave", u_shape), ("a holed", holed)):
+    check(f"example point: inside {name} footprint", shape(g).intersects(Point(*example_point(g))))
 
 if failures:
     raise SystemExit(f"{len(failures)} check(s) failed")

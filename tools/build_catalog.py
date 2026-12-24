@@ -704,6 +704,18 @@ def acquisitions(items: list[dict]) -> list[dict]:
 ACQ_ROWS = 25
 
 
+def example_point(geometry: dict) -> tuple[float, float]:
+    """A point inside a footprint, holes and concave shapes included, at a
+    precision that keeps it inside."""
+    from shapely.geometry import Point, shape
+    footprint = shape(geometry)
+    pt = footprint.representative_point()
+    x, y = round(pt.x, 6), round(pt.y, 6)
+    if not footprint.intersects(Point(x, y)):
+        raise ValueError("the example point is outside the footprint")
+    return x, y
+
+
 def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstream: dict, items: list[dict]) -> None:
     """The collection README and AGENTS.md: what is particular to this event.
 
@@ -781,12 +793,7 @@ current by the daily sync. Report problems in the [issue tracker]({REPO}/issues)
     # A point inside the newest item's footprint, so the example returns
     # rows: the mean of its outer ring's vertices. tests/test_doc_queries.py
     # checks that it returns rows.
-    from shapely.geometry import Point, shape
-    footprint = shape(newest["geometry"])
-    pt = footprint.representative_point()
-    cx, cy = round(pt.x, 6), round(pt.y, 6)
-    if not footprint.intersects(Point(cx, cy)):
-        raise ValueError(f"{coll['id']}: the example point is outside the newest footprint")
+    cx, cy = example_point(newest["geometry"])
     crs = sorted({c for i in items for c in [i["properties"].get("proj:code"),
                                               *(a.get("proj:code") for a in i["assets"].values())] if c})
     crs_line = (f"COG CRS: {', '.join(f'`{c}`' for c in crs)}." if crs else

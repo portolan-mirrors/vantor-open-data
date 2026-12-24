@@ -1,0 +1,9 @@
+# The build (tools/build_catalog.py, tools/thumbnails.py). The same versions
+# are in the portolan-cli uv tool environment this catalog was first built with.
+pyyaml==6.0.5
+pyarrow==26.0.1
+stac-geoparquet==0.9.1
+geoparquet-io==1.8.0
+rasterio==1.5.2
+pillow==13.0.0
+numpy

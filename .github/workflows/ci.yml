@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Weekly: catch upstream changes (new events, new scenes) as a diff.
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
@@ -11,12 +14,13 @@ permissions:
 jobs:
   gates:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: "3.15"
+          python-version: "3.12"
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -25,20 +29,28 @@ jobs:
 
       # Keep this range aligned with tests/test_conformance.py. Take patch
       # releases within the reviewed rule set; review the next minor first.
-      - name: Install the validators
+      - name: Install the validators and the build
         run: |
-          python -m pip install 'rashid>=0.5.2,<0.6.0'
+          python -m pip install 'rashid>=0.5.2,<0.6.0' pyflakes -r requirements.txt
           npm install --global stac-node-validator@2.0.0
 
       - name: Lint the tooling
-        run: |
-          python -m pip install pyflakes
-          pyflakes tools/*.py tests/*.py
+        run: pyflakes tools/*.py tests/*.py
 
-      # CI_LIGHT exempts asset hrefs with a data suffix from the link check.
-      # The checkout holds the metadata and not the bytes. Structural links
-      # and every non-data asset still resolve. Leave it unset locally.
+      # The item JSON, items.parquet and thumbnails are generated and kept out
+      # of git, so CI rebuilds them from upstream before the gates run.
+      - name: Rebuild the generated files
+        run: |
+          python tools/fetch_thumbnails.py
+          python tools/crawl_upstream.py --snapshot "$RUNNER_TEMP/upstream" --workers 16
+          python tools/build_catalog.py --snapshot "$RUNNER_TEMP/upstream"
+
+      # Upstream drift shows here: new events, new scenes, changed metadata.
+      # It does not fail the run; rebuild and commit to take it.
+      - name: Report drift from the tracked tree
+        run: |
+          git diff --stat -- catalog/ | tail -5
+          git diff --quiet -- catalog/ || echo "::warning::the rebuilt catalog differs from the tracked tree"
+
       - name: Catalog gates
-        env:
-          CI_LIGHT: "1"
         run: python3 tests/run_all.py

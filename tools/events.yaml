@@ -1,0 +1,410 @@
+# Curated event table. One entry per upstream event collection.
+# upstream_id: the event collection id in the upstream STAC, kept verbatim.
+# slug: this catalog's collection id. year: the year the event happened, from
+# the event name (the subcatalog it sits in). hazard: from the event name.
+# title: from the upstream title, or from the event name where the upstream
+# title repeats the id. description: only where upstream has none worth
+# keeping; otherwise the upstream description is used verbatim.
+events:
+  - upstream_id: Bordeaux-France-Wildfire-July-2026
+    program: vantor
+    slug: bordeaux-france-wildfire-july-2026
+    title: "Bordeaux France Wildfire July 2026"
+    year: 2026
+    hazard: wildfire
+  - upstream_id: Colombia-Earthquake-Aug-2026
+    program: vantor
+    slug: colombia-earthquake-aug-2026
+    title: "Colombia Earthquake Aug 2026"
+    year: 2026
+    hazard: earthquake
+  - upstream_id: DRC-Ebola-May-2026
+    program: vantor
+    slug: drc-ebola-may-2026
+    title: "DRC Ebola May 2026"
+    year: 2026
+    hazard: epidemic
+  - upstream_id: Indonesia-Earthquakes-Aug-2026
+    program: vantor
+    slug: indonesia-earthquakes-aug-2026
+    title: "Indonesia Earthquakes Aug 2026"
+    year: 2026
+    hazard: earthquake
+  - upstream_id: Marianas-Typhoon-Bavi-Jul-2026
+    program: vantor
+    slug: marianas-typhoon-bavi-jul-2026
+    title: "Marianas Typhoon Bavi Jul 2026"
+    year: 2026
+    hazard: tropical cyclone
+  - upstream_id: Mexico-Hurricane-Simon-Oct-2026
+    program: vantor
+    slug: mexico-hurricane-simon-oct-2026
+    title: "Mexico Hurricane Simon Oct 2026"
+    year: 2026
+    hazard: tropical cyclone
+  - upstream_id: Nepal-Flooding-Aug-2026
+    program: vantor
+    slug: nepal-flooding-aug-2026
+    title: "Nepal Flooding Aug 2026"
+    year: 2026
+    hazard: flood
+  - upstream_id: Spain-Portugal-Flooding-Feb-2026
+    program: vantor
+    slug: spain-portugal-flooding-feb-2026
+    title: "Spain Portugal Flooding Feb 2026"
+    year: 2026
+    hazard: flood
+  - upstream_id: Spokane-Washington-Wildfire-Aug-2026
+    program: vantor
+    slug: spokane-washington-wildfire-aug-2026
+    title: "Spokane Washington Wildfire Aug 2026"
+    year: 2026
+    hazard: wildfire
+  - upstream_id: Tibet-Earthquake-Oct-2026
+    program: vantor
+    slug: tibet-earthquake-oct-2026
+    title: "Tibet Earthquake Oct 2026"
+    year: 2026
+    hazard: earthquake
+  - upstream_id: Typhoon-Gezani-Feb-2026
+    program: vantor
+    slug: typhoon-gezani-feb-2026
+    title: "Typhoon Gezani Feb 2026"
+    year: 2026
+    hazard: tropical cyclone
+  - upstream_id: Venezuela-Earthquake-Jun-2026
+    program: vantor
+    slug: venezuela-earthquake-jun-2026
+    title: "Venezuela Earthquake Jun 2026"
+    year: 2026
+    hazard: earthquake
+  - upstream_id: BayofBengal-Cyclone-Mocha-May-23
+    program: maxar
+    slug: bayofbengal-cyclone-mocha-may-23
+    title: "Bay of Bengal Cyclone Mocha 2023"
+    year: 2023
+    hazard: tropical cyclone
+  - upstream_id: Belize-Wildfires-June24
+    program: maxar
+    slug: belize-wildfires-june24
+    title: "Belize Wildfires"
+    year: 2024
+    hazard: wildfire
+  - upstream_id: Brazil-Flooding-May24
+    program: maxar
+    slug: brazil-flooding-may24
+    title: "Brazil Flooding"
+    year: 2024
+    hazard: flood
+  - upstream_id: Cyclone-Chido-Dec15
+    program: maxar
+    slug: cyclone-chido-dec15
+    title: "Cyclone Chido 2024"
+    year: 2024
+    hazard: tropical cyclone
+  - upstream_id: Cyclone-Ditwah-Sri-Lanka-Nov-2025
+    program: maxar
+    slug: cyclone-ditwah-sri-lanka-nov-2025
+    title: "Cyclone Ditwah Sri Lanka November 2025"
+    year: 2025
+    hazard: tropical cyclone
+  - upstream_id: Cyclone-Senyar-Indonesia-Nov-2025
+    program: maxar
+    slug: cyclone-senyar-indonesia-nov-2025
+    title: "Cyclone Senyar Indonesia November 2025"
+    year: 2025
+    hazard: tropical cyclone
+  - upstream_id: Cyclone-Senyar-Thailand-Nov-2025
+    program: maxar
+    slug: cyclone-senyar-thailand-nov-2025
+    title: "Cyclone Senyar Thailand November 2025"
+    year: 2025
+    hazard: tropical cyclone
+  - upstream_id: Earthquake-Myanmar-March-2025
+    program: maxar
+    slug: earthquake-myanmar-march-2025
+    title: "Myanmar Earthquake 2025"
+    year: 2025
+    hazard: earthquake
+  - upstream_id: Emilia-Romagna-Italy-flooding-may23
+    program: maxar
+    slug: emilia-romagna-italy-flooding-may23
+    title: "Emilia Romagna Italy Flooding"
+    year: 2023
+    hazard: flood
+  - upstream_id: Floods-Spain-Oct24
+    program: maxar
+    slug: floods-spain-oct24
+    title: "Floods Spain Oct24"
+    year: 2024
+    hazard: flood
+  - upstream_id: Gambia-flooding-8-11-2022
+    program: maxar
+    slug: gambia-flooding-8-11-2022
+    title: "Gambia flooding 8-11-2022"
+    year: 2022
+    hazard: flood
+  - upstream_id: Hurricane-Fiona-9-19-2022
+    program: maxar
+    slug: hurricane-fiona-9-19-2022
+    title: "Hurricane Fiona 9-19-2022"
+    year: 2022
+    hazard: tropical cyclone
+  - upstream_id: Hurricane-Ian-9-26-2022
+    program: maxar
+    slug: hurricane-ian-9-26-2022
+    title: "Hurricane Ian 9-26-2022"
+    year: 2022
+    hazard: tropical cyclone
+  - upstream_id: Hurricane-Idalia-Florida-Aug23
+    program: maxar
+    slug: hurricane-idalia-florida-aug23
+    title: "Hurricane Idalia"
+    year: 2023
+    hazard: tropical cyclone
+  - upstream_id: Hurricane-Maria-PuertoRico-Oct-2017
+    program: maxar
+    slug: hurricane-maria-puertorico-oct-2017
+    title: "Hurricane Maria PuertoRico Oct 2017"
+    year: 2017
+    hazard: tropical cyclone
+  - upstream_id: Hurricane-Melissa-Oct-2025
+    program: maxar
+    slug: hurricane-melissa-oct-2025
+    title: "Hurricane Melissa October 2025"
+    year: 2025
+    hazard: tropical cyclone
+  - upstream_id: HurricaneHelene-Oct24
+    program: maxar
+    slug: hurricanehelene-oct24
+    title: "Hurricane Helene"
+    year: 2024
+    hazard: tropical cyclone
+  - upstream_id: HurricaneMilton-Oct24
+    program: maxar
+    slug: hurricanemilton-oct24
+    title: "Hurricane Milton"
+    year: 2024
+    hazard: tropical cyclone
+  - upstream_id: Iceland-Volcano_Eruption-Dec-2023
+    program: maxar
+    slug: iceland-volcano-eruption-dec-2023
+    title: "Iceland Volcano"
+    year: 2023
+    hazard: volcanic eruption
+  - upstream_id: India-Floods-Oct-2023
+    program: maxar
+    slug: india-floods-oct-2023
+    title: "North India Floods"
+    year: 2023
+    hazard: flood
+  - upstream_id: Indonesia-Earthquake22
+    program: maxar
+    slug: indonesia-earthquake22
+    title: "Indonesia Earthquake22"
+    year: 2022
+    hazard: earthquake
+  - upstream_id: Japan-Earthquake-Jan-2024
+    program: maxar
+    slug: japan-earthquake-jan-2024
+    title: "Japan Earthquake Jan 2024"
+    year: 2024
+    hazard: earthquake
+  - upstream_id: Kahramanmaras-turkey-earthquake-23
+    program: maxar
+    slug: kahramanmaras-turkey-earthquake-23
+    title: "Turkey and Syria Earthquake 2023"
+    year: 2023
+    hazard: earthquake
+  - upstream_id: Kalehe-DRC-Flooding-5-8-23
+    program: maxar
+    slug: kalehe-drc-flooding-5-8-23
+    title: "Kalehe DRC Flooding 2023"
+    year: 2023
+    hazard: flood
+  - upstream_id: Kenya-Flooding-May24
+    program: maxar
+    slug: kenya-flooding-may24
+    title: "Kenya Flooding"
+    year: 2024
+    hazard: flood
+  - upstream_id: Libya-Floods-Sept-2023
+    program: maxar
+    slug: libya-floods-sept-2023
+    title: "Libya Floods"
+    year: 2023
+    hazard: flood
+  - upstream_id: Marshall-Fire-21-Update
+    program: maxar
+    slug: marshall-fire-21-update
+    title: "Marshall Fire"
+    year: 2021
+    hazard: wildfire
+  - upstream_id: Maui-Hawaii-fires-Aug-23
+    program: maxar
+    slug: maui-hawaii-fires-aug-23
+    title: "Maui Fires"
+    year: 2023
+    hazard: wildfire
+  - upstream_id: McDougallCreekWildfire-BC-Canada-Aug-23
+    program: maxar
+    slug: mcdougallcreekwildfire-bc-canada-aug-23
+    title: "McDougall Creek Wildfire"
+    year: 2023
+    hazard: wildfire
+  - upstream_id: Morocco-Earthquake-Sept-2023
+    program: maxar
+    slug: morocco-earthquake-sept-2023
+    title: "Morocco Earthquake"
+    year: 2023
+    hazard: earthquake
+  - upstream_id: Morocco-Flooding-Dec-2025
+    program: maxar
+    slug: morocco-flooding-dec-2025
+    title: "Safi Morocco Flooding December 2025"
+    year: 2025
+    hazard: flood
+  - upstream_id: NWT-Canada-Aug-23
+    program: maxar
+    slug: nwt-canada-aug-23
+    title: "Northwest Territories Fires"
+    year: 2023
+    hazard: wildfire
+  - upstream_id: Nepal-Earthquake-Apr-2015
+    program: maxar
+    slug: nepal-earthquake-apr-2015
+    title: "Nepal Earthquake Apr 2015"
+    year: 2015
+    hazard: earthquake
+  - upstream_id: Nepal-Earthquake-Nov-2023
+    program: maxar
+    slug: nepal-earthquake-nov-2023
+    title: "Nepal Earthquake"
+    year: 2023
+    hazard: earthquake
+  - upstream_id: Nepal-Floods-Sept-2024
+    program: maxar
+    slug: nepal-floods-sept-2024
+    title: "Nepal Flooding 2024"
+    year: 2024
+    hazard: flood
+  - upstream_id: New-Zealand-Flooding23
+    program: maxar
+    slug: new-zealand-flooding23
+    title: "New Zealand Flooding 2023"
+    year: 2023
+    hazard: flood
+  - upstream_id: Nigeria-Flooding-May-2025
+    program: maxar
+    slug: nigeria-flooding-may-2025
+    title: "Nigeria Flooding May 2025"
+    year: 2025
+    hazard: flood
+  - upstream_id: Nigeria-Floods-Sept-2024
+    program: maxar
+    slug: nigeria-floods-sept-2024
+    title: "Nigeria Flooding 2024"
+    year: 2024
+    hazard: flood
+  - upstream_id: PNG-Landslide-June24
+    program: maxar
+    slug: png-landslide-june24
+    title: "Papua New Guinea Landslide"
+    year: 2024
+    hazard: landslide
+  - upstream_id: SmokeHouseCreek-Wildfires-Texas-Mar24
+    program: maxar
+    slug: smokehousecreek-wildfires-texas-mar24
+    title: "Smokehouse Creek Wildfires"
+    year: 2024
+    hazard: wildfire
+  - upstream_id: Sudan-flooding-8-22-2022
+    program: maxar
+    slug: sudan-flooding-8-22-2022
+    title: "Sudan Flooding"
+    year: 2022
+    hazard: flood
+  - upstream_id: Texas-Flooding-July-2025
+    program: maxar
+    slug: texas-flooding-july-2025
+    title: "Texas Flooding July 2025"
+    year: 2025
+    hazard: flood
+  - upstream_id: Typhoon-Kalmaegi-Nov-2025
+    program: maxar
+    slug: typhoon-kalmaegi-nov-2025
+    title: "Typhoons Kalmaegi and Fung-wong November 2025"
+    year: 2025
+    hazard: tropical cyclone
+  - upstream_id: Vanuatu-Earthquake-Dec17
+    program: maxar
+    slug: vanuatu-earthquake-dec17
+    title: "Vanuatu Earthquake 2024"
+    year: 2024
+    hazard: earthquake
+  - upstream_id: WildFires-LosAngeles-Jan-2025
+    program: maxar
+    slug: wildfires-losangeles-jan-2025
+    title: "Los Angeles Wildfires 2025"
+    year: 2025
+    hazard: wildfire
+  - upstream_id: afghanistan-earthquake22
+    program: maxar
+    slug: afghanistan-earthquake22
+    title: "Afghanistan Earthquake"
+    year: 2022
+    hazard: earthquake
+  - upstream_id: cyclone-emnati22
+    program: maxar
+    slug: cyclone-emnati22
+    title: "Cyclone Emnati"
+    year: 2022
+    hazard: tropical cyclone
+  - upstream_id: ghana-explosion22
+    program: maxar
+    slug: ghana-explosion22
+    title: "Ghana Explosion"
+    year: 2022
+    hazard: explosion
+  - upstream_id: kentucky-flooding-7-29-2022
+    program: maxar
+    slug: kentucky-flooding-7-29-2022
+    title: "Kentucky Flooding"
+    year: 2022
+    hazard: flood
+  - upstream_id: pakistan-flooding22
+    program: maxar
+    slug: pakistan-flooding22
+    title: "Pakistan Flooding"
+    year: 2022
+    hazard: flood
+  - upstream_id: shovi-georgia-landslide-8Aug23
+    program: maxar
+    slug: shovi-georgia-landslide-8aug23
+    title: "Shovi Landslide"
+    year: 2023
+    hazard: landslide
+  - upstream_id: southafrica-flooding22
+    program: maxar
+    slug: southafrica-flooding22
+    title: "South Africa Flooding"
+    year: 2022
+    hazard: flood
+  - upstream_id: tonga-volcano21
+    program: maxar
+    slug: tonga-volcano21
+    title: "Tonga Volcano"
+    year: 2021
+    hazard: volcanic eruption
+  - upstream_id: volcano-indonesia21
+    program: maxar
+    slug: volcano-indonesia21
+    title: "Mount Semeru Eruption"
+    year: 2021
+    hazard: volcanic eruption
+  - upstream_id: yellowstone-flooding22
+    program: maxar
+    slug: yellowstone-flooding22
+    title: "Yellowstone Flooding"
+    year: 2022
+    hazard: flood

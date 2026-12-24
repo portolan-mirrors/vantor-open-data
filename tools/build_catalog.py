@@ -1,0 +1,840 @@
+#!/usr/bin/env python3
+"""Build the Portolan catalog tree from the upstream snapshot.
+
+Reads the snapshot that tools/crawl_upstream.py wrote and the curated event
+table in tools/events.yaml. Writes, under catalog/:
+
+    vantor/catalog.json, README.md, AGENTS.md              2026 Vantor events
+    vantor/<slug>/collection.json, README.md, AGENTS.md
+    maxar/catalog.json, README.md, AGENTS.md               legacy Maxar events
+    maxar/<year>/catalog.json, README.md, AGENTS.md
+    maxar/<year>/<slug>/collection.json, README.md, AGENTS.md
+
+and, untracked by git (they go to the bucket only):
+
+    <collection>/<item-id>/<item-id>.json                  one item per scene
+    <collection>/items.parquet                             stac-geoparquet mirror
+
+The root catalog/catalog.json, README.md and AGENTS.md are hand-written and
+are not touched here.
+
+Every asset href points at the publisher's own bucket. No imagery is copied.
+
+Usage (portolan-cli's Python has stac_geoparquet, geoparquet_io and pyarrow):
+    ~/.local/share/uv/tools/portolan-cli/bin/python tools/build_catalog.py \
+        --snapshot ../work/upstream
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import hashlib
+import json
+import re
+import shutil
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import unquote, urljoin
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+CATALOG = ROOT / "catalog"
+PUBLIC_BASE = "https://data.source.coop/portolan-mirrors/vantor-open-data"
+HUMAN_BASE = "https://source.coop/portolan-mirrors/vantor-open-data"
+REPO = "https://github.com/portolan-mirrors/vantor-open-data"
+CONTACT = "nissim@radiant.earth"
+PORTOLAN_SCHEMA = "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+FILE_SCHEMA = "https://stac-extensions.github.io/file/v2.1.0/schema.json"
+LICENSE = "CC-BY-NC-4.0"
+LICENSE_URL = "https://creativecommons.org/licenses/by-nc/4.0/"
+NC_KEYWORDS = ["non-commercial", "license:noncommercial", LICENSE]
+JSON = "application/json"
+MD = "text/markdown"
+HTML = "text/html"
+COG = "image/tiff; application=geotiff; profile=cloud-optimized"
+PARQUET = "application/vnd.apache.parquet"
+
+PROGRAMS = {
+    "vantor": {
+        "name": "Vantor Open Data Program",
+        "short": "Vantor",
+        "bucket": "s3://vantor-opendata",
+        "root": "https://vantor-opendata.s3.amazonaws.com/events/catalog.json",
+        "license_txt": "https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT",
+        "aws": "https://registry.opendata.aws/vantor-open-data/",
+        "attribution": "Imagery © Vantor, CC BY-NC 4.0",
+        "copyright": "Vantor",
+        "producer": {
+            "name": "Vantor",
+            "description": "Formerly Maxar Technologies. Releases pre- and post-event "
+            "satellite imagery of sudden-onset disasters through its Open Data Program, "
+            "and is the copyright holder and licensor.",
+            "roles": ["producer", "licensor"],
+            "url": "https://vantor.com/company/open-data-program/",
+        },
+        "format": "full-strip Cloud-Optimized GeoTIFFs, one per acquisition",
+    },
+    "maxar": {
+        "name": "Maxar Open Data Program",
+        "short": "Maxar",
+        "bucket": "s3://maxar-opendata",
+        "root": "https://maxar-opendata.s3.amazonaws.com/events/catalog.json",
+        "license_txt": "https://maxar-opendata.s3.amazonaws.com/LICENSE.TXT",
+        "aws": "https://registry.opendata.aws/maxar-open-data/",
+        "attribution": "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0",
+        "copyright": "Maxar Intelligence",
+        "producer": {
+            "name": "Maxar Intelligence (now Vantor)",
+            "description": "Released this event imagery through the Maxar Open Data "
+            "Program before the company became Vantor, and is named as copyright holder "
+            "in the bucket's LICENSE.TXT.",
+            "roles": ["producer", "licensor"],
+            "url": "https://vantor.com/company/open-data-program/",
+        },
+        "format": "Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition",
+    },
+}
+
+HOST = {
+    "name": "Portolan Mirrors",
+    "description": "Mirrors the STAC metadata of both programs as one Portolan catalog, "
+    "with generated item JSON and stac-geoparquet item indexes. The imagery stays in the "
+    "publisher's AWS Open Data buckets and is linked in place.",
+    "roles": ["processor", "host"],
+    "url": REPO,
+    "email": CONTACT,
+}
+
+# The sync time of the snapshot being built, set in main().
+UPDATED = {"at": None}
+
+STANDARD_MASK_ROLES = {"data-mask", "cloud", "cloud-shadow", "water-mask", "saturation", "terrain-shadow"}
+
+
+def multihash(path: Path) -> str:
+    return "1220" + hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def rfc3339(value: str) -> str:
+    """Normalise '2021-05-07 19:02:56Z' and friends to RFC 3339."""
+    value = value.strip().replace(" ", "T")
+    if value.endswith("Z"):
+        value = value[:-1] + "+00:00"
+    dt = datetime.fromisoformat(value)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    dt = dt.astimezone(timezone.utc)
+    text = dt.isoformat().replace("+00:00", "Z")
+    return text
+
+
+def item_id(program: str, upstream: dict) -> str:
+    if program == "vantor":
+        return upstream["id"]
+    p = upstream["properties"]
+    # Upstream ids are "<utm zone>/<quadkey>/<catalog id>". The quadkey grid is
+    # per UTM zone, so the zone stays in the id.
+    return f"{p['catalog_id']}-z{p['utm_zone']}-{p['quadkey']}"
+
+
+ASSET_DESCRIPTIONS = {
+    "visual": "Display-ready RGB image (red, green, blue bands, see eo:bands), the asset to show on a map.",
+    "pan_analytic": "Panchromatic image, one band. The finest-resolution analytic asset of the tile.",
+    "ms_analytic": "Multispectral image. eo:bands lists the bands, which differ by satellite.",
+    "data-mask": "Polygons of the part of the tile that holds valid image data, as GeoPackage.",
+    "thumbnail": "Preview image from the publisher.",
+}
+
+
+def asset_description(key: str, asset: dict) -> str | None:
+    """A one-line description, built from the key and the upstream title."""
+    if asset.get("description"):
+        return asset["description"]
+    if key in ASSET_DESCRIPTIONS:
+        return ASSET_DESCRIPTIONS[key]
+    title = asset.get("title") or key
+    if asset.get("type") == "application/geopackage+sqlite3":
+        return f"{title}, a Maxar ARD vector mask as GeoPackage."
+    return f"{title}, a Maxar ARD raster mask as COG."
+
+
+def asset_roles(key: str, asset: dict) -> list[str]:
+    roles = list(asset.get("roles") or [])
+    if key == "visual":
+        return ["visual"]
+    if key in ("pan_analytic", "ms_analytic"):
+        return ["data"]
+    if key == "thumbnail":
+        return ["thumbnail"]
+    # Masks and derived vectors are sidecars, not the primary data. Keep the
+    # upstream semantic role where it is a STAC best-practice role.
+    kept = [r for r in roles if r in STANDARD_MASK_ROLES or r.startswith("building")]
+    return kept + ["metadata"]
+
+
+PROJ_V1 = "https://stac-extensions.github.io/projection/v1.0.0/schema.json"
+PROJ_V2 = "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+RASTER_V11 = "https://stac-extensions.github.io/raster/v1.1.0/schema.json"
+CLASS_V11 = "https://stac-extensions.github.io/classification/v1.1.0/schema.json"
+CLASS_V2 = "https://stac-extensions.github.io/classification/v2.0.0/schema.json"
+
+
+def load_sizes(snap: Path, program: str) -> dict[str, int]:
+    """Object sizes from the bucket listing the crawler wrote."""
+    sizes = {}
+    path = snap / program / "sizes.tsv"
+    for line in path.read_text().splitlines():
+        url, size = line.rsplit("\t", 1)
+        sizes[unquote(url)] = int(size)
+    return sizes
+
+
+def upgrade_projection(obj: dict) -> None:
+    """projection v1.0 `proj:epsg` becomes v2.0 `proj:code`."""
+    if "proj:epsg" in obj:
+        epsg = obj.pop("proj:epsg")
+        obj["proj:code"] = f"EPSG:{epsg}" if epsg is not None else None
+
+
+def move_classes(asset: dict) -> None:
+    """Upstream puts classification:classes inside raster:bands with no title.
+
+    The classification extension reads them from the asset, and each class
+    needs a title. The upstream description becomes the title.
+    """
+    bands = asset.get("raster:bands")
+    if not bands or len(bands) != 1 or set(bands[0]) != {"classification:classes"}:
+        return
+    classes = []
+    for c in bands[0]["classification:classes"]:
+        c = dict(c)
+        c.setdefault("title", c.get("description") or c.get("name"))
+        classes.append(c)
+    asset["classification:classes"] = classes
+    del asset["raster:bands"]
+
+
+def normalise_item(program: str, slug: str, href: str, upstream: dict, sizes: dict[str, int]) -> dict:
+    up = json.loads(json.dumps(upstream))
+    iid = item_id(program, up)
+    props = up["properties"]
+    props["datetime"] = rfc3339(props["datetime"])
+    for key in ("ingestion_datetime", "published"):
+        if key in props:
+            props[key] = rfc3339(props[key])
+    props["license"] = LICENSE
+    if "platform" not in props and props.get("vehicle_name"):
+        # Vantor items name the satellite in vehicle_name only. Copy it to the
+        # STAC common `platform` field so one query works across both programs.
+        props["platform"] = props["vehicle_name"]
+    props.setdefault("title", f"{PROGRAMS[program]['short']} scene {iid}")
+    assets = {}
+    for key, asset in up["assets"].items():
+        a = dict(asset)
+        a["href"] = urljoin(href, a["href"])
+        a["roles"] = asset_roles(key, asset)
+        size = sizes.get(unquote(a["href"]))
+        if size:
+            a["file:size"] = size
+        if a.get("eo:bands") == []:
+            del a["eo:bands"]  # some upstream ARD items carry an empty list, invalid in eo v1.0
+        upgrade_projection(a)
+        move_classes(a)
+        desc = asset_description(key, a)
+        if desc:
+            a["description"] = desc
+        if a.get("type") == "image/jpg":
+            a["type"] = "image/jpeg"
+        assets[key] = a
+    if "eo:bands" in props and "visual" in assets:
+        # eo v1.0 allows eo:bands on assets only. Vantor puts the RGB band list
+        # in the item properties; it describes the visual COG.
+        assets["visual"].setdefault("eo:bands", props.pop("eo:bands"))
+    if not any("data" in a["roles"] for a in assets.values()) and "visual" in assets:
+        # Vantor items carry only the RGB visual COG. It is the primary data.
+        assets["visual"]["roles"] = ["visual", "data"]
+    upgrade_projection(props)
+    exts = set(up.get("stac_extensions", []))
+    if PROJ_V1 in exts:
+        exts.discard(PROJ_V1)
+        exts.add(PROJ_V2)
+    if CLASS_V11 in exts:
+        exts.discard(CLASS_V11)
+        exts.add(CLASS_V2)
+    text = json.dumps([props, assets])
+    if '"raster:' not in text:
+        exts.discard(RASTER_V11)
+    if '"file:' in text:
+        exts.add(FILE_SCHEMA)
+    item = {
+        "type": "Feature",
+        "stac_version": "1.1.0",
+        "stac_extensions": sorted(exts),
+        "id": iid,
+        "geometry": up["geometry"],
+        "bbox": up["bbox"],
+        "properties": props,
+        "links": [
+            {"rel": "root", "href": None, "type": JSON},
+            {"rel": "parent", "href": "../collection.json", "type": JSON},
+            {"rel": "collection", "href": "../collection.json", "type": JSON},
+            {"rel": "derived_from", "href": href, "type": JSON, "title": "Upstream STAC item"},
+        ],
+        "assets": assets,
+        "collection": slug,
+    }
+    return item
+
+
+def union_bbox(boxes):
+    xs0, ys0, xs1, ys1 = zip(*[(b[0], b[1], b[2], b[3]) for b in boxes])
+    return [min(xs0), min(ys0), max(xs1), max(ys1)]
+
+
+def write_json(path: Path, doc: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+
+
+def write_items_parquet(items: list[dict], out: Path) -> None:
+    import stac_geoparquet.arrow
+    from geoparquet_io.api.table import Table
+
+    table = stac_geoparquet.arrow.parse_stac_items_to_arrow(items).read_all()
+    ordered = Table(table, geometry_column="geometry").sort_hilbert().to_arrow()
+    ordered = ordered.replace_schema_metadata(table.schema.metadata)
+    stac_geoparquet.arrow.to_parquet(ordered, out)
+
+
+def md_link_list(rows):
+    return "\n".join(f"- {r}" for r in rows)
+
+
+def event_text(ev: dict, upstream: dict) -> str:
+    """The upstream event description, or a plain statement when there is none."""
+    desc = (upstream.get("description") or "").strip()
+    if not desc or desc in (upstream.get("title", "").strip(), upstream["id"]):
+        return (
+            f"{PROGRAMS[ev['program']]['name']} imagery released for the event "
+            f"`{ev['upstream_id']}`. The publisher gives no description of this event."
+        )
+    return desc
+
+
+def summarise(items: list[dict]) -> dict:
+    dts = sorted(i["properties"]["datetime"] for i in items)
+    platforms = collections.Counter(
+        i["properties"].get("platform") or i["properties"].get("vehicle_name") or "unknown" for i in items
+    )
+    phases = collections.Counter(i["properties"].get("phase") for i in items if i["properties"].get("phase"))
+    acquisitions = {i["properties"].get("catalog_id", i["id"]) for i in items}
+    return {
+        "n": len(items),
+        "start": dts[0],
+        "end": dts[-1],
+        "platforms": platforms,
+        "phases": phases,
+        "acquisitions": len(acquisitions),
+    }
+
+
+def fmt_platforms(c: collections.Counter) -> str:
+    return ", ".join(f"{k} ({v})" for k, v in sorted(c.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def collection_title(ev: dict) -> str:
+    t = ev["title"]
+    if str(ev["year"]) not in t:
+        t = f"{t} {ev['year']}"
+    return f"{t}, {PROGRAMS[ev['program']]['short']} Open Data"
+
+
+def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int]) -> dict:
+    program = ev["program"]
+    prog = PROGRAMS[program]
+    src = snap / program / ev["upstream_id"]
+    upstream = json.loads((src / "collection.json").read_text())
+    rows = [json.loads(line) for line in (src / "items.jsonl").read_text().splitlines() if line]
+    if not rows:
+        raise SystemExit(f"{ev['upstream_id']}: no items in snapshot")
+
+    if program == "vantor":
+        coll_dir = CATALOG / "vantor" / ev["slug"]
+        depth = 2
+    else:
+        coll_dir = CATALOG / "maxar" / str(ev["year"]) / ev["slug"]
+        depth = 3
+    root_href = "../" * depth + "catalog.json"
+
+    # Clear stale generated items, keep tracked files.
+    if coll_dir.exists():
+        for child in coll_dir.iterdir():
+            if child.is_dir():
+                shutil.rmtree(child)
+    coll_dir.mkdir(parents=True, exist_ok=True)
+
+    items = []
+    seen = set()
+    for row in rows:
+        item = normalise_item(program, ev["slug"], row["href"], row["item"], sizes)
+        if item["id"] in seen:
+            raise SystemExit(f"{ev['upstream_id']}: duplicate item id {item['id']}")
+        seen.add(item["id"])
+        item["links"][0]["href"] = "../" + root_href
+        items.append(item)
+    items.sort(key=lambda i: (i["properties"]["datetime"], i["id"]))
+    # A collection holding a single COG exposes it as a collection-level asset
+    # with no item directory (PORTO-CORE-017, PORTO-CORE-072).
+    single = len(items) == 1
+    parquet = coll_dir / "items.parquet"
+    if single:
+        parquet.unlink(missing_ok=True)
+    else:
+        for item in items:
+            write_json(coll_dir / item["id"] / f"{item['id']}.json", item)
+        # Cheap correctness guard: one item JSON per upstream item, nothing else.
+        written = sum(1 for p in coll_dir.glob("*/*.json"))
+        if written != len(rows):
+            raise SystemExit(f"{ev['upstream_id']}: wrote {written} items for {len(rows)} upstream")
+        write_items_parquet(items, parquet)
+
+    s = summarise(items)
+    bbox = union_bbox([i["bbox"] for i in items])
+    upstream_coll = urljoin(prog["root"], f"{ev['upstream_id']}/collection.json")
+    browser = "https://radiantearth.github.io/stac-browser/#/external/" + upstream_coll.split("://", 1)[1]
+
+    facts = (
+        f"This collection holds {s['n']:,} STAC items from {s['acquisitions']:,} satellite "
+        f"acquisitions, captured between {s['start'][:10]} and {s['end'][:10]} by "
+        f"{fmt_platforms(s['platforms'])}."
+    )
+    if s["phases"]:
+        facts += " The publisher labels " + " and ".join(
+            f"{v} as `{k}`-event" for k, v in sorted(s["phases"].items())
+        ) + " imagery."
+    description = (
+        f"{event_text(ev, upstream)}\n\n"
+        f"{facts} The imagery is {prog['format']}, and it stays in the publisher's "
+        f"`{prog['bucket']}` bucket on AWS Open Data. "
+        + ("This collection links its one scene in place as a collection asset. " if single else
+           "Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. ")
+        + f"**Non-commercial use only**: the imagery is © {prog['copyright']} under "
+        f"[CC BY-NC 4.0]({LICENSE_URL}). See [AGENTS.md](AGENTS.md) for queries."
+    )
+
+    item_links = [] if single else [
+        {
+            "rel": "item",
+            "href": f"./{i['id']}/{i['id']}.json",
+            "type": "application/geo+json",
+            "title": f"{i['properties']['datetime'][:10]} {i['properties'].get('platform', '')} {i['id']}".replace("  ", " "),
+        }
+        for i in items
+    ]
+    thumb = coll_dir / "thumbnail.jpg"
+    assets = {}
+    if thumb.exists():
+        assets["thumbnail"] = {
+            "href": "./thumbnail.jpg",
+            "type": "image/jpeg",
+            "title": "Preview of one scene from this event",
+            "description": "A 3:2 crop of one scene's visual COG, read from its overviews by tools/thumbnails.py.",
+            "roles": ["thumbnail"],
+            "file:size": thumb.stat().st_size,
+            "file:checksum": multihash(thumb),
+        }
+    if single:
+        scene = items[0]
+        for key, a in scene["assets"].items():
+            if key == "thumbnail":
+                continue
+            # A display-ready COG renders itself and needs no style
+            # (PORTO-CORE-067), so it carries the data role only.
+            assets[key] = {
+                **a,
+                "roles": ["data"],
+                "title": f"{a.get('title', key)}, scene {scene['id']} ({scene['properties']['datetime'][:10]})",
+            }
+    else:
+        assets["items"] = {
+            "href": "./items.parquet",
+            "type": PARQUET,
+            "title": f"Item index, stac-geoparquet ({s['n']:,} rows, one per item)",
+            "description": "Every item of this collection as one GeoParquet row: footprint, datetime, "
+            "properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
+            "roles": ["collection-mirror"],
+            "file:size": parquet.stat().st_size,
+            "file:checksum": multihash(parquet),
+        }
+
+    summaries = {
+        "platform": sorted(s["platforms"]),
+    }
+    gsds = sorted({i["properties"].get("gsd") or i["properties"].get("pan_gsd") for i in items} - {None})
+    if gsds:
+        summaries["gsd"] = {"minimum": gsds[0], "maximum": gsds[-1]}
+    if s["phases"]:
+        summaries["phase"] = sorted(s["phases"])
+
+    keywords = [
+        ev["hazard"],
+        "disaster response",
+        "satellite imagery",
+        "very high resolution",
+        prog["name"],
+        str(ev["year"]),
+        *NC_KEYWORDS,
+    ]
+    coll = {
+        "type": "Collection",
+        "stac_version": "1.1.0",
+        "stac_extensions": [PORTOLAN_SCHEMA, FILE_SCHEMA],
+        "id": ev["slug"],
+        "title": collection_title(ev),
+        "description": description,
+        "license": LICENSE,
+        "keywords": keywords,
+        "attribution": prog["attribution"],
+        "providers": [prog["producer"], HOST],
+        "odp:program": program,
+        "odp:event_id": ev["upstream_id"],
+        "odp:non_commercial": True,
+        "extent": {
+            "spatial": {"bbox": [bbox]},
+            "temporal": {"interval": [[s["start"], s["end"]]]},
+        },
+        "updated": crawled_at,
+        "summaries": summaries,
+        "assets": assets,
+        "links": [
+            {"rel": "root", "href": root_href, "type": JSON},
+            {"rel": "parent", "href": "../catalog.json", "type": JSON},
+            {"rel": "describedby", "href": "./README.md", "type": MD, "title": "Collection README"},
+            {"rel": "agents", "href": "./AGENTS.md", "type": MD, "title": "Collection agent guide"},
+            {"rel": "license", "href": LICENSE_URL, "type": HTML, "title": "CC BY-NC 4.0 legal code"},
+            {
+                "rel": "license",
+                "href": prog["license_txt"],
+                "type": "text/plain",
+                "title": f"Licence notice in {prog['bucket']}",
+            },
+            {"rel": "via", "href": browser, "type": HTML, "title": f"Upstream event in STAC Browser ({prog['name']})"},
+            {"rel": "canonical", "href": upstream_coll, "type": JSON, "title": "Upstream STAC collection"},
+            *item_links,
+        ],
+    }
+    if upstream.get("odp:event_date"):
+        coll["odp:event_date"] = upstream["odp:event_date"]
+    write_json(coll_dir / "collection.json", coll)
+    write_collection_docs(coll_dir, ev, coll, s, upstream, items)
+    return {"ev": ev, "coll": coll, "summary": s, "dir": coll_dir}
+
+
+def sample_query(coll_dir: Path) -> str:
+    rel = coll_dir.relative_to(CATALOG).as_posix()
+    return f"{PUBLIC_BASE}/{rel}/items.parquet"
+
+
+def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstream: dict, items: list[dict]) -> None:
+    prog = PROGRAMS[ev["program"]]
+    url = sample_query(coll_dir)
+    first = items[0]
+    data_key = next(k for k, a in first["assets"].items() if "data" in a["roles"])
+    asset_keys = collections.Counter(k for i in items for k in i["assets"])
+    asset_rows = "\n".join(
+        f"| `{k}` | {v:,} | {', '.join(next(i['assets'][k]['roles'] for i in items if k in i['assets']))} |"
+        for k, v in sorted(asset_keys.items(), key=lambda kv: (-kv[1], kv[0]))
+    )
+    phase_line = ""
+    if s["phases"]:
+        phase_line = (
+            "\nThe publisher's `phase` property marks each scene as `pre` or `post` event: "
+            + ", ".join(f"{v} `{k}`" for k, v in sorted(s["phases"].items()))
+            + ".\n"
+        )
+    readme = f"""# {coll['title']}
+
+{coll['description']}
+
+## License
+
+**CC BY-NC 4.0, non-commercial use only.** The {prog['bucket']} bucket's
+[LICENSE.TXT]({prog['license_txt']}) says its contents "are copyright
+{prog['copyright']} and are provided under the Creative Commons
+Attribution-NonCommercial license 4.0". Credit the imagery as:
+
+> {prog['attribution']}
+
+Commercial use needs separate terms from Vantor. The collection declares
+`license: {LICENSE}`, the keyword `license:noncommercial` and
+`odp:non_commercial: true`, so a client can filter it out.
+
+## Contents
+
+| | |
+|---|---|
+| Event (upstream id) | `{ev['upstream_id']}` |
+| Program | {prog['name']} |
+| Items | {s['n']:,} |
+| Acquisitions | {s['acquisitions']:,} |
+| Acquired | {s['start'][:10]} to {s['end'][:10]} |
+| Satellites | {fmt_platforms(s['platforms'])} |
+{phase_line}
+Item assets, by how many items carry them:
+
+| Asset key | Items | Roles |
+|---|---|---|
+{asset_rows}
+
+## Provenance
+
+- Source: the [{prog['name']}]({prog['producer']['url']}) STAC catalog at
+  [{prog['root']}]({prog['root']}), event collection `{ev['upstream_id']}`.
+- Listed on AWS Open Data as [{prog['name']}]({prog['aws']}).
+- The STAC metadata was crawled on {coll['updated'][:10]} by
+  [`tools/crawl_upstream.py`]({REPO}/blob/main/tools/crawl_upstream.py) and rebuilt by
+  [`tools/build_catalog.py`]({REPO}/blob/main/tools/build_catalog.py). The build makes
+  asset hrefs absolute, normalises datetimes to RFC 3339, gives each item a data role,
+  and writes `items.parquet`. It copies no imagery.
+- Report a problem in the [issue tracker]({REPO}/issues).
+"""
+    (coll_dir / "README.md").write_text(readme)
+
+    bb = coll["extent"]["spatial"]["bbox"][0]
+    cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
+    if "items" in coll["assets"]:
+        query_section = f"""## Query the item index
+
+`items.parquet` holds one row per item: `id`, `datetime`, `geometry` (footprint,
+EPSG:4326), `bbox`, the item properties, and `assets` as a struct. DuckDB reads it
+over HTTPS:
+
+```sql
+INSTALL spatial; LOAD spatial;
+SELECT id, datetime, platform, assets.{data_key}.href AS cog
+FROM read_parquet('{url}')
+ORDER BY datetime DESC
+LIMIT 5;
+```
+
+To find scenes that cover a point, filter on the footprint:
+
+```sql
+INSTALL spatial; LOAD spatial;
+SELECT id, datetime
+FROM read_parquet('{url}')
+WHERE ST_Intersects(geometry, ST_Point({cx:.4f}, {cy:.4f}));
+```
+
+"""
+    else:
+        query_section = """## One scene
+
+This event has one scene, so the collection carries its COG as a collection-level
+asset and has no items or `items.parquet`.
+
+"""
+    agents = f"""# AGENTS.md: {coll['title']}
+
+Every claim here is quoted from the upstream STAC or measured from it at build time.
+
+## What this is
+
+{s['n']:,} STAC items for the `{ev['upstream_id']}` event of the {prog['name']}.
+The imagery is {prog['format']}. Asset hrefs point at the publisher's
+`{prog['bucket']}` bucket, which serves range requests and CORS, so GDAL,
+rasterio and browsers read the COGs in place.
+
+License: CC BY-NC 4.0, non-commercial only. Credit "{prog['attribution']}".
+
+{query_section}## Read a COG
+
+```python
+import rasterio
+with rasterio.open("{first['assets'][data_key]['href']}") as src:
+    print(src.crs, src.shape, src.overviews(1))
+```
+
+## Quirks
+
+- The collection id is a lowercase form of the upstream event id. The upstream id is
+  kept verbatim in `odp:event_id` on the collection.
+- `datetime` was normalised to RFC 3339. Upstream Maxar items write it as
+  `2021-05-07 19:02:56Z`.
+"""
+    if ev["program"] == "maxar":
+        agents += """- Item ids are `<catalog_id>-z<utm_zone>-<quadkey>`. Upstream ids are
+  `<utm_zone>/<quadkey>/<catalog_id>`. Group by `catalog_id` to get one acquisition.
+- Tiles are in the UTM zone in `proj:epsg`, not EPSG:4326. Footprints in
+  `geometry` are EPSG:4326.
+- The ARD masks (`data-mask`, `cloud-mask` and others) are GeoPackage sidecars with
+  the `metadata` role. They are not cloud-native vector files.
+- Upstream items have no pre/post `phase` label. Compare `datetime` with the event
+  date yourself.
+"""
+    else:
+        agents += """- Each item is one full acquisition strip. The visual COG can be tens of GB; read
+  it through its overviews or a window, never whole.
+- `phase` (`pre` or `post`) is the publisher's label. `published` is when the
+  publisher released the scene.
+"""
+    (coll_dir / "AGENTS.md").write_text(agents)
+
+
+def group_catalog(path: Path, cid: str, title: str, description: str, root_href: str,
+                  children: list[tuple[str, str]], readme: str, agents: str) -> None:
+    doc = {
+        "type": "Catalog",
+        "stac_version": "1.1.0",
+        "stac_extensions": [PORTOLAN_SCHEMA],
+        "id": cid,
+        "title": title,
+        "description": description,
+        "license": LICENSE,
+        "keywords": ["disaster response", "satellite imagery", *NC_KEYWORDS],
+        "odp:non_commercial": True,
+        "updated": UPDATED["at"],
+        "links": [
+            {"rel": "root", "href": root_href, "type": JSON},
+            {"rel": "parent", "href": "../catalog.json", "type": JSON},
+            {"rel": "license", "href": LICENSE_URL, "type": HTML, "title": "CC BY-NC 4.0 legal code"},
+            {"rel": "describedby", "href": "./README.md", "type": MD, "title": "README"},
+            {"rel": "agents", "href": "./AGENTS.md", "type": MD, "title": "Agent guide"},
+            *[{"rel": "child", "href": h, "type": JSON, "title": t} for h, t in children],
+        ],
+    }
+    write_json(path / "catalog.json", doc)
+    (path / "README.md").write_text(readme)
+    (path / "AGENTS.md").write_text(agents)
+
+
+def toc(built: list[dict], base: Path) -> str:
+    rows = ["| Event | Upstream id | Items | Acquired |", "|---|---|---|---|"]
+    for b in built:
+        rel = b["dir"].relative_to(base).as_posix()
+        s = b["summary"]
+        rows.append(
+            f"| [{b['coll']['title']}](./{rel}/README.md) | `{b['ev']['upstream_id']}` | "
+            f"{s['n']:,} | {s['start'][:10]} to {s['end'][:10]} |"
+        )
+    return "\n".join(rows)
+
+
+def build_groups(built: list[dict]) -> None:
+    vantor = [b for b in built if b["ev"]["program"] == "vantor"]
+    maxar = [b for b in built if b["ev"]["program"] == "maxar"]
+    vantor.sort(key=lambda b: b["summary"]["end"], reverse=True)
+    nc = (
+        "All imagery is licensed CC BY-NC 4.0: non-commercial use only, with credit "
+        "to the copyright holder."
+    )
+
+    vdir = CATALOG / "vantor"
+    vtitle = "Vantor Open Data Program events, 2026"
+    vdesc = (
+        f"The {len(vantor)} events the Vantor Open Data Program has released since the company "
+        "renamed itself from Maxar, each a collection of full-strip Cloud-Optimized GeoTIFFs "
+        f"linked in place from `s3://vantor-opendata`. {nc} Imagery © Vantor."
+    )
+    group_catalog(
+        vdir, "vantor-events", vtitle, vdesc, "../catalog.json",
+        [(f"./{b['dir'].name}/collection.json", b["coll"]["title"]) for b in vantor],
+        f"# {vtitle}\n\n{vdesc}\n\n## Events\n\n{toc(vantor, vdir)}\n\n"
+        "## License\n\nCC BY-NC 4.0, non-commercial only. Credit: \"Imagery © Vantor, CC BY-NC 4.0\".\n\n"
+        f"## Provenance\n\nCrawled from [{PROGRAMS['vantor']['root']}]({PROGRAMS['vantor']['root']}). "
+        f"See the [repository]({REPO}) for the build.\n",
+        f"# AGENTS.md: {vtitle}\n\nOne collection per event, newest first. Each collection has "
+        "`items.parquet`, a stac-geoparquet index of its items. Items carry a `phase` (`pre`/`post`) "
+        "label from the publisher. Every COG href points at `vantor-opendata.s3.amazonaws.com`.\n\n"
+        "License: CC BY-NC 4.0, non-commercial only.\n\n## Events\n\n" + toc(vantor, vdir) + "\n",
+    )
+
+    mdir = CATALOG / "maxar"
+    by_year: dict[int, list[dict]] = collections.defaultdict(list)
+    for b in maxar:
+        by_year[b["ev"]["year"]].append(b)
+    years = sorted(by_year, reverse=True)
+    for year in years:
+        ydir = mdir / str(year)
+        evs = sorted(by_year[year], key=lambda b: b["coll"]["title"])
+        ytitle = f"Maxar Open Data Program events, {year}"
+        ydesc = (
+            f"The {len(evs)} events of {year} in the legacy Maxar Open Data Program, as Maxar ARD "
+            f"tiles linked in place from `s3://maxar-opendata`. {nc} Imagery © Maxar Intelligence."
+        )
+        group_catalog(
+            ydir, f"maxar-events-{year}", ytitle, ydesc, "../../catalog.json",
+            [(f"./{b['dir'].name}/collection.json", b["coll"]["title"]) for b in evs],
+            f"# {ytitle}\n\n{ydesc}\n\n## Events\n\n{toc(evs, ydir)}\n\n## License\n\n"
+            "CC BY-NC 4.0, non-commercial only. Credit: \"Imagery © Maxar Intelligence (now Vantor), "
+            "CC BY-NC 4.0\".\n\n## Provenance\n\nCrawled from "
+            f"[{PROGRAMS['maxar']['root']}]({PROGRAMS['maxar']['root']}). See the [repository]({REPO}).\n",
+            f"# AGENTS.md: {ytitle}\n\nEvents are grouped by the year in the event name. Each "
+            "collection has `items.parquet`. Items are Maxar ARD tiles; group by `catalog_id` for "
+            "one acquisition.\n\nLicense: CC BY-NC 4.0, non-commercial only.\n\n## Events\n\n"
+            + toc(evs, ydir) + "\n",
+        )
+    mtitle = "Maxar Open Data Program events, 2015 to 2025"
+    total = sum(b["summary"]["n"] for b in maxar)
+    mdesc = (
+        f"The {len(maxar)} events of the legacy Maxar Open Data Program, from before the company "
+        f"became Vantor, grouped by event year. {total:,} Maxar ARD tiles, linked in place from "
+        f"`s3://maxar-opendata`. {nc} Imagery © Maxar Intelligence."
+    )
+    group_catalog(
+        mdir, "maxar-events", mtitle, mdesc, "../catalog.json",
+        [(f"./{y}/catalog.json", f"Maxar Open Data Program events, {y}") for y in years],
+        f"# {mtitle}\n\n{mdesc}\n\n## Events\n\n{toc(sorted(maxar, key=lambda b: (-b['ev']['year'], b['coll']['title'])), mdir)}\n\n"
+        "## License\n\nCC BY-NC 4.0, non-commercial only. Credit: \"Imagery © Maxar Intelligence "
+        "(now Vantor), CC BY-NC 4.0\".\n\n## Provenance\n\nCrawled from "
+        f"[{PROGRAMS['maxar']['root']}]({PROGRAMS['maxar']['root']}). See the [repository]({REPO}).\n",
+        f"# AGENTS.md: {mtitle}\n\nOne subcatalog per event year, one collection per event. "
+        "Items are Maxar ARD tiles cut to a quadkey grid in UTM; each has `pan_analytic`, "
+        "`ms_analytic` (most), `visual` COGs and GeoPackage masks.\n\nLicense: CC BY-NC 4.0, "
+        "non-commercial only.\n",
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--snapshot", required=True, type=Path)
+    parser.add_argument("--only", help="build one upstream event id (for testing)")
+    args = parser.parse_args()
+
+    events = yaml.safe_load((ROOT / "tools" / "events.yaml").read_text())["events"]
+    crawl = json.loads((args.snapshot / "crawl.json").read_text())
+    crawled_at = crawl["crawled_at"]
+    UPDATED["at"] = crawled_at
+    sizes: dict[str, dict[str, int]] = {}
+    built = []
+    for ev in events:
+        if args.only and ev["upstream_id"] != args.only:
+            continue
+        if ev["program"] not in sizes:
+            sizes[ev["program"]] = load_sizes(args.snapshot, ev["program"])
+        b = build_collection(ev, args.snapshot, crawled_at, sizes[ev["program"]])
+        print(f"ok  {ev['program']}/{ev['slug']}: {b['summary']['n']} items", flush=True)
+        built.append(b)
+    if not args.only:
+        got = collections.Counter(b["ev"]["program"] for b in built)
+        for p in PROGRAMS:
+            children = sum(
+                1 for link in json.loads((args.snapshot / p / "catalog.json").read_text())["links"]
+                if link["rel"] == "child"
+            )
+            if got[p] != children:
+                raise SystemExit(f"{p}: built {got[p]} events, upstream lists {children}")
+        build_groups(built)
+        # The hand-written root records the same sync time as everything below it.
+        root_path = CATALOG / "catalog.json"
+        root = json.loads(root_path.read_text())
+        root["updated"] = crawled_at
+        write_json(root_path, root)
+        print(f"built {len(built)} collections, {sum(b['summary']['n'] for b in built):,} items")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

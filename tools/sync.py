@@ -399,24 +399,40 @@ def build_items(coll_dir: Path, coll: dict):
     return walk_items(coll_dir / "collection.json", coll)
 
 
-def hash_new_assets(coll_dir: Path, listing: dict, tables: dict) -> int:
-    """Hash the event's multipart objects that have no current row in
-    tools/asset_checksums (new or replaced since). `listing` and `tables`
-    are loaded once per run and updated in place. Returns how many."""
-    wanted = []
+def multipart_versions(coll_dir: Path, listing: dict) -> list[tuple[str, int, str]]:
+    """(decoded URL, size, ETag) of the event's objects uploaded in parts."""
+    out = []
     for href in asset_hrefs(coll_dir):
         url = unquote(href)
         size, etag = listing.get(url, (0, ""))
-        if size and hash_assets.needs_hash(etag):
-            wanted.append((url, size, etag))
-    todo = [w for w in wanted
-            if tables[hash_assets.program_of(w[0])].get(hash_assets.key_of(w[0]), ("",))[0] != w[2]]
+        if size and hash_assets.needs_hash(etag) and hash_assets.program_of(url):
+            out.append((url, size, etag))
+    return out
+
+
+def hash_new_assets(coll_dir: Path, listing: dict, tables: dict) -> dict[str, str]:
+    """Hash the event's multipart objects whose listed version has no row
+    in tools/asset_checksums (new or replaced since). `listing` and
+    `tables` are loaded once per run; `tables` is updated in place.
+    Returns {url: multihash} of what it hashed."""
+    todo = [w for w in multipart_versions(coll_dir, listing)
+            if not hash_assets.has_row(tables[hash_assets.program_of(w[0])], hash_assets.key_of(w[0]), w[2])]
     if not todo:
-        return 0
+        return {}
     log(f"hashing {len(todo)} new or replaced object(s), {sum(t[1] for t in todo) / 1e9:.1f} GB")
     if hash_assets.hash_missing(todo, tables=tables):
         raise RuntimeError("some of its objects could not be hashed; retrying next run")
-    return len(todo)
+    return {u: "1220" + tables[hash_assets.program_of(u)][hash_assets.key_of(u)][e][1] for u, _, e in todo}
+
+
+def promote_published(rebuilt: list[Path], listing: dict | None) -> None:
+    """Move into the tracked tables the cached rows of exactly the object
+    versions the published (or kept) metadata uses."""
+    if listing is None:
+        return
+    versions = {u: e for d in rebuilt for u, _, e in multipart_versions(d, listing)}
+    if versions:
+        hash_assets.promote(versions)
 
 
 def bucket_ahead(config: dict) -> str | None:
@@ -565,7 +581,7 @@ def main() -> int:
     targets = p["changed"] + [e for _, e in p["new"]]
     if not targets:
         log("nothing changed upstream; publishing nothing")
-        return done(0)
+        return done(1 if summary["failed"] else 0)
     if args.check:
         return done(0)
 
@@ -666,6 +682,7 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
 
     builder = build.Builder(snapshot)
     bucket_listing = tables = None  # loaded once, when the first event needs them
+    args.bucket_listing = None
     rebuilt: list[Path] = []
     new_archives: list[Path] = []
     ok: set[str] = set()
@@ -683,6 +700,15 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
             again = False
             staged = None
             mine = None
+            # Checksums first: they change the index, and the archive
+            # decision below must compare the final index with the live one.
+            if bucket_listing is None:
+                bucket_listing = hash_assets.listing_of(snapshot, set(crawl.ROOTS))
+                tables = {pr: hash_assets.load_table(pr) for pr in hash_assets.BUCKETS}
+            hashed = hash_new_assets(coll_dir, bucket_listing, tables)
+            if hashed:
+                builder.add_checksums(ev["program"], hashed)
+                builder.build(ev)
             now = json.loads((coll_dir / "collection.json").read_text()).get("assets", {}).get("items", {})
             want = old.get("assets", {}).get("items", {}).get("file:checksum")
             # A live index a failed run of this sync uploaded (the pending
@@ -702,12 +728,6 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
                 mine = None if already else out
                 log(f"archived {out.relative_to(CATALOG)}")
                 again = True
-            if bucket_listing is None:
-                bucket_listing = hash_assets.listing_of(snapshot, set(crawl.ROOTS))
-                tables = {pr: hash_assets.load_table(pr) for pr in hash_assets.BUCKETS}
-            if hash_new_assets(coll_dir, bucket_listing, tables):
-                builder.refresh_checksums(ev["program"])
-                again = True  # the rebuild records their checksums
             if not (coll_dir / "thumbnail.jpg").exists():
                 render_thumbnails([ev["slug"]])
                 if (coll_dir / "thumbnail.jpg").exists():
@@ -724,6 +744,7 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
             if again:
                 builder.build(ev, staged)  # records the archive, thumbnail and overview
             rebuilt.append(coll_dir)
+            args.bucket_listing = bucket_listing
             if mine:
                 new_archives.append(mine)  # only once the event built in full
             ok.add(event)
@@ -790,7 +811,7 @@ def publish_locked(args, config, listing, ours, tracked_updated, rebuilt, ok, cu
     # Another sync may have failed part way since this run read the pending
     # record: its events would be lost if this run replaced the record.
     try:
-        fresh = bucket_lock.read_pending(client, bucket, prefix)
+        fresh, pending_etag = bucket_lock.read_pending_versioned(client, bucket, prefix)
     except Exception as exc:  # noqa: BLE001 - without it no record can be kept
         log(f"error  cannot read the pending record ({exc}); uploaded nothing")
         summary["failed"].append("publish-refused")
@@ -827,7 +848,8 @@ def publish_locked(args, config, listing, ours, tracked_updated, rebuilt, ok, cu
             new = coll.get("assets", {}).get("items", {}).get("file:checksum")
             pending["events"][event] = {"indexes": sorted({*earlier, *([new] if new else [])})}
     try:
-        bucket_lock.write_pending(client, bucket, prefix, handle, pending, save=lambda h: h.save(lock_file))
+        _, pending_etag = bucket_lock.write_pending(client, bucket, prefix, handle, pending,
+                                                    save=lambda h: h.save(lock_file), expect=pending_etag)
     except bucket_lock.LockHeld as exc:
         log(f"error  {exc}; uploaded nothing")
         summary["failed"].append("locked")
@@ -848,7 +870,7 @@ def publish_locked(args, config, listing, ours, tracked_updated, rebuilt, ok, cu
             summary["keep_tree"] = True
             # The kept metadata may carry checksums hashed this run: put
             # them in the tracked tables, so recovery commits them too.
-            hash_assets.promote()
+            promote_published(rebuilt, args.bucket_listing)
             return
         if after == ours and before != ours:
             log("note   publish.py reported a failure, but the published root changed to "
@@ -864,11 +886,12 @@ def publish_locked(args, config, listing, ours, tracked_updated, rebuilt, ok, cu
         return
     summary["published"] = True
     write_state(current, ok, load_state())
-    hash_assets.promote()  # the published metadata's new checksums, committed with it
+    promote_published(rebuilt, args.bucket_listing)  # committed with the published metadata
     try:
         handle = bucket_lock.Handle.load(lock_file)
         left = {"events": {e: v for e, v in pending["events"].items() if e not in ok}}
-        bucket_lock.write_pending(client, bucket, prefix, handle, left, save=lambda h: h.save(lock_file))
+        bucket_lock.write_pending(client, bucket, prefix, handle, left, save=lambda h: h.save(lock_file),
+                                  expect=pending_etag)
     except Exception as exc:  # noqa: BLE001 - published; the next run only rebuilds them once more
         summary["notices"].append(f"could not clear the pending record ({exc}); the next sync rebuilds "
                                   "those events once more")

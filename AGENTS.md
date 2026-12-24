@@ -20,10 +20,11 @@ collection carries the producer's `attribution` string.
 
 No COG is copied. Asset hrefs point at the publisher's buckets, which serve
 range requests and CORS. Do not add a step that stores or republishes
-imagery. Two steps read it, and keep nothing of it: each event's
-`overview.tif` is read from the upstream COGs' internal overview levels
-only, and `tools/hash_assets.py` streams each object uploaded in parts once
-through SHA-256 for its `file:checksum`, writing only the digest.
+imagery. Three steps read it: `tools/thumbnails.py` and
+`tools/overviews.py` read the upstream COGs' internal overview levels only
+and keep a small derived image (`thumbnail.jpg`, `overview.tif`), and
+`tools/hash_assets.py` streams each object uploaded in parts once through
+SHA-256 for its `file:checksum`, keeping only the digest.
 
 ### What is tracked and what is generated
 

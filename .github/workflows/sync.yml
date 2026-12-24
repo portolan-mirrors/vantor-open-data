@@ -153,7 +153,9 @@ jobs:
         run: |
           set -euo pipefail
           tar -xzf "$RUNNER_TEMP/metadata/metadata.tgz"
-          git add -A catalog tools/events.yaml tools/upstream_state.json tools/asset_checksums
+          git add -A catalog tools/events.yaml tools/upstream_state.json
+          # Present once any multipart object has been hashed.
+          if [ -d tools/asset_checksums ]; then git add -A tools/asset_checksums; fi
           if git diff --cached --quiet; then
             echo "nothing to commit"
             exit 0

@@ -60,62 +60,91 @@ def program_of(url: str) -> str | None:
 
 
 def key_of(url: str) -> str:
-    return unquote(url)[len(BUCKETS[program_of(url)]):]
+    """The object key below events/ of an already decoded URL."""
+    return url[len(BUCKETS[program_of(url)]):]
 
 
 def cache_path(program: str) -> Path:
     return TABLES / f".new-{program}.tsv"
 
 
-def _read_rows(path: Path, out: dict) -> None:
+Table = dict  # {key: {etag: (size, sha256 hex)}}
+
+
+def _read_rows(path: Path, out: Table) -> None:
     if path.exists():
         for line in path.read_text().splitlines():
             cols = line.split("\t")
             if len(cols) == 4 and len(cols[3]) == 64:
-                out[cols[0]] = (cols[1], int(cols[2]), cols[3])
+                out.setdefault(cols[0], {})[cols[1]] = (int(cols[2]), cols[3])
 
 
-def load_table(program: str) -> dict[str, tuple[str, int, str]]:
-    """{key: (etag, size, sha256 hex)}: the tracked table, then the cache of
-    rows not promoted yet, the last row per key winning."""
-    out: dict[str, tuple[str, int, str]] = {}
+def load_table(program: str) -> Table:
+    """{key: {etag: (size, sha256 hex)}}: the tracked rows and the cached
+    rows not promoted yet. Rows are per version, so a cached row for a
+    replacement never hides the tracked row of the version listed now."""
+    out: Table = {}
     _read_rows(TABLES / f"{program}.tsv", out)
     _read_rows(cache_path(program), out)
     return out
 
 
-def promote() -> int:
-    """Merge the caches into the tracked tables. Returns the rows added."""
-    added = 0
+def has_row(table: Table, key: str, etag: str) -> bool:
+    return etag in table.get(key, {})
+
+
+def promote(versions: dict[str, str] | None = None) -> int:
+    """Move cached rows into the tracked tables. With `versions` ({decoded
+    URL: ETag}), only those versions move, each replacing its key's tracked
+    row; the rest stay cached. Without, every cached row moves, the last
+    cached version of a key winning. Returns the rows moved."""
+    moved = 0
     for program in BUCKETS:
         cache = cache_path(program)
         if not cache.exists():
             continue
-        tracked: dict = {}
+        cached: list[tuple[str, str, int, str]] = []
+        for line in cache.read_text().splitlines():
+            cols = line.split("\t")
+            if len(cols) == 4 and len(cols[3]) == 64:
+                cached.append((cols[0], cols[1], int(cols[2]), cols[3]))
+        want = None if versions is None else {
+            key_of(u): e for u, e in versions.items() if program_of(u) == program}
+        tracked: Table = {}
         _read_rows(TABLES / f"{program}.tsv", tracked)
-        table = load_table(program)
-        added += sum(1 for k, v in table.items() if tracked.get(k) != v)
-        write_table(program, table)
-        cache.unlink()
-    return added
+        keep = []
+        for key, etag, size, sha in cached:
+            if want is None or want.get(key) == etag:
+                tracked[key] = {etag: (size, sha)}
+                moved += 1
+            else:
+                keep.append(f"{key}\t{etag}\t{size}\t{sha}\n")
+        write_table(program, tracked)
+        if keep:
+            cache.write_text("".join(keep))
+        else:
+            cache.unlink()
+    return moved
 
 
-def write_table(program: str, table: dict[str, tuple[str, int, str]]) -> None:
+def write_table(program: str, table: Table) -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     path = TABLES / f"{program}.tsv"
     tmp = path.with_suffix(".tsv.tmp")
-    tmp.write_text("".join(f"{k}\t{e}\t{s}\t{h}\n" for k, (e, s, h) in sorted(table.items())))
+    tmp.write_text("".join(f"{k}\t{e}\t{s}\t{h}\n" for k, rows in sorted(table.items())
+                           for e, (s, h) in sorted(rows.items())))
     tmp.replace(path)
 
 
-def checksums(program: str, listing: dict[str, tuple[int, str]], table: dict | None = None) -> dict[str, str]:
-    """{url: sha256 multihash} for rows whose ETag still matches the listing."""
+def checksums(program: str, listing: dict[str, tuple[int, str]], table: Table | None = None) -> dict[str, str]:
+    """{url: sha256 multihash} for the listed version of each object."""
     base = BUCKETS[program]
     out = {}
-    for key, (etag, size, sha) in (load_table(program) if table is None else table).items():
+    for key, rows in (load_table(program) if table is None else table).items():
         url = base + key
-        if listing.get(url, (None, None))[1] == etag:
-            out[url] = "1220" + sha
+        etag = listing.get(url, (None, None))[1]
+        if etag in rows:
+            out[url] = "1220" + rows[etag][1]
     return out
 
 
@@ -173,7 +202,7 @@ def hash_missing(wanted: list[tuple[str, int, str]], workers: int = WORKERS,
     updated in place when given. Returns how many objects failed."""
     by_program: dict[str, dict] = tables if tables is not None else {p: load_table(p) for p in BUCKETS}
     todo = [(u, s, e) for u, s, e in wanted
-            if program_of(u) and by_program[program_of(u)].get(key_of(u), ("",))[0] != e]
+            if program_of(u) and not has_row(by_program[program_of(u)], key_of(u), e)]
     total = sum(s for _, s, _ in todo)
     if not todo:
         return 0
@@ -210,7 +239,7 @@ def hash_missing(wanted: list[tuple[str, int, str]], workers: int = WORKERS,
             with lock:
                 files[p].write(f"{key_of(u)}\t{e}\t{s}\t{sha}\n")
                 files[p].flush()
-                by_program[p][key_of(u)] = (e, s, sha)
+                by_program[p].setdefault(key_of(u), {})[e] = (s, sha)
                 done += 1
                 done_bytes += s
             if time.time() - last > 60:
@@ -269,8 +298,11 @@ def main() -> int:
             wanted.append((url, listing[url][0], listing[url][1]))
     print(f"{len(wanted):,} multipart objects, {sum(s for _, s, _ in wanted) / 1e12:.2f} TB", flush=True)
     failed = hash_missing(wanted, args.workers, args.progress)
-    print(f"promoted {promote()} row(s)")
-    return 1 if failed else 0
+    if failed:
+        print(f"{failed} object(s) failed; nothing promoted. Run again to finish, it resumes", file=sys.stderr)
+        return 1
+    print(f"promoted {promote({u: e for u, _, e in wanted})} row(s)")
+    return 0
 
 
 if __name__ == "__main__":

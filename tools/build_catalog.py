@@ -1439,10 +1439,9 @@ class Builder:
         print(f"ok  {p}/{ev['slug']}: {b['summary']['n']} items", flush=True)
         return b
 
-    def refresh_checksums(self, program: str) -> None:
-        """Reload a program's checksums, after new objects were hashed."""
-        if program in self.sizes:
-            self.checksums[program] = load_checksums(self.snapshot, program)
+    def add_checksums(self, program: str, new: dict[str, str]) -> None:
+        """Checksums of objects hashed after the program was loaded."""
+        self.checksums.setdefault(program, {}).update(new)
 
 
 def finish(events: list[dict]) -> None:

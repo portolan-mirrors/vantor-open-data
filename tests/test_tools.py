@@ -602,14 +602,31 @@ check("lock: the holder releases it", bucket_lock.release(s3, "b", b, now=now))
 c = bucket_lock.acquire(s3, "b", "p", owner="next", now=now)
 check("lock: a released lock is taken at once", json.loads(s3.objects[c.key][0])["owner"] == "next")
 check("pending: none at first", bucket_lock.read_pending(s3, "b", "p") == {"events": {}})
-c = bucket_lock.write_pending(s3, "b", "p", c, {"events": {"Ev-1": {"indexes": ["1220aa"]}}})
+c, pend_etag = bucket_lock.write_pending(s3, "b", "p", c, {"events": {"Ev-1": {"indexes": ["1220aa"]}}})
 check("pending: a failed run's record survives for the next run",
       bucket_lock.read_pending(s3, "b", "p")["events"]["Ev-1"]["indexes"] == ["1220aa"])
 try:
-    bucket_lock.write_pending(s3, "b", "p", a, {"events": {}})
+    bucket_lock.write_pending(s3, "b", "p", a, {"events": {}}, expect=pend_etag)
     check("pending: only the lock holder writes it", False)
 except bucket_lock.LockHeld:
     check("pending: only the lock holder writes it", True)
+# A holder that renewed, then stalled past its lease, cannot replace the
+# record a newer writer wrote meanwhile: the record's ETag moved on.
+stale = c
+c, newer_etag = bucket_lock.write_pending(s3, "b", "p", c, {"events": {"Ev-2": {"indexes": ["1220ff"]}}},
+                                          expect=pend_etag)
+stale_lock = bucket_lock.Handle(c.key, c.etag, c.token, c.owner)
+try:
+    bucket_lock.write_pending(s3, "b", "p", stale_lock, {"events": {}}, expect=pend_etag)
+    check("pending: a write over a newer record is refused", False)
+except bucket_lock.LockHeld:
+    check("pending: a write over a newer record is refused",
+          bucket_lock.read_pending(s3, "b", "p")["events"] == {"Ev-2": {"indexes": ["1220ff"]}})
+try:
+    bucket_lock.write_pending(s3, "b", "p", bucket_lock.Handle(c.key, "x", "t", "o"), {"events": {}}, expect=None)
+    check("pending: a lost lock writes nothing", False)
+except bucket_lock.LockHeld:
+    check("pending: a lost lock writes nothing", True)
 check("pending: its events are rebuilt whatever upstream did",
       sync.pending_events({"events": {"Ev-1": {}, "Gone": {}}}, [{"upstream_id": "Ev-1"}]) == {"Ev-1"})
 check("pending: an index a failed run left live is not another writer's",
@@ -633,7 +650,7 @@ with tempfile.TemporaryDirectory() as tmp:
     saved_tables = hash_assets.TABLES
     hash_assets.TABLES = Path(tmp) / "tables"
     url = hash_assets.BUCKETS["maxar"] + "ev/a-visual.tif"
-    hash_assets.write_table("maxar", {"ev/a-visual.tif": ("abc-2", 10, want_sha)})
+    hash_assets.write_table("maxar", {"ev/a-visual.tif": {"abc-2": (10, want_sha)}})
     check("hash: a row counts while the object keeps its ETag",
           hash_assets.checksums("maxar", {url: (10, "abc-2")}) == {url: "1220" + want_sha})
     check("hash: a replaced object (new ETag) has no checksum until hashed again",
@@ -694,6 +711,21 @@ with tempfile.TemporaryDirectory() as tmp:
     check("hash: promotion moves the cache into the tracked table",
           hash_assets.promote() == 1 and (hash_assets.TABLES / "maxar.tsv").read_text().startswith(key)
           and not hash_assets.cache_path("maxar").exists())
+    # A dry run caches a replacement version; upstream reverts; another
+    # event publishes. The tracked version keeps its row, and is not hidden.
+    hash_assets.cache_path("maxar").write_text(f"{key}\tnewer-3\t7\t{'cd' * 32}\n")
+    check("hash: a cached replacement does not hide the listed version's row",
+          hash_assets.checksums("maxar", {url: (7, "beef-3")}) == {url: "1220" + sha})
+    other = hash_assets.BUCKETS["maxar"] + "ev/z.tif"
+    check("hash: promotion moves only the versions the published metadata uses",
+          hash_assets.promote({other: "x-2"}) == 0 and hash_assets.cache_path("maxar").exists()
+          and "beef-3" in (hash_assets.TABLES / "maxar.tsv").read_text())
+    check("hash: a promoted version replaces its key's tracked row",
+          hash_assets.promote({url: "newer-3"}) == 1
+          and "newer-3" in (hash_assets.TABLES / "maxar.tsv").read_text()
+          and "beef-3" not in (hash_assets.TABLES / "maxar.tsv").read_text())
+    check("hash: keys are taken as given, not decoded twice",
+          hash_assets.key_of(hash_assets.BUCKETS["maxar"] + "ev/a%20b.tif") == "ev/a%20b.tif")
     # The builder picks up rows hashed after its first build of the program.
     snap = Path(tmp) / "snap"
     (snap / "maxar").mkdir(parents=True)
@@ -704,9 +736,8 @@ with tempfile.TemporaryDirectory() as tmp:
     builder.sizes["maxar"] = build.load_sizes(snap, "maxar")
     builder.checksums["maxar"] = build.load_checksums(snap, "maxar")
     before_refresh = dict(builder.checksums["maxar"])
-    hash_assets.cache_path("maxar").write_text(f"{new_key}\tcafe-2\t9\t{sha}\n")
-    builder.refresh_checksums("maxar")
     new_url = hash_assets.BUCKETS["maxar"] + new_key
+    builder.add_checksums("maxar", {new_url: "1220" + sha})
     check("build: a checksum hashed mid-sync reaches the same sync's rebuild",
           new_url not in before_refresh and builder.checksums["maxar"].get(new_url) == "1220" + sha)
     try:
@@ -721,7 +752,7 @@ s3b = FakeS3()
 with tempfile.TemporaryDirectory() as tmp:
     lock_file = Path(tmp) / "lock.json"
     first = bucket_lock.acquire(s3b, "b", "p", owner="first")
-    bucket_lock.write_pending(s3b, "b", "p", first, {"events": {"Ev-9": {"indexes": ["1220ee"]}}})
+    bucket_lock.write_pending(s3b, "b", "p", first, {"events": {"Ev-9": {"indexes": ["1220ee"]}}})[0]
     bucket_lock.release(s3b, "b", first)
     second = bucket_lock.acquire(s3b, "b", "p", owner="second")
     second.save(lock_file)
@@ -741,16 +772,23 @@ try:
     heart.beat()
 except bucket_lock.LockHeld:
     pass
-started = []
-try:
-    publish_mod.upload_all(None, "b", [SimpleNamespace(key="k", local=Path("x"), content_type="x")],
-                           should_stop=heart.lost.is_set)
-except Exception:  # noqa: BLE001
-    pass
+
+
+class CountingSession:
+    def __init__(self):
+        self.uploads = []
+
+    def client(self, *_a, **_k):
+        return SimpleNamespace(upload_file=lambda local, bucket, key, **kw: self.uploads.append(key))
+
+
 check("lock: a lost lock is noticed at the next renewal", heart.lost.is_set())
+counting = CountingSession()
+up = [SimpleNamespace(key="k", local=Path("x"), content_type="x")]
 check("lock: after it, no upload starts",
-      publish_mod.upload_all(None, "b", [SimpleNamespace(key="k", local=Path("x"), content_type="x")],
-                             should_stop=heart.lost.is_set) == ["k"])
+      publish_mod.upload_all(counting, "b", up, should_stop=heart.lost.is_set) == ["k"] and counting.uploads == [])
+check("lock: while it is held, uploads go",
+      publish_mod.upload_all(counting, "b", up, should_stop=lambda: False) == [] and counting.uploads == ["k"])
 
 # By hand, the root goes out only when the published one is not newer.
 with tempfile.TemporaryDirectory() as tmp:

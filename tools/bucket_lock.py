@@ -160,17 +160,37 @@ def release(client, bucket: str, handle: Handle, now=_now) -> bool:
 
 def read_pending(client, bucket: str, prefix: str) -> dict:
     """{"events": {upstream id: {"indexes": [checksum, ...]}}}, empty when none."""
+    return read_pending_versioned(client, bucket, prefix)[0]
+
+
+def read_pending_versioned(client, bucket: str, prefix: str) -> tuple[dict, str | None]:
+    """The pending record and its ETag (None when there is no object)."""
     got = _read(client, bucket, key_for(prefix, PENDING))
-    return got[0] if got and got[0].get("events") else {"events": {}}
+    if got is None:
+        return {"events": {}}, None
+    doc, etag = got
+    return (doc if doc.get("events") else {"events": {}}), etag
 
 
-def write_pending(client, bucket: str, prefix: str, handle: Handle, pending: dict, save=None) -> Handle:
-    """Write the pending record, after checking the lock is still ours.
-    `save(handle)` is called with the renewed handle before the record is
-    written, so a failed write cannot leave the caller a stale ETag."""
+def write_pending(client, bucket: str, prefix: str, handle: Handle, pending: dict, save=None,
+                  expect: str | None = None) -> tuple[Handle, str]:
+    """Write the pending record, after checking the lock is still ours, and
+    only over the version `expect` (an ETag; None: there must be no record
+    yet). A writer that lost the lock while suspended between the renewal
+    and this write cannot replace a newer writer's record: that record has
+    another ETag. `save(handle)` is called with the renewed handle first, so
+    a failed write cannot leave the caller a stale lock ETag. Returns the
+    handle and the record's new ETag."""
     handle = renew(client, bucket, handle)
     if save is not None:
         save(handle)
-    client.put_object(Bucket=bucket, Key=key_for(prefix, PENDING), Body=json.dumps(pending, indent=1).encode(),
-                      ContentType="application/json")
-    return handle
+    cond = {"IfMatch": expect} if expect else {"IfNoneMatch": "*"}
+    try:
+        resp = client.put_object(Bucket=bucket, Key=key_for(prefix, PENDING),
+                                 Body=json.dumps(pending, indent=1).encode(),
+                                 ContentType="application/json", **cond)
+    except Exception as exc:  # noqa: BLE001
+        if _precondition(exc):
+            raise LockHeld("the pending record changed under this writer; another writer is active") from None
+        raise
+    return handle, resp["ETag"]

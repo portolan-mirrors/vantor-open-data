@@ -88,14 +88,78 @@ with tempfile.TemporaryDirectory() as tmp:
     (cat / "g1" / "keep" / "collection.json").write_text("{}")
     (cat / "g2").mkdir()
     (cat / "catalog.json").write_text(json.dumps(cat_doc(["./g1/catalog.json", "./g2/catalog.json"])))
-    (cat / "g1" / "catalog.json").write_text(json.dumps(cat_doc(["./keep/collection.json", "./gone/collection.json"])))
+    (cat / "g1" / "catalog.json").write_text(json.dumps(cat_doc(
+        ["./keep/collection.json", "./gone/collection.json", "./typo/collection.json"])))
     (cat / "g2" / "catalog.json").write_text(json.dumps(cat_doc(["./gone/collection.json"])))
-    gates.prune(cat)
+    gates.prune(cat, {"g1/gone", "g2/gone"})
     root = json.loads((cat / "catalog.json").read_text())
     g1 = json.loads((cat / "g1" / "catalog.json").read_text())
-    check("prune: missing child link dropped", [link["href"] for link in g1["links"] if link["rel"] == "child"] == ["./keep/collection.json"])
+    kids = [link["href"] for link in g1["links"] if link["rel"] == "child"]
+    check("prune: excluded child link dropped", "./gone/collection.json" not in kids)
+    check("prune: an unexpected missing child stays for the link gate", "./typo/collection.json" in kids)
     check("prune: empty subcatalog removed", not (cat / "g2").exists())
     check("prune: root loses the link to it", [link["href"] for link in root["links"] if link["rel"] == "child"] == ["./g1/catalog.json"])
+
+# --- archive decision ----------------------------------------------------------
+import hashlib  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    sync.CATALOG = Path(tmp) / "catalog"
+    sync.ROOT = Path(tmp)
+    coll_dir = sync.CATALOG / "vantor" / "ev"
+    coll_dir.mkdir(parents=True)
+    config = {"publish_dir": "catalog", "public_base": "https://example.invalid/m"}
+    old_bytes = b"old index"
+    old = {"updated": "2026-12-24T00:00:00Z", "odp:source_updated": "2026-12-01T00:00:00Z",
+           "assets": {"items": {"href": "./items.parquet",
+                                "file:checksum": "1220" + hashlib.sha256(old_bytes).hexdigest()}}}
+    bucket: dict[str, bytes] = {}
+    sync.exists = lambda url: url in bucket
+    sync.fetch = lambda url: bucket.get(url)
+    base = "https://example.invalid/m/vantor/ev/"
+
+    bucket = {base + "items.parquet": old_bytes}
+    out, data, already = sync.outgoing(coll_dir, config, old)
+    check("archive: label is the outgoing extract date", out.name == "items-2026-12-24.parquet")
+    check("archive: the verified published bytes", data == old_bytes and not already)
+
+    bucket = {base + "items.parquet": b"someone else"}
+    try:
+        sync.outgoing(coll_dir, config, old)
+        check("archive: a changed published index stops the run", False)
+    except sync.ArchiveConflict:
+        check("archive: a changed published index stops the run", True)
+
+    bucket = {base + "items.parquet": b"new index, half published",
+              base + "versions/items-2026-12-24.parquet": old_bytes}
+    out, data, already = sync.outgoing(coll_dir, config, old)
+    check("archive: a retry reuses the archive it already published", already and data == old_bytes)
+
+    bucket = {base + "items.parquet": old_bytes, base + "versions/items-2026-12-24.parquet": b"other"}
+    try:
+        sync.outgoing(coll_dir, config, old)
+        check("archive: other bytes under the label stop the run", False)
+    except sync.ArchiveConflict:
+        check("archive: other bytes under the label stop the run", True)
+
+    old2 = json.loads(json.dumps(old))
+    old2["assets"]["version-2026-12-24"] = {"href": "./versions/items-2026-12-24.parquet"}
+    bucket = {base + "items.parquet": old_bytes}
+    check("archive: a second version on one day gets -2",
+          sync.outgoing(coll_dir, config, old2)[0].name == "items-2026-12-24-2.parquet")
+    check("archive: no index, nothing to archive", sync.outgoing(coll_dir, config, {"assets": {}}) is None)
+
+    # publish_list: only newly staged archives go out.
+    (coll_dir / "versions").mkdir()
+    (coll_dir / "versions" / "items-2026-01-01.parquet").write_bytes(b"older")
+    (coll_dir / "versions" / "items-2026-12-24.parquet").write_bytes(old_bytes)
+    (coll_dir / "collection.json").write_text("{}")
+    (sync.CATALOG / "catalog.json").write_text("{}")
+    listed = sync.publish_list([coll_dir], [coll_dir / "versions" / "items-2026-12-24.parquet"])
+    check("publish list: the staged archive goes out", "vantor/ev/versions/items-2026-12-24.parquet" in listed)
+    check("publish list: an older archive is never sent again", "vantor/ev/versions/items-2026-01-01.parquet" not in listed)
+    check("publish list: collection and root documents go out",
+          "vantor/ev/collection.json" in listed and "catalog.json" in listed)
 
 # --- publish phases ----------------------------------------------------------
 from publish import Upload, phases  # noqa: E402

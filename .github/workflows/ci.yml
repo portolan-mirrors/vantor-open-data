@@ -40,7 +40,7 @@ jobs:
         run: |
           python tools/fetch_thumbnails.py
           python tools/crawl_upstream.py --snapshot "$RUNNER_TEMP/upstream" --workers 16
-          python tools/build_catalog.py --snapshot "$RUNNER_TEMP/upstream"
+          python tools/build_catalog.py --snapshot "$RUNNER_TEMP/upstream" --built-list "$RUNNER_TEMP/built.txt"
 
       # Upstream changes since the last sync show here as a diff. The sync
       # workflow takes them; this does not fail the run. Sync times alone
@@ -53,4 +53,4 @@ jobs:
       # Gates every collection the rebuild produced. One that was not rebuilt
       # (an event gone upstream keeps its published build) is reported.
       - name: Catalog gates
-        run: python3 tools/gate.py --available
+        run: python3 tools/gate.py --built "$RUNNER_TEMP/built.txt"

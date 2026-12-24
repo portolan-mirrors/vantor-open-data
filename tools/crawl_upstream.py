@@ -182,7 +182,10 @@ def crawl(snapshot: Path, pool: ThreadPoolExecutor, events: set[str] | None = No
                 continue
             out = out_root / event_id
             if resume and (out / "items.jsonl").exists():
+                # Fetched by the interrupted run this one finishes, so it is
+                # part of this crawl.
                 print(f"skip   {program}/{event_id} (already crawled, --resume)")
+                crawled.append(event_id)
                 continue
             event, items = crawl_event(collection_url, pool)
             write_event(out, event, items)

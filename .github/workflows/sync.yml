@@ -135,9 +135,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The revision the sync job built from, so the artifact applies to
+      # exactly the files it was made against. The push is a plain
+      # fast-forward to main: if main moved meanwhile it is rejected, the
+      # bucket stays ahead of git, and the next sync stops until a person
+      # reconciles (README, How this mirror stays current).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: metadata
@@ -155,7 +160,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "sync: rebuild ${events}" -m "Published by the sync workflow, run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
-          git push
+          git push origin HEAD:refs/heads/main
 
   # One open issue collects failures: the first opens it, later ones comment.
   report-failure:

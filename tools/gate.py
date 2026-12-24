@@ -10,7 +10,7 @@ build, but nothing on the runner can rebuild it). The other collections are
 dropped from the copy, with the child links that point at them and any
 subcatalog left empty.
 
-    python3 tools/gate.py --available     # CI: every collection with its items on disk
+    python3 tools/gate.py --built built.txt   # CI: the collections the build wrote
 """
 from __future__ import annotations
 
@@ -35,25 +35,21 @@ AWS_ENV = ("AWS_PROFILE", "AWS_DEFAULT_PROFILE", "AWS_ACCESS_KEY_ID", "AWS_SECRE
            "AWS_SESSION_TOKEN", "AWS_REGION", "AWS_DEFAULT_REGION", "AWS_ENDPOINT_URL")
 
 
-def complete(coll_dir: Path) -> bool:
-    """True when every item link and the items asset of a collection exist."""
-    coll = json.loads((coll_dir / "collection.json").read_text())
-    if "items" in coll.get("assets", {}) and not (coll_dir / coll["assets"]["items"]["href"]).exists():
-        return False
-    return all((coll_dir / link["href"]).exists() for link in coll["links"] if link["rel"] == "item")
-
-
-def prune(catalog_dir: Path) -> None:
-    """Drop child links to targets that are not in the copy, deepest first,
-    and catalogs left with no children."""
+def prune(catalog_dir: Path, excluded: set[str]) -> None:
+    """Drop the child links to the excluded collections (paths relative to
+    catalog_dir), deepest first, and the subcatalogs that leaves empty. Any
+    other missing child stays, so the link gate reports it."""
+    gone = {(catalog_dir / e).resolve() for e in excluded}
     cats = sorted(catalog_dir.glob("**/catalog.json"), key=lambda p: -len(p.parts))
     for path in cats:
         doc = json.loads(path.read_text())
+        had = any(link["rel"] == "child" for link in doc["links"])
         doc["links"] = [
             link for link in doc["links"]
-            if link["rel"] != "child" or (path.parent / link["href"]).exists()
+            if link["rel"] != "child" or (path.parent / link["href"]).resolve().parent not in gone
         ]
-        if path.parent != catalog_dir and not any(link["rel"] == "child" for link in doc["links"]):
+        if had and path.parent != catalog_dir and not any(link["rel"] == "child" for link in doc["links"]):
+            gone.add(path.parent.resolve())
             shutil.rmtree(path.parent)
             continue
         path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
@@ -69,11 +65,15 @@ def gate(keep: list[Path]) -> bool:
                 shutil.copytree(src, tree / name, ignore=shutil.ignore_patterns("__pycache__"))
             elif src.exists():
                 shutil.copy2(src, tree / name)
+        excluded = {
+            p.parent.relative_to(CATALOG).as_posix() for p in CATALOG.glob("**/collection.json")
+            if p.parent.resolve() not in keep_set
+        }
         shutil.copytree(CATALOG, tree / "catalog", ignore=lambda d, names: [
             n for n in names
-            if (Path(d) / n / "collection.json").exists() and (Path(d) / n).resolve() not in keep_set
+            if (Path(d) / n).relative_to(CATALOG).as_posix() in excluded
         ])
-        prune(tree / "catalog")
+        prune(tree / "catalog", excluded)
         print(f"gate: {len(keep)} collection(s) in {tree}", flush=True)
         env = {k: v for k, v in os.environ.items() if k not in AWS_ENV}
         return subprocess.run([sys.executable, str(tree / "tests" / "run_all.py")], env=env).returncode == 0
@@ -81,11 +81,13 @@ def gate(keep: list[Path]) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--available", action="store_true", required=True,
-                        help="gate every collection whose items are on disk")
-    parser.parse_args()
+    parser.add_argument("--built", type=Path, required=True,
+                        help="the collection directories the build wrote, one per line, "
+                        "relative to catalog/ (tools/build_catalog.py --built-list)")
+    args = parser.parse_args()
     dirs = sorted(p.parent for p in CATALOG.glob("**/collection.json"))
-    keep = [d for d in dirs if complete(d)]
+    built = {line.strip() for line in args.built.read_text().splitlines() if line.strip()}
+    keep = [d for d in dirs if d.relative_to(CATALOG).as_posix() in built]
     for d in dirs:
         if d not in keep:
             print(f"warning {d.relative_to(CATALOG)}: not rebuilt here (gone upstream?); "

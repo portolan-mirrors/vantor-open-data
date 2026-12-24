@@ -397,6 +397,10 @@ def upload_all(session, bucket: str, uploads: list[Upload], config: dict[str, st
     return failures
 
 
+# The exit code of a run that began uploading and then failed. Any other
+# non-zero exit means nothing was uploaded.
+UPLOAD_FAILED = 3
+
 METADATA_NAMES = {"catalog.json", "collection.json", "README.md", "AGENTS.md"}
 
 
@@ -516,17 +520,23 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001 - stop before any upload
         sys.exit(f"cannot build an AWS session: {exc}")
 
+    # From here on objects may land. Every failure exits UPLOAD_FAILED, so a
+    # caller can tell a partial upload from a refusal before the first one.
     failed = []
-    for phase in phases(changed):
-        failed += upload_all(session, bucket, phase, config)
-        if failed:
-            break
+    try:
+        for phase in phases(changed):
+            failed += upload_all(session, bucket, phase, config)
+            if failed:
+                break
+    except Exception as exc:  # noqa: BLE001 - classify, then report
+        print(f"\nupload stopped: {exc}", file=sys.stderr)
+        return UPLOAD_FAILED
     if failed:
         print(f"\n{len(failed)} of {len(changed)} file(s) failed:",
               file=sys.stderr)
         for key in sorted(failed):
             print(f"  {key}", file=sys.stderr)
-        return 1
+        return UPLOAD_FAILED
     print(f"\nuploaded {len(changed)} file(s)")
     return 0
 

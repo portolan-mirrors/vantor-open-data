@@ -987,7 +987,7 @@ def load_events() -> list[dict]:
     return yaml.safe_load((ROOT / "tools" / "events.yaml").read_text())["events"]
 
 
-def run(snapshot: Path, wanted: set[str] | None = None) -> int:
+def run(snapshot: Path, wanted: set[str] | None = None, built_list: Path | None = None) -> int:
     """Rebuild the wanted events (all in the snapshot when None), then the
     subcatalogs and the root's `updated`. Returns how many were rebuilt."""
     events = load_events()
@@ -1008,6 +1008,7 @@ def run(snapshot: Path, wanted: set[str] | None = None) -> int:
     linked = set().union(*upstream_events(snapshot).values())
     fresh = set(crawl["events"]) if "events" in crawl else None
     rebuilt = 0
+    built: list[str] = []
     for ev in events:
         if wanted is not None and ev["upstream_id"] not in wanted:
             continue
@@ -1017,9 +1018,12 @@ def run(snapshot: Path, wanted: set[str] | None = None) -> int:
                 raise SystemExit(f"{ev['upstream_id']}: not in the snapshot")
             print(f"notice {ev['upstream_id']} is not in the last crawl; keeping its last build", flush=True)
             continue
-        builder.build(ev)
+        b = builder.build(ev)
+        built.append(b["dir"].relative_to(CATALOG).as_posix())
         rebuilt += 1
     finish(events)
+    if built_list:
+        built_list.write_text("".join(f"{d}\n" for d in built))
     return rebuilt
 
 
@@ -1066,8 +1070,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--snapshot", required=True, type=Path)
     parser.add_argument("--events", help="comma-separated upstream event ids to rebuild (default: all in the snapshot)")
+    parser.add_argument("--built-list", type=Path, help="write the collection directories built, for tools/gate.py")
     args = parser.parse_args()
-    run(args.snapshot, set(args.events.split(",")) if args.events else None)
+    run(args.snapshot, set(args.events.split(",")) if args.events else None, args.built_list)
     return 0
 
 

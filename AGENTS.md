@@ -1,52 +1,107 @@
-<!-- ops-sync:begin — synced from portolan-sdi/portolan-ops. Edit there, not here. -->
-# Portolan agent norms
-
-All agents MUST read this document before starting work, with no exceptions, ever. (Claude Code does not read `AGENTS.md` but imports this file via a one-line `CLAUDE.md`.) Most of this content is synced downstream from `portolan-ops`. Put repo-specific instructions in `AGENTS.md`, never in `CLAUDE.md`, which the sync overwrites.
-
-## Ground rules
-
-Before you start work, read [norms/repos.md](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/repos.md). Also read each norm the task touches: [norms/ci.md](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/ci.md) for a workflow or CI change, [norms/prose.md](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/prose.md) for prose you publish, and [norms/docs.md](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/docs.md) for docs. The [policies](https://github.com/portolan-sdi/portolan-ops/blob/main/policies/) cover contribution, conduct, AI use, and security. Read the policy a task touches. Report a vulnerability as [SECURITY.md](https://github.com/portolan-sdi/portolan-ops/blob/main/policies/SECURITY.md) says.
-
-The [portolan-spec](https://github.com/portolan-sdi/portolan-spec) repo is the absolute ground truth for the Portolan spec. All other tools are downstream of it.
-
-Before documenting any command, flag, or API, verify that it exists.
-
-Use conventional commits always.
-
-All tickets and PRs MUST follow the [templates](https://github.com/portolan-sdi/portolan-ops/blob/main/templates/).
-
-GitHub applies issue forms only in the web UI. With `gh issue create`, write each form field as a `### <field label>` heading, in the form's order. Include each field the selected form requires. When the form has a Priority field, give one of `P0` to `P3` from the [priority rubric](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/repos.md#priority). Pass the form's type label with `--label`, and pass the body with `--body-file`.
-
-## Org-wide facts
-
-The canonical homepage is <https://www.portolan-sdi.org/>.
-
-Community discussion happens in the [Portolan Google Group](https://groups.google.com/g/portolan) and the [Portolan channel](https://cloudnativegeo.slack.com/archives/C0A1JBH9529) in Cloud-Native Geo Slack. Planning happens in [org-level GitHub projects](https://github.com/orgs/portolan-sdi/projects/1).
-
-Files between `ops-sync` markers are synced from [portolan-ops](https://github.com/portolan-sdi/portolan-ops). They are overwritten on every sync run. To change one, edit it in portolan-ops.
-
-One canonical home per fact. If a value like a color, URL, or policy line exists in portolan-ops, link to it rather than copying it.
-<!-- ops-sync:end -->
-
 ## This Repository
 
-A template for a git-backed Portolan catalog. Repositories created from it
-inherit everything here, so a mistake in this file propagates.
+The git-backed Portolan catalog of the Vantor (formerly Maxar) Open Data
+Program disaster imagery. It merges the two upstream STAC catalogs,
+`s3://vantor-opendata` (events since 2026) and `s3://maxar-opendata` (legacy
+events), into one catalog. It publishes to `s3://portolan-mirrors/vantor-open-data`,
+served at https://data.source.coop/portolan-mirrors/vantor-open-data.
+Contact: nissim@radiant.earth.
 
-### The publish boundary
+Tracking issue: [portolan-data#213](https://github.com/portolan-sdi/portolan-data/issues/213).
 
-`catalog/` is the published catalog. Everything in it is published, and
-nothing outside it ever is. Do not move a file into `catalog/` to make it
-publish, and do not add a path outside `publish_dir` to `tools/publish.py`.
-The boundary is the only thing standing between a scratch file and a public
-bucket, and it holds because it is structural rather than a list of
-exclusions.
+### Licence: non-commercial, and say so everywhere
 
-### Data never enters git
+The imagery is CC BY-NC 4.0. Every catalog, collection and item declares
+`license: CC-BY-NC-4.0`, the keyword `license:noncommercial` and (catalogs and
+collections) `odp:non_commercial: true`. Never drop any of the three. Every
+collection carries the producer's `attribution` string.
 
-Never commit a GeoParquet, COG, PMTiles, Zarr, or COPC file. If a gate needs
-bytes to check, generate them in CI. Git keeps every version of a binary
-forever and deleting it later reclaims nothing.
+### The imagery is linked in place
+
+No COG is copied. Asset hrefs point at the publisher's buckets, which serve
+range requests and CORS. Do not add a step that downloads imagery.
+
+### What is tracked and what is generated
+
+| Kind | Files | Made by |
+|---|---|---|
+| Hand-written, tracked | `catalog/catalog.json`, `catalog/README.md`, `catalog/AGENTS.md`, `tools/events.yaml` | people (the sync appends new events to `events.yaml`) |
+| Sync state, tracked | `tools/upstream_state.json`: a hash of each event's STAC JSON keys and ETags as last published | `tools/sync.py` |
+| Generated, tracked | every other `catalog.json`, every `collection.json`, collection and subcatalog `README.md` and `AGENTS.md` | `tools/build_catalog.py` |
+| Generated, bucket only (gitignored) | about 40,000 item JSON files, `items.parquet`, `versions/items-<date>.parquet`, `thumbnail.jpg` | `tools/build_catalog.py`, `tools/sync.py`, `tools/thumbnails.py` |
+
+Edit the generator or `tools/events.yaml`, never generated output. The item
+JSON is regenerated from the upstream crawl on every build, so it stays out of
+git; the tracked `collection.json` files list every item link, so a diff still
+shows which items came or went.
+
+### Build
+
+```bash
+PY=~/.local/share/uv/tools/portolan-cli/bin/python   # or a venv from requirements.txt
+python3 tools/crawl_upstream.py --snapshot ../work/upstream     # 3 to 5 min, 16 workers
+$PY tools/build_catalog.py --snapshot ../work/upstream          # 3 min
+env -u AWS_PROFILE $PY tools/thumbnails.py                      # only for new events; --force redoes all
+$PY tools/build_catalog.py --snapshot ../work/upstream          # again, to record thumbnail checksums
+python3 tests/run_all.py
+```
+
+The crawl reads both STAC trees and lists both buckets for object sizes,
+ETags and LastModified. Its `crawl.json` sets `updated` on the collections it
+built; each subcatalog and the root take the newest `updated` below them.
+`--events A,B` rebuilds only those events; the subcatalogs are always
+regenerated from every `collection.json` on disk.
+
+`tools/thumbnails.py` reads COG overviews over HTTPS and writes a 3:2 crop of
+one scene per collection. Review a contact sheet before you publish new ones.
+
+### CI
+
+`ci.yml` runs on every push and pull request. CI cannot see the generated
+files, so it rebuilds them: it fetches the published thumbnails, crawls
+upstream, runs the build, prints any diff against the tracked tree beyond
+sync times, and runs the gates on the rebuilt tree.
+
+`sync.yml` runs daily and keeps the published catalog current; see
+[README](README.md#how-this-mirror-stays-current). It commits as
+`github-actions[bot]` with the message `sync: rebuild <events>`. Those
+commits hold generated metadata only. Change the generator, not them.
+
+### Publishing
+
+The sync workflow publishes from CI with the org-wide OIDC role
+`arn:aws:iam::939788573396:role/source-coop-portolan-mirrors` and
+`catalog.publish.yaml`, which writes to the bucket behind Source Cooperative,
+`s3://us-west-2.opendata.source.coop/portolan-mirrors/vantor-open-data`. No
+repository secret exists or is needed.
+
+To publish by hand (nissim@radiant.earth), use the Source Cooperative CLI
+credentials and the gateway config, which writes the same objects:
+
+```bash
+eval "$(~/.cargo/bin/source-coop creds --format env)"
+PY=~/.local/share/uv/tools/portolan-cli/bin/python
+env -u AWS_PROFILE $PY tools/publish.py --config catalog.publish.gateway.yaml            # dry run
+env -u AWS_PROFILE $PY tools/publish.py --config catalog.publish.gateway.yaml --confirm
+env -u AWS_PROFILE $PY tools/sync.py --publish --config catalog.publish.gateway.yaml     # a sync
+```
+
+`tools/publish.py` walks `catalog/` on disk, so the gitignored item JSON,
+`items.parquet` and thumbnails publish with the tracked metadata. It uploads
+`versions/` first, then data and items, then catalogs, collections and
+guides. It never deletes: an event or item that upstream removes stays in
+the bucket until you delete it. This catalog does not use `portolan push`.
+
+Never publish a working tree that is behind `main`: the sync job publishes
+between your pulls, and an old `collection.json` would overwrite a newer one.
+`tools/sync.py` refuses to run when the published root is newer than git.
+
+After a full rebuild that you publish by hand, record the listing it was
+built from, so the next sync starts from it:
+
+```bash
+python3 tools/sync.py --record
+```
 
 ### The conformance allow-list
 
@@ -59,16 +114,3 @@ fires, why it is accepted, and the issue tracking its removal.
 Every claim in a `catalog/**/AGENTS.md` is either quoted from a source or
 measured from the data. An invented join key or column name produces a
 confident wrong answer that nothing downstream catches.
-
-### The links back to this repository
-
-`catalog/catalog.json` ships a `vcs` link and an `issues` link. Both hrefs are
-setup placeholders, so `tests/test_setup.py` catches a half-edited repository.
-The Portolan spec recommends these two links for a git-backed catalog. See
-[git-backed catalogs](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md),
-which merged in August 2026.
-
-Keep both hrefs absolute. The repository sits outside the published catalog,
-so a relative href resolves against the public base URL. Each placeholder
-holds a `://`, because `tests/test_links.py` treats an href without one as a
-path and looks for it on disk.

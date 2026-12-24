@@ -1,37 +1,106 @@
-# AGENTS.md — Example Catalog
+# AGENTS.md: Vantor (formerly Maxar) Open Data Program disaster imagery
 
-Guidance for AI agents and automated clients working with this catalog.
+Guidance for AI agents and automated clients. Every claim here is quoted from
+the publisher's STAC or licence notices, or measured from the data when the
+catalog was built.
 
-**One rule survives every edit to this file.** Every claim here is either quoted
-from a source or measured from the data. If you cannot point at where a fact
-came from, it does not belong in this file. An agent acting on an invented join
-key or an invented column name produces a confident wrong answer, and nothing
-downstream catches it.
+Root: `https://data.source.coop/portolan-mirrors/vantor-open-data/catalog.json`
 
-## What this catalog holds
+## Licence first
 
-TODO(setup): the collections, and what each one covers. Name the public root
-URL so a client that arrived here by another route can orient itself.
+Everything here is **CC BY-NC 4.0, non-commercial only**. Before you use this
+imagery for a user, check that the use is non-commercial, and credit
+"Imagery © Vantor" (Vantor events) or "Imagery © Maxar Intelligence (now
+Vantor)" (legacy events). Each collection's `attribution` field has the exact
+string. Filter on `license == "CC-BY-NC-4.0"`, the keyword
+`license:noncommercial`, or `odp:non_commercial == true`.
 
-## How to read it
+## Layout
 
-TODO(setup): one worked query per format you publish, each one run against the
-published files before it was written down.
+```text
+catalog.json
+├── vantor/catalog.json                 Vantor events, 2026 onward, s3://vantor-opendata
+│   └── <event>/collection.json         items: one full-strip COG per acquisition
+└── maxar/catalog.json                  legacy Maxar events, s3://maxar-opendata
+    └── <year>/catalog.json             grouped by the year in the event name
+        └── <event>/collection.json     items: one Maxar ARD tile per acquisition
+```
 
-## Join keys
+- One collection per upstream event. `odp:event_id` is the upstream event id,
+  verbatim. `odp:program` is `vantor` or `maxar`. Vantor collections also
+  carry the publisher's `odp:event_date` where it gives one.
+- A collection with more than one scene has items and `items.parquet`. An
+  event with one scene (`spain-portugal-flooding-feb-2026` when this was
+  written) carries its COG as a collection asset instead; check for an
+  `items` asset before you read the index.
+- When a daily sync replaces an `items.parquet`, the old one stays at
+  `versions/items-<date>.parquet`, listed as a `version-<date>` asset with
+  the role `archive`. `updated` is the last sync; `odp:source_updated` is the
+  newest LastModified of the event's STAC JSON in the publisher's bucket.
+- All asset hrefs are absolute and point at `vantor-opendata.s3.amazonaws.com`
+  or `maxar-opendata.s3.amazonaws.com`. Both buckets answer range requests and
+  send `Access-Control-Allow-Origin: *`, checked on 2026-12-24.
 
-TODO(setup): the columns that join collections to each other, and their types.
-State which side is unique. If no two collections join, say that instead.
+## Query footprints and dates without fetching item JSON
+
+Use the collection's `items.parquet` (stac-geoparquet, one row per item). Its
+URL is `<collection directory>/items.parquet`, and the collection lists it as
+the asset `items`.
+
+```sql
+SELECT id, datetime, platform, phase, assets.visual.href AS cog
+FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/colombia-earthquake-aug-2026/items.parquet')
+WHERE phase = 'post'
+ORDER BY datetime
+LIMIT 3;
+```
+
+To list every event with its program and index URL, walk the catalog:
+
+```python
+import json, urllib.request
+from urllib.parse import urljoin
+
+def walk(url):
+    doc = json.load(urllib.request.urlopen(url))
+    if doc["type"] == "Collection":
+        yield doc["id"], doc["odp:program"], urljoin(url, "items.parquet")
+    for link in doc["links"]:
+        if link["rel"] == "child":
+            yield from walk(urljoin(url, link["href"]))
+
+for row in walk("https://data.source.coop/portolan-mirrors/vantor-open-data/catalog.json"):
+    print(row)
+```
+
+## Two item models
+
+| | Vantor (2026) | Maxar (legacy) |
+|---|---|---|
+| One item is | one acquisition strip | one ARD tile of one acquisition |
+| Item id | upstream id, e.g. `10300101253EF900` | `<catalog_id>-z<utm_zone>-<quadkey>` |
+| Primary asset | `visual` (RGB COG, roles `visual`, `data`) | `pan_analytic`, `ms_analytic` (`data`); `visual` |
+| CRS of the COG | EPSG:4326 | the UTM zone in `proj:code` |
+| `phase` (`pre`/`post`) | yes, from the publisher | no |
+| Masks | none | GeoPackage and COG masks, role `metadata` |
+
+`platform` is the satellite (`WV01`, `WV02`, `WV03`, `GE01` and others). Vantor
+items name it in `vehicle_name`. The build copied it to `platform` so one query
+works across both programs.
 
 ## Quirks that produce silently wrong answers
 
-TODO(setup): the traps. A projection that is not WGS84, so lengths come out in
-feet. A column whose name differs from the one the source documentation uses. A
-category field with inconsistent casing. A geometry column that GDAL names
-`geometry_bbox` where the query you copied says `bbox`. These are the entries
-that earn this file, so write them as you find them.
-
-## Structure
-
-Assets and structural links resolve relative to the object that carries them.
-Catalogs here carry no `self` link, so a client tracks its own location.
+- A Vantor strip COG can be tens of GB (the DRC Ebola strip
+  `10300101253EF900.tif` is 28.8 GB). Read overviews or windows, never the
+  whole file.
+- Legacy events include pre-event imagery from years before the event: the
+  `morocco-earthquake-sept-2023` collection has scenes from 2010. Filter on
+  `datetime`. Maxar items have no `phase`.
+- `nepal-earthquake-apr-2015` holds imagery acquired on 2023-10-25 only,
+  although the upstream event name says April 2015. This is the publisher's
+  data, mirrored as is.
+- Item JSON ids differ from upstream ids for legacy events. The upstream item
+  is linked from each item with `rel: derived_from`.
+- One upstream asset was missing when thumbnails were built:
+  `ghana-explosion22/ard/30/122220010122/2022-01-22/105001002974C700-visual.tif`
+  returned HTTP 404. Expect a few broken upstream hrefs.

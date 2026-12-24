@@ -2,16 +2,38 @@
   "type": "Catalog",
   "stac_version": "1.1.0",
   "stac_extensions": [
-    "https://schemas.portolan-sdi.org/portolan/v0.2.0/schema.json"
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
   ],
-  "id": "example-catalog",
-  "title": "Example Catalog",
-  "description": "TODO(setup): one or two sentences saying what this catalog holds, who produced the data, and who it is for. A person and an agent both read this first.",
+  "id": "vantor-open-data",
+  "title": "Vantor (formerly Maxar) Open Data Program disaster imagery",
+  "description": "Sub-meter satellite imagery from before and after sudden-onset disasters worldwide, released by Vantor, formerly Maxar Technologies, through its Open Data Program. This catalog merges the program's two STAC catalogs into one: the events Vantor has released since 2026 from `s3://vantor-opendata` and the legacy Maxar events of 2015 to 2025 from `s3://maxar-opendata`, with each event's name kept and its program recorded in `odp:program`. Every event is a collection of STAC items with a stac-geoparquet item index for DuckDB. The Cloud-Optimized GeoTIFFs stay in the publisher's AWS Open Data buckets and are linked in place. **Non-commercial use only**: the imagery is licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), © Vantor and © Maxar Intelligence. Start with the [README](README.md) or the [AGENTS.md](AGENTS.md) agent guide.",
+  "license": "CC-BY-NC-4.0",
+  "keywords": [
+    "disaster response",
+    "satellite imagery",
+    "very high resolution",
+    "WorldView",
+    "Vantor",
+    "Maxar",
+    "Open Data Program",
+    "non-commercial",
+    "license:noncommercial",
+    "CC-BY-NC-4.0"
+  ],
+  "odp:non_commercial": true,
+  "updated": "2026-12-24T16:26:32Z",
   "links": [
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/vantor-open-data/catalog.json",
+      "type": "application/json",
+      "title": "Vantor (formerly Maxar) Open Data Program disaster imagery"
+    },
     {
       "rel": "root",
       "href": "./catalog.json",
-      "type": "application/json"
+      "type": "application/json",
+      "title": "Vantor (formerly Maxar) Open Data Program disaster imagery"
     },
     {
       "rel": "describedby",
@@ -26,13 +48,63 @@
       "title": "Catalog agent guide"
     },
     {
+      "rel": "child",
+      "href": "./vantor/catalog.json",
+      "type": "application/json",
+      "title": "Vantor Open Data Program events, 2026"
+    },
+    {
+      "rel": "child",
+      "href": "./maxar/catalog.json",
+      "type": "application/json",
+      "title": "Maxar Open Data Program events, 2015 to 2025"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "type": "text/html",
+      "title": "CC BY-NC 4.0 legal code"
+    },
+    {
+      "rel": "via",
+      "href": "https://vantor.com/company/open-data-program/",
+      "type": "text/html",
+      "title": "Vantor Open Data Program"
+    },
+    {
+      "rel": "related",
+      "href": "https://vantor-opendata.s3.amazonaws.com/events/catalog.json",
+      "type": "application/json",
+      "title": "Upstream STAC catalog, Vantor Open Data (events since 2026)"
+    },
+    {
+      "rel": "related",
+      "href": "https://maxar-opendata.s3.amazonaws.com/events/catalog.json",
+      "type": "application/json",
+      "title": "Upstream STAC catalog, Maxar Open Data (legacy events)"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/vantor-open-data",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/vantor-open-data/catalog.json",
+      "type": "text/html",
+      "title": "Open in the Portolan data browser"
+    },
+    {
       "rel": "vcs",
-      "href": "https://github.com/TODO(setup)",
+      "href": "https://github.com/portolan-mirrors/vantor-open-data",
+      "type": "text/html",
       "title": "Source repository"
     },
     {
       "rel": "issues",
-      "href": "https://github.com/TODO(setup)/issues",
+      "href": "https://github.com/portolan-mirrors/vantor-open-data/issues",
+      "type": "text/html",
       "title": "Issue tracker"
     }
   ]

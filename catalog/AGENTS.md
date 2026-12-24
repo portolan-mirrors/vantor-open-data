@@ -93,9 +93,8 @@ works across both programs.
 
 ## Quirks that produce silently wrong answers
 
-- A Vantor strip COG can be tens of GB (the DRC Ebola strip
-  `10300101253EF900.tif` is 28.8 GB). Read overviews or windows, never the
-  whole file.
+- A Vantor strip COG can be tens of GB; the `visual` asset's `file:size`
+  gives each one's size. Read overviews or windows, never the whole file.
 - Legacy events include pre-event imagery from years before the event: the
   `morocco-earthquake-sept-2023` collection has scenes from 2010. Filter on
   `datetime`. Maxar items have no `phase`.

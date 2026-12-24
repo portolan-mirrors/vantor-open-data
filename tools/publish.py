@@ -404,9 +404,13 @@ UPLOAD_FAILED = 3
 METADATA_NAMES = {"catalog.json", "collection.json", "README.md", "AGENTS.md"}
 
 
-def phase_of(upload: Upload) -> int:
-    """0 for archived versions, 1 for data and items, 2 for metadata."""
-    parts = upload.local.parts
+def phase_of(upload: Upload, base: Path | None = None) -> int:
+    """0 for archived versions, 1 for data and items, 2 for metadata.
+
+    Classified by the path below the publish directory `base`, so a
+    directory named `versions` above the checkout changes nothing.
+    """
+    parts = upload.local.relative_to(base).parts if base else upload.local.parts
     if "versions" in parts:
         return 0
     if upload.local.name in METADATA_NAMES:
@@ -414,7 +418,7 @@ def phase_of(upload: Upload) -> int:
     return 1
 
 
-def phases(uploads: list[Upload]) -> list[list[Upload]]:
+def phases(uploads: list[Upload], base: Path | None = None) -> list[list[Upload]]:
     """Uploads in the order they must land, empty groups dropped.
 
     Archives, then data and items, then the metadata documents from the
@@ -422,11 +426,11 @@ def phases(uploads: list[Upload]) -> list[list[Upload]]:
     it, so a failure stops before any parent points at a missing child. The
     root catalog.json is last and alone.
     """
-    archives = [u for u in uploads if phase_of(u) == 0]
-    data = [u for u in uploads if phase_of(u) == 1]
+    archives = [u for u in uploads if phase_of(u, base) == 0]
+    data = [u for u in uploads if phase_of(u, base) == 1]
     by_depth: dict[int, list[Upload]] = {}
     for u in uploads:
-        if phase_of(u) == 2:
+        if phase_of(u, base) == 2:
             by_depth.setdefault(len(u.local.parts), []).append(u)
     groups = [archives, data] + [by_depth[d] for d in sorted(by_depth, reverse=True)]
     # The root catalog.json goes alone, last: once it has landed, everything
@@ -532,7 +536,7 @@ def main() -> int:
     # caller can tell a partial upload from a refusal before the first one.
     failed = []
     try:
-        for phase in phases(changed):
+        for phase in phases(changed, ROOT / config["publish_dir"]):
             failed += upload_all(session, bucket, phase, config)
             if failed:
                 break

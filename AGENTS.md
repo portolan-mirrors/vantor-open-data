@@ -120,6 +120,14 @@ bytes) and uploads the rest. The scheduled sync retries the same way on its
 own for events that changed upstream; a failed manual dispatch with `force`
 or `events` needs dispatching again with the same inputs.
 
+If it lists `publish-unverified`, an upload failed and the published root
+could not be read afterwards, so nobody knows whether the root moved. The
+run keeps its rebuilt metadata in the working tree (in CI, in the run's
+`metadata` artifact) and records no state. Read the published root. If it
+equals the tree's, commit `catalog/` and `tools/events.yaml`; the next sync
+rebuilds those events once more and records them. If it equals `main`'s,
+discard the tree's changes and run the same command again.
+
 A change to the hand-written files under `catalog/` goes out with a
 narrowed publish, never a bare one: a bare publish walks the gitignored item
 JSON and `items.parquet` too, and an old local copy would overwrite a newer

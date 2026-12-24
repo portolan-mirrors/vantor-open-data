@@ -353,22 +353,22 @@ def bucket_ahead(config: dict) -> str | None:
 
 
 def group_files() -> list[Path]:
-    """The catalog, README and AGENTS of the root and every subcatalog."""
+    """The catalog, README and AGENTS of the root and every subcatalog, and
+    the root's own assets."""
     out = []
     for cat in CATALOG.glob("**/catalog.json"):
         for name in ("catalog.json", "README.md", "AGENTS.md"):
             if (cat.parent / name).exists():
                 out.append(cat.parent / name)
+    # Files the root links, such as its icon: they go out before the root.
+    out += [f for f in (CATALOG / "_assets").glob("*") if f.is_file()]
     return sorted(out)
 
 
-def root_landed(config: dict) -> bool:
-    """True when the published root is byte-for-byte this run's root."""
-    try:
-        data = fetch(public_url(config, CATALOG / "catalog.json"))
-    except Exception:  # noqa: BLE001 - unknown means not landed
-        return False
-    return data is not None and data == (CATALOG / "catalog.json").read_bytes()
+def published_root(config: dict) -> bytes | None:
+    """The published root catalog's bytes; None when it is absent. Raises
+    when the bucket cannot be read."""
+    return fetch(public_url(config, CATALOG / "catalog.json"))
 
 
 def publish_list(rebuilt: list[Path], new_archives: list[Path]) -> list[str]:
@@ -507,7 +507,7 @@ def main() -> int:
         log(f"error  {exc}")
         summary["failed"].append("archive-conflict")
     finally:
-        if not summary["published"]:
+        if not summary["published"] and not summary.get("keep_tree"):
             # The root was not published, so git is still level with the
             # bucket's entry point: put back only what this run wrote, so a
             # dry run or a failed run leaves the checkout as it was and can
@@ -626,13 +626,30 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
 
     listing = snapshot / "publish-list.txt"
     listing.write_text("\n".join(publish_list(rebuilt, new_archives)) + "\n")
+    ours = (CATALOG / "catalog.json").read_bytes()
+    try:
+        before = published_root(config)
+    except Exception as exc:  # noqa: BLE001 - publish.py reports its own failure
+        before = None
+        log(f"note   cannot read the published root before publishing: {exc}")
     code = publish(args.config, listing)
-    if code != 0 and root_landed(config):
-        # The root is last and alone, so if this run's root is live every
-        # other object landed too; only the answer was lost.
-        log("note   publish.py reported a failure, but this run's root catalog is live; "
-            "treating the run as published")
-        code = 0
+    if code == 3:
+        # Some objects landed. The root goes last and alone, so if the root
+        # changed to this run's, everything else landed and only the answer
+        # was lost. A root already equal to ours before the run proves
+        # nothing, and neither does a root nobody can read.
+        try:
+            after = published_root(config)
+        except Exception as exc:  # noqa: BLE001 - outcome unknown
+            log(f"error  publish failed and the published root cannot be read ({exc}); "
+                "keeping this run's metadata in the tree for reconciliation")
+            summary["failed"].append("publish-unverified")
+            summary["keep_tree"] = True
+            return
+        if after == ours and before != ours:
+            log("note   publish.py reported a failure, but the published root changed to "
+                "this run's; treating the run as published")
+            code = 0
     if code != 0:
         # publish.py uploads the root catalog last, alone, so a failed run
         # never moved it: the bucket is not ahead of git. Rolling the tree

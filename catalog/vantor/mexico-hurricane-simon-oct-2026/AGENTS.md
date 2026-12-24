@@ -51,4 +51,4 @@ The newest listed scene's COG, to open as the program guide shows:
 
 ## Particular to this event
 
-- None beyond the program's.
+- 3 acquisitions labelled `post` predate the publisher's event date (2026-10-11), the first on 2026-10-10: decide on `datetime`, not on `phase` alone.

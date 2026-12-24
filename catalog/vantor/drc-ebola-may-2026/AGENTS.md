@@ -51,4 +51,5 @@ The newest listed scene's COG, to open as the program guide shows:
 
 ## Particular to this event
 
+- 4 acquisitions labelled `post` predate the publisher's event date (2026-04-24), the first on 2026-02-27: decide on `datetime`, not on `phase` alone.
 - The publisher wrote the event date as `2026-04-24:T00.00.00Z`; `odp:event_date` holds it as `2026-04-24T00:00:00Z`.

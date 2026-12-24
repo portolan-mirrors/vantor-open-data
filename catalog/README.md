@@ -18,8 +18,9 @@ The [Vantor](vantor/README.md) and [Maxar](maxar/README.md) pages list every
 event with its item count. A daily job adds new events and scenes, so counts
 are not repeated here.
 
-Each event is one collection. Its id is a lowercase form of the upstream
-event name, and the upstream name is kept in `odp:event_id`. `odp:program`
+Each event is one collection. Its id is a slug of the upstream event name
+(lowercase, underscores as hyphens), and the upstream name is kept in
+`odp:event_id`. `odp:program`
 records which program the event came from (`vantor` or `maxar`). Legacy Maxar
 events are grouped by event year.
 

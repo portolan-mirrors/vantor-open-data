@@ -468,6 +468,9 @@ def main() -> int:
         return done(1)
 
     if args.publish:
+        # The root as published when this run started: the run refuses to
+        # upload if anyone else changes it before the upload.
+        args.start_root = published_root(config)
         ahead = bucket_ahead(config)
         if ahead:
             summary["failed"].append("bucket-ahead-of-git")
@@ -634,7 +637,8 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
         log(f"error  cannot read the published root before publishing ({exc}); uploaded nothing")
         summary["failed"].append("publish-refused")
         return
-    if before is not None and json.loads(before).get("updated", "") > tracked_updated:
+    if before != args.start_root or (
+            before is not None and json.loads(before).get("updated", "") > tracked_updated):
         # Another writer published while this run crawled and built: its
         # root is newer than the one this run started from.
         log("error  the published root moved on during this run; uploaded nothing. "

@@ -2,7 +2,7 @@
 
 On October 10th Hurrican Simon had reached category 4 intensity and was tracking northwest to reach the west coast of Mexico. Damage and flooding are expected with authorities urging affected ares to rush to complete preparations to protect life and property.
 
-This collection holds 31 STAC items from 31 satellite acquisitions, captured between 2026-10-10 and 2026-10-24 by LG03 (8), LG02 (7), LG04 (4), WV02 (4), WV03 (3), LG01 (2), LG05 (2), GE01 (1). The publisher labels 31 as `post`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 31 STAC items from 31 satellite acquisitions, captured between 2026-10-10 and 2026-10-24 by LG03 (8), LG02 (7), LG04 (4), WV02 (4), WV03 (3), LG01 (2), LG05 (2), GE01 (1). The publisher labels 31 as `post`-event imagery. The publisher dates the event 2026-10-11; 3 of the 31 acquisitions predate it.
 
 ## Acquisitions
 
@@ -36,14 +36,12 @@ This collection holds 31 STAC items from 31 satellite acquisitions, captured bet
 
 6 more acquisitions are in `items.parquet` (one row each).
 
-The publisher dates the event 2026-10-11; 3 of the 31 acquisitions predate it. Every item has `thumbnail`, `visual`.
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/mexico-hurricane-simon-oct-2026/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item has `thumbnail`, `visual`.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/mexico-hurricane-simon-oct-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Vantor, CC BY-NC 4.0". The
-[root README](../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `Mexico-Hurricane-Simon-Oct-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Vantor, CC BY-NC 4.0"
+([licence notice](../../README.md#license-non-commercial-only)). Mirrored from the
+`Mexico-Hurricane-Simon-Oct-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json); the
+[Vantor guide](../../vantor/AGENTS.md) describes the imagery and its quirks.

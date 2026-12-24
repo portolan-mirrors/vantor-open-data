@@ -2,7 +2,7 @@
 
 Typhoon Kalmaegi made landfall in the Philippines on November 4 and caused serious damage to the Cebu City area, killing hundreds and displacing thousands. It then continued westwards causing more death and destruction in Vietnam. It was then followed by Typhoon Fung-wong which took a northern path, causing flooding and damage in Manila and surrounds.
 
-This collection holds 1,420 STAC items from 31 satellite acquisitions, captured between 2025-03-04 and 2025-11-14 by WV01 (542), WV03 (501), WV02 (298), GE01 (79). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 1,420 STAC items from 31 satellite acquisitions, captured between 2025-03-04 and 2025-11-14 by WV01 (542), WV03 (501), WV02 (298), GE01 (79). 
 
 ## Acquisitions
 
@@ -37,13 +37,11 @@ This collection holds 1,420 STAC items from 31 satellite acquisitions, captured 
 6 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
 Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (878 of 1,420).
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/typhoon-kalmaegi-nov-2025/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/typhoon-kalmaegi-nov-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
-[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `Typhoon-Kalmaegi-Nov-2025` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0"
+([licence notice](../../../README.md#license-non-commercial-only)). Mirrored from the
+`Typhoon-Kalmaegi-Nov-2025` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json); the
+[Maxar guide](../../../maxar/AGENTS.md) describes the imagery and its quirks.

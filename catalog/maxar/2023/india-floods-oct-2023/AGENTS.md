@@ -4,6 +4,17 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `10300100CE36CE00` | 2022-03-07 | WV02 | 0.56-0.57 | 6 |
+| `10300100CE8D0400` | 2022-03-07 | WV02 | 0.49 | 9 |
+| `10300100CF621C00` | 2022-03-07 | WV02 | 0.46 | 6 |
+| `1040010073381800` | 2022-03-14 | WV03 | 0.37 | 12 |
+| `10300100E34B4D00` | 2023-02-07 | WV02 | 0.58 | 9 |
+| `1050010036A0EC00` | 2023-10-06 | GE01 | 0.49 | 9 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +25,8 @@ WHERE ST_Intersects(geometry, ST_Point(88.110421, 27.897334))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/India-Floods-Oct-2023/ard/45/120220030321/2023-10-06/1050010036A0EC00-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/India-Floods-Oct-2023/ard/45/120220030321/2023-10-06/1050010036A0EC00-visual.tif`
 
 ## Particular to this event
 

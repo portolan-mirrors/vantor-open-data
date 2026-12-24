@@ -2,7 +2,7 @@
 
 A devastating magnitude 7.8 earthquake struck the Turkish province of Kahramanmaras, approximately 23 kilometers east of Nurdagi in the Gaziantep province near the Syrian border, at 4:17 a.m. local time on Monday, February 6, 2023, followed by a 7.5 magnitude aftershock nine hours later. More than 6,000 people have died in Turkey and Syria, and tens of thousands of people have been injured. Those numbers are expected to increase as search and rescue activities continue. At least 13 million people in the region have been impacted by the earthquake and aftershock. Turkey's president declared a three-month state of emergency in the 10 provinces hardest hit by the earthquake.
 
-This collection holds 2,115 STAC items from 76 satellite acquisitions, captured between 2021-02-28 and 2023-03-11 by WV02 (1615), WV03 (436), GE01 (58), WV01 (6). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 2,115 STAC items from 76 satellite acquisitions, captured between 2021-02-28 and 2023-03-11 by WV02 (1615), WV03 (436), GE01 (58), WV01 (6). 
 
 ## Acquisitions
 
@@ -37,13 +37,11 @@ This collection holds 2,115 STAC items from 76 satellite acquisitions, captured 
 51 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
 Every item has `data-mask`, `visual`. Not every item has `pan_analytic` (2,096 of 2,115), `ms_analytic` (2,090 of 2,115), `building-centroids` (19 of 2,115), `building-footprints` (19 of 2,115), `cloud-mask` (19 of 2,115), `cloud-mask-raster` (19 of 2,115), `cloud-shadow-mask` (19 of 2,115).
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/kahramanmaras-turkey-earthquake-23/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/kahramanmaras-turkey-earthquake-23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
-[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `Kahramanmaras-turkey-earthquake-23` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0"
+([licence notice](../../../README.md#license-non-commercial-only)). Mirrored from the
+`Kahramanmaras-turkey-earthquake-23` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json); the
+[Maxar guide](../../../maxar/AGENTS.md) describes the imagery and its quirks.

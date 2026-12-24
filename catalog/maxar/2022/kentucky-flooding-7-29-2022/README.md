@@ -2,7 +2,7 @@
 
 Extreme flooding in Kentucky has washed away roads, destroyed up to 50 bridges and swept away entire homes, displacing thousands of people. As of August 1, 2022, 30 people have been confirmed dead, with those number expected to rise as hundreds are currently unaccounted for. In a press conference, Kentucky Gov. Andy Beshear said more than 600 people have been rescued by aircraft and boat since the flooding began. More rain is expected in the area, further complicating emergency response efforts.
 
-This collection holds 185 STAC items from 10 satellite acquisitions, captured between 2021-07-03 and 2022-08-07 by WV02 (107), GE01 (78). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 185 STAC items from 10 satellite acquisitions, captured between 2021-07-03 and 2022-08-07 by WV02 (107), GE01 (78). 
 
 ## Acquisitions
 
@@ -20,13 +20,11 @@ This collection holds 185 STAC items from 10 satellite acquisitions, captured be
 | `10300100D8629B00` | 2022-08-07 | WV02 | 0.81-0.83 | 14 |
 
 Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/kentucky-flooding-7-29-2022/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/kentucky-flooding-7-29-2022/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
-[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `kentucky-flooding-7-29-2022` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0"
+([licence notice](../../../README.md#license-non-commercial-only)). Mirrored from the
+`kentucky-flooding-7-29-2022` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json); the
+[Maxar guide](../../../maxar/AGENTS.md) describes the imagery and its quirks.

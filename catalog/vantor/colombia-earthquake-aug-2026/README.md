@@ -2,7 +2,7 @@
 
 A 7.4 magnitude earthquake struck Colombia on August 10, 2026. The epicenter was near San José del Palmar and shaking was felt as far away as Ecuador and Panama. The death toll was in the hundreds a day later with thousands still missing.
 
-This collection holds 23 STAC items from 23 satellite acquisitions, captured between 2026-07-16 and 2026-09-13 by WV02 (7), LG01 (5), GE01 (3), WV03 (3), LG03 (2), LG04 (2), LG05 (1). The publisher labels 19 as `post`-event and 4 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 23 STAC items from 23 satellite acquisitions, captured between 2026-07-16 and 2026-09-13 by WV02 (7), LG01 (5), GE01 (3), WV03 (3), LG03 (2), LG04 (2), LG05 (1). The publisher labels 19 as `post`-event and 4 as `pre`-event imagery. The publisher dates the event 2026-08-10; 4 of the 23 acquisitions predate it.
 
 ## Acquisitions
 
@@ -32,14 +32,12 @@ This collection holds 23 STAC items from 23 satellite acquisitions, captured bet
 | `B1400011010F1510` | 2026-09-03 | LG04 | 0.34 | post |
 | `B030001100FF9510` | 2026-09-13 | WV02 | 0.50 | post |
 
-The publisher dates the event 2026-08-10; 4 of the 23 acquisitions predate it. Every item has `thumbnail`, `visual`.
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/colombia-earthquake-aug-2026/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item has `thumbnail`, `visual`.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/colombia-earthquake-aug-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Vantor, CC BY-NC 4.0". The
-[root README](../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `Colombia-Earthquake-Aug-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Vantor, CC BY-NC 4.0"
+([licence notice](../../README.md#license-non-commercial-only)). Mirrored from the
+`Colombia-Earthquake-Aug-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json); the
+[Vantor guide](../../vantor/AGENTS.md) describes the imagery and its quirks.

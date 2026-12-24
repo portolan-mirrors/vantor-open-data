@@ -4,6 +4,13 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `105001000B8E2F00` | 2017-08-29 | GE01 | 0.52 | 24 |
+| `105001000C60ED00` | 2017-10-12 | GE01 | 0.43-0.45 | 22 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +21,8 @@ WHERE ST_Intersects(geometry, ST_Point(-66.095166, 18.475295))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/Hurricane-Maria-PuertoRico-Oct-2017/ard/19/122002311321/2017-10-12/105001000C60ED00-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/Hurricane-Maria-PuertoRico-Oct-2017/ard/19/122002311321/2017-10-12/105001000C60ED00-visual.tif`
 
 ## Particular to this event
 

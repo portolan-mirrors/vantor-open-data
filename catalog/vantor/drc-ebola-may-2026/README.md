@@ -2,7 +2,7 @@
 
 A new epidemic of Ebola was reported in the Ituri Province of the Democratic Republic of the Congo (DRC) in May 2026. By the end of the month over 200 people had died from the disease.
 
-This collection holds 27 STAC items from 27 satellite acquisitions, captured between 2025-06-25 and 2026-11-04 by WV03 (8), LG01 (4), WV02 (4), LG02 (3), LG04 (3), LG03 (2), LG06 (2), LG05 (1). The publisher labels 9 as `post`-event and 18 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 27 STAC items from 27 satellite acquisitions, captured between 2025-06-25 and 2026-11-04 by WV03 (8), LG01 (4), WV02 (4), LG02 (3), LG04 (3), LG03 (2), LG06 (2), LG05 (1). The publisher labels 9 as `post`-event and 18 as `pre`-event imagery. The publisher dates the event 2026-04-24; 16 of the 27 acquisitions predate it.
 
 ## Acquisitions
 
@@ -36,14 +36,12 @@ This collection holds 27 STAC items from 27 satellite acquisitions, captured bet
 
 2 more acquisitions are in `items.parquet` (one row each).
 
-The publisher dates the event 2026-04-24; 16 of the 27 acquisitions predate it. Every item has `thumbnail`, `visual`.
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/drc-ebola-may-2026/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item has `thumbnail`, `visual`.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/drc-ebola-may-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Vantor, CC BY-NC 4.0". The
-[root README](../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `DRC-Ebola-May-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Vantor, CC BY-NC 4.0"
+([licence notice](../../README.md#license-non-commercial-only)). Mirrored from the
+`DRC-Ebola-May-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json); the
+[Vantor guide](../../vantor/AGENTS.md) describes the imagery and its quirks.

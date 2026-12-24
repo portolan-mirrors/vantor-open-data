@@ -4,6 +4,26 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `10300100EF2D2500` | 2023-11-04 | WV02 | 0.51-0.53 | 164 |
+| `1040010092953300` | 2024-02-01 | WV03 | 0.37-0.39 | 99 |
+| `10300100F58F2200` | 2024-02-02 | WV02 | 0.54-0.56 | 110 |
+| `1050010038B82300` | 2024-02-03 | GE01 | 0.43-0.45 | 103 |
+| `1050010038C4D000` | 2024-02-06 | GE01 | 0.43-0.45 | 32 |
+| `1050010038C4D100` | 2024-02-06 | GE01 | 0.41 | 31 |
+| `1050010038C4D200` | 2024-02-06 | GE01 | 0.42-0.44 | 35 |
+| `1050010038C4D300` | 2024-02-06 | GE01 | 0.46-0.50 | 39 |
+| `10300100F54C6000` | 2024-02-08 | WV02 | 0.56-0.57 | 42 |
+| `1040010097D1F500` | 2024-06-03 | WV03 | 0.37-0.38 | 53 |
+| `1030010106B32D00` | 2024-10-10 | WV02 | 0.60-0.68 | 106 |
+| `104001009C4AC400` | 2024-10-10 | WV03 | 0.35-0.37 | 46 |
+| `104001009C902400` | 2024-10-10 | WV03 | 0.35-0.36 | 37 |
+| `104001009CA31F00` | 2024-10-10 | WV03 | 0.37 | 41 |
+| `105001003E362500` | 2024-10-10 | GE01 | 0.62-0.76 | 128 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +34,8 @@ WHERE ST_Intersects(geometry, ST_Point(-82.602993, 28.083592))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/HurricaneMilton-Oct24/ard/17/031331120020/2024-10-10/1030010106B32D00-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/HurricaneMilton-Oct24/ard/17/031331120020/2024-10-10/1030010106B32D00-visual.tif`
 
 ## Particular to this event
 

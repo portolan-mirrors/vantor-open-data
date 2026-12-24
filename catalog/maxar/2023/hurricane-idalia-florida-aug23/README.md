@@ -2,7 +2,7 @@
 
 Hurricane Idalia made landfall on Wednesday, August 30, 2023, as a Category 3 storm, hitting the Gulf Coast of Florida with catastrophic flooding and record-breaking storm surge. Maximum sustained winds reached 125 mph causing flooded street, closed airports and widespread power outages. Storm surge damage could stretch over 200 miles along Florida's coast. Both Georgia and South Carolina had announced a state of emergency in anticipation of the storm's possible effects on the region.
 
-This collection holds 677 STAC items from 14 satellite acquisitions, captured between 2017-10-20 and 2023-08-30 by WV03 (224), WV02 (223), GE01 (207), WV01 (23). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 677 STAC items from 14 satellite acquisitions, captured between 2017-10-20 and 2023-08-30 by WV03 (224), WV02 (223), GE01 (207), WV01 (23). 
 
 ## Acquisitions
 
@@ -24,13 +24,11 @@ This collection holds 677 STAC items from 14 satellite acquisitions, captured be
 | `10200100DEB4C800` | 2023-08-30 | WV01 | 0.62-0.64 | 23 |
 
 Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (654 of 677).
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/hurricane-idalia-florida-aug23/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/hurricane-idalia-florida-aug23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
-[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `Hurricane-Idalia-Florida-Aug23` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0"
+([licence notice](../../../README.md#license-non-commercial-only)). Mirrored from the
+`Hurricane-Idalia-Florida-Aug23` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json); the
+[Maxar guide](../../../maxar/AGENTS.md) describes the imagery and its quirks.

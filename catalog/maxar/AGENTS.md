@@ -9,6 +9,15 @@ One subcatalog per event year, one collection per event. License: CC BY-NC 4.0, 
 - Tiles usually carry `pan_analytic` and `ms_analytic` (role `data`), `visual`, and masks (role `metadata`): the vector masks are GeoPackage, the `*-raster` masks are COGs. None of them is guaranteed; each collection's AGENTS.md names the keys some of its items lack.
 - Upstream items have no pre/post `phase` label. Compare `datetime` with the event yourself; several events include imagery from years before.
 
+## Read a COG
+
+```python
+import rasterio
+href = "https://maxar-opendata.s3.amazonaws.com/events/Morocco-Flooding-Dec-2025/ard/29/031311331221/2025-12-18/10300101205D7300-visual.tif"  # any asset href
+with rasterio.open(href) as src:
+    print(src.crs, src.shape, src.overviews(1))
+```
+
 ## Quirks
 
 - Upstream writes `datetime` as `2021-05-07 19:02:56Z`; it is normalised to RFC 3339.

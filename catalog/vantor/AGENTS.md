@@ -11,6 +11,16 @@ License: CC BY-NC 4.0, non-commercial only.
 - `phase` (`pre` or `post`) is the publisher's label. `published` is when it released the scene.
 - `platform` is copied from the publisher's `vehicle_name`, so one query works across Vantor and Maxar.
 
+## Read a COG
+
+```python
+import rasterio
+href = "https://vantor-opendata.s3.amazonaws.com/events/Tibet-Earthquake-Oct-2026/B110001101732410.tif"  # any `assets.visual.href`
+with rasterio.open(href) as src:
+    print(src.crs, src.shape, src.overviews(1))
+    small = src.read(out_shape=(3, 512, 512))
+```
+
 ## Quirks
 
 - A strip COG can be tens of GB. Read overviews or windows, never the whole file.

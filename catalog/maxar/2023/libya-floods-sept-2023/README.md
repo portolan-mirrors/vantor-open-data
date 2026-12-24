@@ -2,7 +2,7 @@
 
 Thousands of people are reported to have died and at least 10,000 more are missing in Libya after a devastating Mediterranean storm burst dams, triggering flash floods that swept away buildings and wiped out as much as a quarter of the eastern coastal city of Derna. The death toll is likely to be much higher once emergency crews are able to access the entire area. As of Tuesday, September 12, 2023, more than 40,000 have been displaced.
 
-This collection holds 186 STAC items from 15 satellite acquisitions, captured between 2023-01-22 and 2023-09-22 by GE01 (100), WV02 (53), WV03 (33). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 186 STAC items from 15 satellite acquisitions, captured between 2023-01-22 and 2023-09-22 by GE01 (100), WV02 (53), WV03 (33). 
 
 ## Acquisitions
 
@@ -25,13 +25,11 @@ This collection holds 186 STAC items from 15 satellite acquisitions, captured be
 | `10300100ED044500` | 2023-09-22 | WV02 | 0.47 | 12 |
 
 Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/libya-floods-sept-2023/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/libya-floods-sept-2023/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
-[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `Libya-Floods-Sept-2023` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0"
+([licence notice](../../../README.md#license-non-commercial-only)). Mirrored from the
+`Libya-Floods-Sept-2023` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json); the
+[Maxar guide](../../../maxar/AGENTS.md) describes the imagery and its quirks.

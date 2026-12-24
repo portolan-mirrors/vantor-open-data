@@ -4,6 +4,12 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `105005005BDEA700` | 2023-07-08 | GE01 | 0.42-0.43 | 32 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +20,8 @@ WHERE ST_Intersects(geometry, ST_Point(-22.295196, 64.080021))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/Iceland-Volcano_Eruption-Dec-2023/ard/27/013113330031/2023-07-08/105005005BDEA700-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/Iceland-Volcano_Eruption-Dec-2023/ard/27/013113330031/2023-07-08/105005005BDEA700-visual.tif`
 
 ## Particular to this event
 

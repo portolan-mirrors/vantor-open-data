@@ -4,6 +4,14 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `103001009F749C00` | 2020-01-06 | WV02 | 0.46-0.52 | 150 |
+| `10500100295DD600` | 2022-01-16 | GE01 | 0.48-0.52 | 50 |
+| `105001002974C700` | 2022-01-22 | GE01 | 0.54-0.57 | 23 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +22,8 @@ WHERE ST_Intersects(geometry, ST_Point(-1.952961, 5.58963))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/ghana-explosion22/ard/30/122220010311/2022-01-22/105001002974C700-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/ghana-explosion22/ard/30/122220010311/2022-01-22/105001002974C700-visual.tif`
 
 ## Particular to this event
 

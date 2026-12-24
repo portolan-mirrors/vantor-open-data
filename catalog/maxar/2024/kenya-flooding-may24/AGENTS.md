@@ -4,6 +4,13 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `104001008E063C00` | 2023-11-30 | WV03 | 0.32 | 24 |
+| `105001003B003900` | 2024-05-11 | GE01 | 0.67-0.69 | 31 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +21,8 @@ WHERE ST_Intersects(geometry, ST_Point(36.95219, -1.364875))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/Kenya-Flooding-May24/ard/37/211111032230/2024-05-11/105001003B003900-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/Kenya-Flooding-May24/ard/37/211111032230/2024-05-11/105001003B003900-visual.tif`
 
 ## Particular to this event
 

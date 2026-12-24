@@ -2,7 +2,7 @@
 
 Devastating floods on April 13, 2022, in Durban, South Africa and surrounding areas killed 259 people after hillsides were washed away and homes collapsed, and many people are still reported missing. According to government officials, the heaviest rains in 60 years pummeled Durban's municipality in what is described as the deadliest storm on record in South Africa. Mudslides trapped people under buildings and floodwaters swept away homes. Recovery efforts have been stalled due to inaccessibility to the flooded areas.
 
-This collection holds 933 STAC items from 13 satellite acquisitions, captured between 2022-04-12 and 2022-04-21 by WV01 (391), WV02 (305), GE01 (128), WV03 (109). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 933 STAC items from 13 satellite acquisitions, captured between 2022-04-12 and 2022-04-21 by WV01 (391), WV02 (305), GE01 (128), WV03 (109). 
 
 ## Acquisitions
 
@@ -23,13 +23,11 @@ This collection holds 933 STAC items from 13 satellite acquisitions, captured be
 | `1040010076566100` | 2022-04-21 | WV03 | 0.35-0.36 | 28 |
 
 Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `pan_analytic`, `visual`. Not every item has `healthy-vegetation-mask` (542 of 933), `healthy-vegetation-mask-raster` (542 of 933), `ms-saturation-mask` (542 of 933), `ms-saturation-mask-raster` (542 of 933), `ms_analytic` (542 of 933), `pan-flare-mask` (542 of 933), `pan-flare-mask-raster` (542 of 933), `terrain-shadow-mask` (542 of 933), `terrain-shadow-mask-raster` (542 of 933), `water-mask` (542 of 933), `water-mask-raster` (542 of 933).
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/southafrica-flooding22/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/southafrica-flooding22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
-[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `southafrica-flooding22` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0"
+([licence notice](../../../README.md#license-non-commercial-only)). Mirrored from the
+`southafrica-flooding22` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json); the
+[Maxar guide](../../../maxar/AGENTS.md) describes the imagery and its quirks.

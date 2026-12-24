@@ -2,7 +2,7 @@
 
 A strong magnitude 6.8 earthquake struck Morocco at 11:11 p.m. local time on Friday, September 8, 2023. The epicenter was located in the High Atlas mountain range, 72 kilometers southwest of Marrakech, a city of more than 840,000 people. More than 300,000 people in Marrakech and the surrounding region were impacted by the quake, and the area nearest to the Atlas Mountains were hardest hit, with some towns completely destroyed. As of Sunday, September 10, the media reported more than 2,100 people have been killed and 2,400 injured, with numbers expected to rise.
 
-This collection holds 8,724 STAC items from 238 satellite acquisitions, captured between 2010-06-02 and 2023-09-11 by WV03 (4626), WV02 (2830), GE01 (1028), WV04 (240). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 8,724 STAC items from 238 satellite acquisitions, captured between 2010-06-02 and 2023-09-11 by WV03 (4626), WV02 (2830), GE01 (1028), WV04 (240). 
 
 ## Acquisitions
 
@@ -37,13 +37,11 @@ This collection holds 8,724 STAC items from 238 satellite acquisitions, captured
 213 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
 Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/morocco-earthquake-sept-2023/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/morocco-earthquake-sept-2023/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
-[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `Morocco-Earthquake-Sept-2023` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0"
+([licence notice](../../../README.md#license-non-commercial-only)). Mirrored from the
+`Morocco-Earthquake-Sept-2023` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json); the
+[Maxar guide](../../../maxar/AGENTS.md) describes the imagery and its quirks.

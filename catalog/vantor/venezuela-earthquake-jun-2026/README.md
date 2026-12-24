@@ -2,7 +2,7 @@
 
 Two earthquakes struck Venezuela a minute apart, collapsing buildings around the capital city of Caracas. Hundreds were killed with the death toll expected to rise as search parties work through the rubble.
 
-This collection holds 48 STAC items from 48 satellite acquisitions, captured between 2025-11-03 and 2026-06-30 by LG05 (11), WV02 (9), LG06 (8), LG01 (4), LG04 (4), WV03 (4), GE01 (3), LG02 (3), LG03 (2). The publisher labels 38 as `post`-event and 10 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 48 STAC items from 48 satellite acquisitions, captured between 2025-11-03 and 2026-06-30 by LG05 (11), WV02 (9), LG06 (8), LG01 (4), LG04 (4), WV03 (4), GE01 (3), LG02 (3), LG03 (2). The publisher labels 38 as `post`-event and 10 as `pre`-event imagery. The publisher dates the event 2026-06-24; 10 of the 48 acquisitions predate it.
 
 ## Acquisitions
 
@@ -36,14 +36,12 @@ This collection holds 48 STAC items from 48 satellite acquisitions, captured bet
 
 23 more acquisitions are in `items.parquet` (one row each).
 
-The publisher dates the event 2026-06-24; 10 of the 48 acquisitions predate it. Every item has `thumbnail`, `visual`.
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/venezuela-earthquake-jun-2026/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item has `thumbnail`, `visual`.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/venezuela-earthquake-jun-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Vantor, CC BY-NC 4.0". The
-[root README](../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `Venezuela-Earthquake-Jun-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Vantor, CC BY-NC 4.0"
+([licence notice](../../README.md#license-non-commercial-only)). Mirrored from the
+`Venezuela-Earthquake-Jun-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json); the
+[Vantor guide](../../vantor/AGENTS.md) describes the imagery and its quirks.

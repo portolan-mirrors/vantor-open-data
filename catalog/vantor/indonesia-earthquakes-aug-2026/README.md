@@ -2,7 +2,7 @@
 
 A M7.7 earthquake centered north of the island of Flores in Indonesia struck on Aug 15th. It was followed by several powerful aftershocks. The resulting tsunami caused minor flooding. Thousands were displaced due to structural collapse of homes and buildings, and the death toll three days later was nearing 100.
 
-This collection holds 48 STAC items from 48 satellite acquisitions, captured between 2025-08-11 and 2026-08-28 by WV03 (10), LG03 (9), WV02 (9), LG05 (5), LG01 (4), LG02 (4), LG04 (3), GE01 (2), LG06 (2). The publisher labels 42 as `post`-event and 6 as `pre`-event imagery. The imagery is full-strip Cloud-Optimized GeoTIFFs, one per acquisition, and it stays in the publisher's `s3://vantor-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Vantor under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 48 STAC items from 48 satellite acquisitions, captured between 2025-08-11 and 2026-08-28 by WV03 (10), LG03 (9), WV02 (9), LG05 (5), LG01 (4), LG02 (4), LG04 (3), GE01 (2), LG06 (2). The publisher labels 42 as `post`-event and 6 as `pre`-event imagery. The publisher dates the event 2026-08-14; 6 of the 48 acquisitions predate it.
 
 ## Acquisitions
 
@@ -36,14 +36,12 @@ This collection holds 48 STAC items from 48 satellite acquisitions, captured bet
 
 23 more acquisitions are in `items.parquet` (one row each).
 
-The publisher dates the event 2026-08-14; 6 of the 48 acquisitions predate it. Every item has `thumbnail`, `visual`.
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/indonesia-earthquakes-aug-2026/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item has `thumbnail`, `visual`.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/indonesia-earthquakes-aug-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Vantor, CC BY-NC 4.0". The
-[root README](../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `Indonesia-Earthquakes-Aug-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Vantor, CC BY-NC 4.0"
+([licence notice](../../README.md#license-non-commercial-only)). Mirrored from the
+`Indonesia-Earthquakes-Aug-2026` collection of the [Vantor Open Data Program](https://vantor-opendata.s3.amazonaws.com/events/catalog.json); the
+[Vantor guide](../../vantor/AGENTS.md) describes the imagery and its quirks.

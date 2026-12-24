@@ -2,7 +2,7 @@
 
 Less than two weeks after Hurricane Helene, Hurrican Milton formed in the Gulf of Mexico and grew to a Category 5 storm. Though it weakened to Category 3 before making landfall in Florida, it still killed 28 people and caused 30b USD in damages.
 
-This collection holds 1,066 STAC items from 15 satellite acquisitions, captured between 2023-11-04 and 2024-10-10 by WV02 (422), GE01 (368), WV03 (276). The imagery is Maxar ARD tiles: Cloud-Optimized GeoTIFFs cut to a quadkey grid, one item per tile and acquisition, and it stays in the publisher's `s3://maxar-opendata` bucket on AWS Open Data. Each item here links it in place, and `items.parquet` indexes every footprint and date for DuckDB. **Non-commercial use only**: the imagery is © Maxar Intelligence under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [AGENTS.md](AGENTS.md) for queries.
+This collection holds 1,066 STAC items from 15 satellite acquisitions, captured between 2023-11-04 and 2024-10-10 by WV02 (422), GE01 (368), WV03 (276). 
 
 ## Acquisitions
 
@@ -25,13 +25,11 @@ This collection holds 1,066 STAC items from 15 satellite acquisitions, captured 
 | `105001003E362500` | 2024-10-10 | GE01 | 0.62-0.76 | 128 |
 
 Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (708 of 1,066), `cloud-mask-raster` (708 of 1,066), `cloud-shadow-mask` (708 of 1,066), `healthy-vegetation-mask` (708 of 1,066), `healthy-vegetation-mask-raster` (708 of 1,066), `ms-saturation-mask` (708 of 1,066), `ms-saturation-mask-raster` (708 of 1,066), `pan-flare-mask` (708 of 1,066), `pan-flare-mask-raster` (708 of 1,066), `terrain-shadow-mask` (708 of 1,066), `terrain-shadow-mask-raster` (708 of 1,066), `water-mask` (708 of 1,066), `water-mask-raster` (708 of 1,066).
-
-Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/hurricanemilton-oct24/items.parquet). [AGENTS.md](AGENTS.md) has queries.
+Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/hurricanemilton-oct24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0". The
-[root README](../../../README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `HurricaneMilton-Oct24` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json),
-mirrored by [`tools/build_catalog.py`](https://github.com/portolan-mirrors/vantor-open-data/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker](https://github.com/portolan-mirrors/vantor-open-data/issues).
+CC BY-NC 4.0, non-commercial only: credit "Imagery © Maxar Intelligence (now Vantor), CC BY-NC 4.0"
+([licence notice](../../../README.md#license-non-commercial-only)). Mirrored from the
+`HurricaneMilton-Oct24` collection of the [Maxar Open Data Program](https://maxar-opendata.s3.amazonaws.com/events/catalog.json); the
+[Maxar guide](../../../maxar/AGENTS.md) describes the imagery and its quirks.

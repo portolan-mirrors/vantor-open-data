@@ -4,6 +4,18 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `10500100164C2D00` | 2019-05-18 | GE01 | 0.50-0.51 | 78 |
+| `1050010019B44B00` | 2019-11-15 | GE01 | 0.44-0.45 | 36 |
+| `10300100C2996600` | 2021-07-12 | WV02 | 0.56-0.59 | 45 |
+| `10300100CA7F9E00` | 2021-12-08 | WV02 | 0.56-0.57 | 31 |
+| `1050010028AC8900` | 2021-12-10 | GE01 | 0.63-0.66 | 38 |
+| `10300100CA894800` | 2021-12-11 | WV02 | 0.46-0.47 | 28 |
+| `10300100CA966300` | 2021-12-11 | WV02 | 0.47 | 28 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +26,8 @@ WHERE ST_Intersects(geometry, ST_Point(113.331647, -8.067552))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/volcano-indonesia21/ard/49/300020330031/2021-12-11/10300100CA894800-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/volcano-indonesia21/ard/49/300020330031/2021-12-11/10300100CA894800-visual.tif`
 
 ## Particular to this event
 

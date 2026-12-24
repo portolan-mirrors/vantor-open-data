@@ -4,6 +4,38 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `10200100B0214600` | 2021-04-29 | WV01 | 0.86-0.93 | 115 |
+| `10200100B0344500` | 2021-05-02 | WV01 | 0.58-0.60 | 63 |
+| `10200100B01E7400` | 2021-05-07 | WV01 | 0.76-0.85 | 61 |
+| `105001002591D500` | 2021-07-10 | GE01 | 0.49-0.51 | 21 |
+| `10200100B5D89900` | 2021-08-17 | WV01 | 0.50 | 20 |
+| `10500100274A7C00` | 2021-09-24 | GE01 | 0.48-0.51 | 38 |
+| `105001002757D500` | 2021-09-27 | GE01 | 0.41-0.42 | 49 |
+| `1050010028AE6C00` | 2021-12-10 | GE01 | 0.46-0.47 | 6 |
+| `1050010028B99200` | 2021-12-13 | GE01 | 0.46-0.49 | 18 |
+| `10200100BC21AC00` | 2021-12-18 | WV01 | 0.51-0.53 | 90 |
+| `10300100CBCC2400` | 2021-12-22 | WV02 | 0.54-0.55 | 60 |
+| `105001002908EA00` | 2021-12-24 | GE01 | 0.45-0.49 | 32 |
+| `10300100CB5B9E00` | 2021-12-27 | WV02 | 0.46 | 20 |
+| `10300100CCC6CD00` | 2022-01-12 | WV02 | 0.52-0.53 | 49 |
+| `10300100CCA6AB00` | 2022-01-18 | WV02 | 0.55 | 18 |
+| `10400100703E5500` | 2022-01-21 | WV03 | 0.56-0.58 | 35 |
+| `1040010072528400` | 2022-01-30 | WV03 | 0.37-0.39 | 104 |
+| `1050010029A68300` | 2022-02-03 | GE01 | 0.42-0.44 | 30 |
+| `10300100CD936D00` | 2022-02-14 | WV02 | 0.47-0.48 | 14 |
+| `10300100CE603100` | 2022-02-14 | WV02 | 0.51-0.52 | 34 |
+| `105001002A0D5C00` | 2022-02-19 | GE01 | 0.48-0.51 | 15 |
+| `10200100C0DA0700` | 2022-02-24 | WV01 | 0.53-0.54 | 64 |
+| `105001002A491800` | 2022-03-05 | GE01 | 0.42-0.44 | 23 |
+| `105001002A491900` | 2022-03-05 | GE01 | 0.45-0.49 | 39 |
+| `1040010075B43400` | 2022-03-07 | WV03 | 0.41-0.42 | 41 |
+
+64 more acquisitions are in `items.parquet` (group by `catalog_id`).
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +46,8 @@ WHERE ST_Intersects(geometry, ST_Point(-81.345626, 28.247627))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/Hurricane-Ian-9-26-2022/ard/17/031331113223/2022-10-08/10200100CE910B00-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/Hurricane-Ian-9-26-2022/ard/17/031331113223/2022-10-08/10200100CE910B00-visual.tif`
 
 ## Particular to this event
 

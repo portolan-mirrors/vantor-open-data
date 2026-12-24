@@ -4,6 +4,17 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `105001001F17C100` | 2020-08-11 | GE01 | 0.50-0.52 | 125 |
+| `10300100C1AAE600` | 2021-06-30 | WV02 | 0.49-0.55 | 130 |
+| `1040010068610000` | 2021-06-30 | WV03 | 0.39-0.40 | 53 |
+| `10300100C2D81700` | 2021-07-11 | WV02 | 0.55-0.58 | 129 |
+| `10500100289B7E00` | 2021-12-05 | GE01 | 0.50-0.51 | 174 |
+| `105001002A31C400` | 2022-02-28 | GE01 | 0.49-0.52 | 183 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +25,8 @@ WHERE ST_Intersects(geometry, ST_Point(47.719608, -24.030915))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/cyclone-emnati22/ard/38/302000130311/2022-02-28/105001002A31C400-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/cyclone-emnati22/ard/38/302000130311/2022-02-28/105001002A31C400-visual.tif`
 
 ## Particular to this event
 

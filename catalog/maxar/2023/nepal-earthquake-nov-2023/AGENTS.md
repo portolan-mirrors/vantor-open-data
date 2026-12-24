@@ -4,6 +4,19 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `103001003B39FB00` | 2014-12-04 | WV02 | 0.50 | 9 |
+| `10300100EF116000` | 2023-11-08 | WV02 | 0.72-0.74 | 33 |
+| `10300100EF530C00` | 2023-11-09 | WV02 | 0.79-0.85 | 127 |
+| `10300100F0347800` | 2023-11-09 | WV02 | 0.71-0.83 | 123 |
+| `10300100F0446700` | 2023-11-09 | WV02 | 0.58-0.59 | 90 |
+| `10300100F0515300` | 2023-11-09 | WV02 | 0.63-0.72 | 113 |
+| `10300100F0921000` | 2023-11-09 | WV02 | 0.62-0.64 | 94 |
+| `10300100F0D1BA00` | 2023-11-09 | WV02 | 0.58-0.63 | 108 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +27,8 @@ WHERE ST_Intersects(geometry, ST_Point(81.878351, 28.429098))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/Nepal-Earthquake-Nov-2023/ard/44/120220012023/2023-11-09/10300100F0446700-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/Nepal-Earthquake-Nov-2023/ard/44/120220012023/2023-11-09/10300100F0446700-visual.tif`
 
 ## Particular to this event
 

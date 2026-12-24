@@ -4,6 +4,24 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `105001002B1CF100` | 2022-04-12 | GE01 | 0.43 | 20 |
+| `105001002B1CF200` | 2022-04-12 | GE01 | 0.43 | 20 |
+| `10200100C2BD1E00` | 2022-04-14 | WV01 | 0.89-0.95 | 201 |
+| `10200100C3078400` | 2022-04-14 | WV01 | 0.88-0.96 | 190 |
+| `104001007602E200` | 2022-04-14 | WV03 | 0.33 | 28 |
+| `10300100D0751B00` | 2022-04-15 | WV02 | 0.57-0.58 | 128 |
+| `10300100D0CF0800` | 2022-04-15 | WV02 | 0.59-0.63 | 123 |
+| `105001002B2C3300` | 2022-04-15 | GE01 | 0.74-0.75 | 44 |
+| `10300100D17EB700` | 2022-04-20 | WV02 | 0.60-0.61 | 26 |
+| `10300100D1983D00` | 2022-04-20 | WV02 | 0.48-0.50 | 28 |
+| `10400100770EF000` | 2022-04-20 | WV03 | 0.38-0.39 | 53 |
+| `105001002B445D00` | 2022-04-20 | GE01 | 0.54-0.55 | 44 |
+| `1040010076566100` | 2022-04-21 | WV03 | 0.35-0.36 | 28 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +32,8 @@ WHERE ST_Intersects(geometry, ST_Point(30.992912, -30.007217))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/southafrica-flooding22/ard/36/213131033001/2022-04-21/1040010076566100-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/southafrica-flooding22/ard/36/213131033001/2022-04-21/1040010076566100-visual.tif`
 
 ## Particular to this event
 

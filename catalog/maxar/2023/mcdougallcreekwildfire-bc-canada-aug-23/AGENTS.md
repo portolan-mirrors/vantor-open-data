@@ -4,6 +4,13 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `10300100D3067400` | 2022-05-18 | WV02 | 0.49-0.50 | 14 |
+| `105001002D3C0200` | 2022-07-14 | GE01 | 0.49-0.50 | 17 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +21,8 @@ WHERE ST_Intersects(geometry, ST_Point(-119.410255, 49.987128))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/McDougallCreekWildfire-BC-Canada-Aug-23/ard/11/013331213123/2022-07-14/105001002D3C0200-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/McDougallCreekWildfire-BC-Canada-Aug-23/ard/11/013331213123/2022-07-14/105001002D3C0200-visual.tif`
 
 ## Particular to this event
 

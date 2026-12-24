@@ -4,6 +4,16 @@
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+| Acquisition | Date | Satellite | GSD (m) | Items |
+|---|---|---|---|---|
+| `10300100EB592000` | 2023-08-09 | WV02 | 0.73-0.75 | 37 |
+| `10503F0006FE4B00` | 2023-08-09 | GE01 | 0.74-0.76 | 44 |
+| `10300100EB15FF00` | 2023-08-12 | WV02 | 0.52-0.53 | 14 |
+| `10300100EC8B7900` | 2023-08-12 | WV02 | 0.54 | 12 |
+| `105001003590C300` | 2023-08-12 | GE01 | 0.49-0.51 | 16 |
+
 ## Scenes over a point
 
 ```sql
@@ -14,13 +24,8 @@ WHERE ST_Intersects(geometry, ST_Point(-156.289362, 20.833124))
 ORDER BY datetime;
 ```
 
-## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("https://maxar-opendata.s3.amazonaws.com/events/Maui-Hawaii-fires-Aug-23/ard/04/122000331020/2023-08-12/105001003590C300-visual.tif") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+The newest scene's COG, to open as the program guide shows:
+`https://maxar-opendata.s3.amazonaws.com/events/Maui-Hawaii-fires-Aug-23/ard/04/122000331020/2023-08-12/105001003590C300-visual.tif`
 
 ## Particular to this event
 

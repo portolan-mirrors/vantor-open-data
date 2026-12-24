@@ -362,6 +362,15 @@ def group_files() -> list[Path]:
     return sorted(out)
 
 
+def root_landed(config: dict) -> bool:
+    """True when the published root is byte-for-byte this run's root."""
+    try:
+        data = fetch(public_url(config, CATALOG / "catalog.json"))
+    except Exception:  # noqa: BLE001 - unknown means not landed
+        return False
+    return data is not None and data == (CATALOG / "catalog.json").read_bytes()
+
+
 def publish_list(rebuilt: list[Path], new_archives: list[Path]) -> list[str]:
     """What a sync uploads: the files of the rebuilt collections, the
     archives this run staged, and the root and subcatalog documents.
@@ -422,6 +431,9 @@ def main() -> int:
         force |= {ev["upstream_id"] for ev in events}
     if args.record:
         return record(args.snapshot)
+    # A reused snapshot is about to be refreshed: its old completion marker
+    # must not survive an interruption and vouch for a mixed snapshot.
+    (snapshot / "crawl.json").unlink(missing_ok=True)
     current = upstream_digests(snapshot)
     state = load_state()
     p = plan(current, state, events, force)
@@ -615,6 +627,12 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
     listing = snapshot / "publish-list.txt"
     listing.write_text("\n".join(publish_list(rebuilt, new_archives)) + "\n")
     code = publish(args.config, listing)
+    if code != 0 and root_landed(config):
+        # The root is last and alone, so if this run's root is live every
+        # other object landed too; only the answer was lost.
+        log("note   publish.py reported a failure, but this run's root catalog is live; "
+            "treating the run as published")
+        code = 0
     if code != 0:
         # publish.py uploads the root catalog last, alone, so a failed run
         # never moved it: the bucket is not ahead of git. Rolling the tree

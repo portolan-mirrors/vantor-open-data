@@ -1,6 +1,6 @@
 # AGENTS.md: Cyclone Senyar Indonesia November 2025, Maxar Open Data
 
-44 items from 1 acquisitions, 2025-11-30 to 2025-11-30, upstream event `Cyclone-Senyar-Indonesia-Nov-2025`. COG CRS: `EPSG:32647`.
+44 items from 1 acquisition, 2025-11-30 to 2025-11-30, upstream event `Cyclone-Senyar-Indonesia-Nov-2025`. COG CRS: `EPSG:32647`.
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 

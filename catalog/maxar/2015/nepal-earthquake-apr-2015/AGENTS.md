@@ -1,6 +1,6 @@
 # AGENTS.md: Nepal Earthquake Apr 2015, Maxar Open Data
 
-12 items from 1 acquisitions, 2023-10-25 to 2023-10-25, upstream event `Nepal-Earthquake-Apr-2015`. COG CRS: `EPSG:32645`.
+12 items from 1 acquisition, 2023-10-25 to 2023-10-25, upstream event `Nepal-Earthquake-Apr-2015`. COG CRS: `EPSG:32645`.
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 

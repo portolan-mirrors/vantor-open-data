@@ -1,6 +1,6 @@
 # AGENTS.md: Iceland Volcano 2023, Maxar Open Data
 
-32 items from 1 acquisitions, 2023-07-08 to 2023-07-08, upstream event `Iceland-Volcano_Eruption-Dec-2023`. COG CRS: `EPSG:32627`.
+32 items from 1 acquisition, 2023-07-08 to 2023-07-08, upstream event `Iceland-Volcano_Eruption-Dec-2023`. COG CRS: `EPSG:32627`.
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 

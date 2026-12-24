@@ -1,6 +1,6 @@
 # AGENTS.md: Marshall Fire 2021, Maxar Open Data
 
-15 items from 1 acquisitions, 2021-12-30 to 2021-12-30, upstream event `Marshall-Fire-21-Update`. COG CRS: `EPSG:32613`.
+15 items from 1 acquisition, 2021-12-30 to 2021-12-30, upstream event `Marshall-Fire-21-Update`. COG CRS: `EPSG:32613`.
 The item model, CRS rules and quirks shared by every Maxar event are in
 [the program guide](../../../maxar/AGENTS.md). Licence: CC BY-NC 4.0, non-commercial.
 

@@ -78,7 +78,14 @@ ORDER BY datetime
 LIMIT 3;
 ```
 
-<!-- query-output:colombia -->
+Output against the published index, run on 2026-12-24 with DuckDB:
+
+```text
+id                datetime                   platform  phase  cog
+B050001100497810  2026-08-10 15:10:59.885Z   GE01      post   https://vantor-opendata.s3.amazonaws.com/events/Colombia-Earthquake-Aug-2026/B050001100497810.tif
+B0400011006AFC10  2026-08-11 15:38:51.378Z   WV03      post   https://vantor-opendata.s3.amazonaws.com/events/Colombia-Earthquake-Aug-2026/B0400011006AFC10.tif
+B0400011006AFD10  2026-08-11 15:39:00.377Z   WV03      post   https://vantor-opendata.s3.amazonaws.com/events/Colombia-Earthquake-Aug-2026/B0400011006AFD10.tif
+```
 
 Each indexed collection's AGENTS.md gives its `items.parquet` URL, and its
 `collection.json` lists it as the asset `items`. The [AGENTS.md](AGENTS.md)

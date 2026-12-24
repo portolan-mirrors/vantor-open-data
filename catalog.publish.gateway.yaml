@@ -1,0 +1,10 @@
+# Local publishing through the Source Cooperative gateway, with credentials
+# from `eval "$(source-coop creds --format env)"`. Same objects as
+# catalog.publish.yaml; the gateway names the account as the bucket.
+#
+#   env -u AWS_PROFILE python3 tools/publish.py --config catalog.publish.gateway.yaml
+write_prefix: s3://portolan-mirrors/vantor-open-data
+public_base: https://data.source.coop/portolan-mirrors/vantor-open-data
+endpoint_url: https://data.source.coop
+region: us-west-2
+publish_dir: catalog

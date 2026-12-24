@@ -816,6 +816,9 @@ ORDER BY datetime;
 ```
 
 """
+    # Only a COG the bucket listing shows: the program guides reuse it.
+    cog_line = (f"The newest scene's COG, to open as the program guide shows:\n"
+                f"`{listed[-1]['assets']['visual']['href']}`\n") if listed else ""
     quirks = []
     if partial:
         quirks.append("Check the asset key before you request it: " + ", ".join(f"`{k}`" for k in partial)
@@ -840,9 +843,7 @@ The item model, CRS rules and quirks shared by every {prog['short']} event are i
 
 ## Scenes over a point
 
-{query_section}The newest scene's COG, to open as the program guide shows:
-`{newest['assets']['visual']['href']}`
-
+{query_section}{cog_line}
 ## Particular to this event
 
 {quirk_text}"""

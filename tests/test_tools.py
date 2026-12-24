@@ -618,11 +618,13 @@ c, newer_etag = bucket_lock.write_pending(s3, "b", "p", c, {"events": {"Ev-2": {
                                           expect=pend_etag)
 stale_lock = bucket_lock.Handle(c.key, c.etag, c.token, c.owner)
 try:
-    bucket_lock.write_pending(s3, "b", "p", stale_lock, {"events": {}}, expect=pend_etag)
+    renewed = []
+    bucket_lock.write_pending(s3, "b", "p", stale_lock, {"events": {}}, expect=pend_etag, save=renewed.append)
     check("pending: a write over a newer record is refused", False)
 except bucket_lock.LockHeld:
     check("pending: a write over a newer record is refused",
           bucket_lock.read_pending(s3, "b", "p")["events"] == {"Ev-2": {"indexes": ["1220ff"]}})
+    c = renewed[-1]  # the refused write still renewed the lock: keep the live handle
 try:
     bucket_lock.write_pending(s3, "b", "p", bucket_lock.Handle(c.key, "x", "t", "o"), {"events": {}}, expect=None)
     check("pending: a lost lock writes nothing", False)

@@ -127,7 +127,8 @@ def promote(versions: dict[str, str] | None = None) -> int:
                 moved += 1
             else:
                 keep.append(f"{key}\t{etag}\t{size}\t{sha}\n")
-        write_table(program, tracked)
+        if len(keep) < len(cached):
+            write_table(program, tracked)
         if keep:
             # Atomically: an interruption must not lose the cached rows.
             tmp = cache.with_suffix(".tsv.tmp")

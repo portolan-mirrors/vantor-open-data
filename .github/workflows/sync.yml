@@ -1,11 +1,13 @@
 name: sync
 
 # Bring the catalog level with upstream once a day. tools/sync.py lists both
-# upstream buckets (about 270 anonymous list calls), compares a hash of each
-# event's STAC JSON with tools/upstream_state.json, and stops there when
-# nothing changed. Otherwise it crawls and rebuilds only the changed or new
-# events, archives their outgoing items.parquet under versions/, gates the
-# result and publishes it. A second job commits the tracked metadata.
+# upstream buckets (about 270 anonymous list calls), compares a hash of the
+# keys and ETags of each event's objects with tools/upstream_state.json, and
+# stops there when nothing changed. Otherwise it crawls and rebuilds only the
+# changed or new events, hashes their new multipart objects
+# (tools/asset_checksums), archives their outgoing items.parquet under
+# versions/, gates the result and publishes it under the bucket's writer
+# lock. A second job commits the tracked metadata.
 #
 # Both programs release imagery within days of a disaster, with no fixed
 # schedule, so the check runs daily.
@@ -39,7 +41,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     permissions:
       contents: read
       id-token: write
@@ -151,7 +153,7 @@ jobs:
         run: |
           set -euo pipefail
           tar -xzf "$RUNNER_TEMP/metadata/metadata.tgz"
-          git add -A catalog tools/events.yaml tools/upstream_state.json
+          git add -A catalog tools/events.yaml tools/upstream_state.json tools/asset_checksums
           if git diff --cached --quiet; then
             echo "nothing to commit"
             exit 0

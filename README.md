@@ -62,9 +62,11 @@ agent involved:
    `added_by: tools/sync.py`), crawled, built and given a thumbnail. Every
    rebuilt event with more than one scene gets a fresh overview mosaic
    (`tools/overviews.py`), read from the upstream COGs' own overview
-   levels. An
-   event that disappears upstream stays at its last build, and the run
-   reports it.
+   levels. Its objects uploaded in parts, whose ETag is no digest, are
+   streamed through SHA-256 when they are new or replaced
+   (`tools/hash_assets.py`, `tools/asset_checksums/`), so every asset keeps
+   a `file:checksum`. An event that disappears upstream stays at its last
+   build, and the run reports it.
 3. **Keep the old version.** Before an event's `items.parquet` is
    replaced, the published copy is downloaded, checked against the
    `file:checksum` in `collection.json`, and kept as
@@ -72,7 +74,10 @@ agent involved:
    Nothing under `versions/` is overwritten.
 4. **Gate, publish, commit.** The rebuilt collections pass
    `tests/run_all.py`, then `tools/publish.py` uploads archives first and
-   metadata last, through the org-wide OIDC role (no stored secret). A
+   metadata last, through the org-wide OIDC role (no stored secret), under
+   a writer lock in the bucket that a person publishing by hand takes too.
+   An upload that fails part way leaves a pending record there, and the
+   next run rebuilds and republishes those events first. A
    second job commits the tracked metadata and the new state to `main`.
    An event whose crawl or rebuild fails rolls back to its last build; the
    others still publish, and the run opens or comments on a "Sync workflow

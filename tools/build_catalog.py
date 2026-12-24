@@ -221,19 +221,26 @@ def load_checksums(snap: Path, program: str) -> dict[str, str]:
 
     S3 gives a single-part upload's MD5 as its ETag, so those objects get an
     MD5 multihash (code 0xd5, 16 bytes) without a download. A multipart
-    ETag (`<hex>-<parts>`) is no digest of the bytes and yields nothing.
+    ETag (`<hex>-<parts>`) is no digest of the bytes: those objects take
+    the SHA-256 that tools/hash_assets.py streamed and recorded in
+    tools/asset_checksums/, while the object keeps that ETag.
     """
+    import hash_assets
+
     out: dict[str, str] = {}
     path = snap / program / "sizes.tsv"
     if not path.exists():
         return out
+    listing: dict[str, tuple[int, str]] = {}
     for line in path.read_text().splitlines():
         cols = line.split("\t")
         if len(cols) < 3:
             continue
         etag = cols[2].strip().strip('"').lower()
+        listing[unquote(cols[0])] = (int(cols[1]), etag)
         if MD5_ETAG.match(etag) and int(cols[1]) > 0:
             out[unquote(cols[0])] = "d50110" + etag  # varint(0xd5) = d5 01, length 0x10
+    out.update(hash_assets.checksums(program, listing))
     return out
 
 
@@ -1431,6 +1438,11 @@ class Builder:
                              self.source[p].get(ev["upstream_id"]), staged, self.checksums[p])
         print(f"ok  {p}/{ev['slug']}: {b['summary']['n']} items", flush=True)
         return b
+
+    def refresh_checksums(self, program: str) -> None:
+        """Reload a program's checksums, after new objects were hashed."""
+        if program in self.sizes:
+            self.checksums[program] = load_checksums(self.snapshot, program)
 
 
 def finish(events: list[dict]) -> None:

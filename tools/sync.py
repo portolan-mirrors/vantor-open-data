@@ -61,6 +61,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_catalog as build  # noqa: E402
 import gate as gates  # noqa: E402
 import crawl_upstream as crawl  # noqa: E402
+import bucket_lock  # noqa: E402
+import hash_assets  # noqa: E402
 from publish import load_config  # noqa: E402
 
 STATE = ROOT / "tools" / "upstream_state.json"
@@ -134,6 +136,17 @@ def load_state() -> dict:
     if STATE.exists():
         return json.loads(STATE.read_text())
     return {"programs": {}}
+
+
+def pending_events(pending: dict, events: list[dict]) -> set[str]:
+    """The known events a failed sync left pending: rebuilt this run."""
+    return set(pending.get("events", {})) & {ev["upstream_id"] for ev in events}
+
+
+def foreign_index(live: str | None, tracked: str | None, rebuilt: str | None, pending: list[str]) -> bool:
+    """Whether the live index is another writer's: neither the tracked one,
+    nor this run's, nor one that failed runs of this sync uploaded."""
+    return live not in {tracked, rebuilt, *pending}
 
 
 def plan(current: dict, state: dict, events: list[dict], force: set[str]) -> dict:
@@ -366,6 +379,46 @@ def render_overview(coll_dir: Path) -> bool:
 
 # --- publish ----------------------------------------------------------------
 
+def bucket_client(config: dict):
+    """(boto3 S3 client, bucket, prefix) for the publish target."""
+    from publish import aws_session, s3_client, split_s3_uri
+    bucket, prefix = split_s3_uri(config["write_prefix"])
+    return s3_client(aws_session(config), config), bucket, prefix
+
+
+def asset_hrefs(coll_dir: Path) -> list[str]:
+    """Every absolute asset href of a built collection and its items."""
+    coll = json.loads((coll_dir / "collection.json").read_text())
+    docs = [coll] + list(build_items(coll_dir, coll))
+    return sorted({a["href"] for d in docs for a in (d.get("assets") or {}).values()
+                   if a.get("href", "").startswith("http")})
+
+
+def build_items(coll_dir: Path, coll: dict):
+    from thumbnails import walk_items
+    return walk_items(coll_dir / "collection.json", coll)
+
+
+def hash_new_assets(coll_dir: Path, listing: dict, tables: dict) -> int:
+    """Hash the event's multipart objects that have no current row in
+    tools/asset_checksums (new or replaced since). `listing` and `tables`
+    are loaded once per run and updated in place. Returns how many."""
+    wanted = []
+    for href in asset_hrefs(coll_dir):
+        url = unquote(href)
+        size, etag = listing.get(url, (0, ""))
+        if size and hash_assets.needs_hash(etag):
+            wanted.append((url, size, etag))
+    todo = [w for w in wanted
+            if tables[hash_assets.program_of(w[0])].get(hash_assets.key_of(w[0]), ("",))[0] != w[2]]
+    if not todo:
+        return 0
+    log(f"hashing {len(todo)} new or replaced object(s), {sum(t[1] for t in todo) / 1e9:.1f} GB")
+    if hash_assets.hash_missing(todo, tables=tables):
+        raise RuntimeError("some of its objects could not be hashed; retrying next run")
+    return len(todo)
+
+
 def bucket_ahead(config: dict) -> str | None:
     """The published root's `updated`, when it is newer than the tracked one:
     a run published and its commit never landed."""
@@ -417,16 +470,17 @@ def publish_list(rebuilt: list[Path], new_archives: list[Path]) -> list[str]:
     return sorted(p.as_posix() for p in paths if is_publishable(p))
 
 
-def publish(config_path: Path, listing: Path) -> int:
+def publish(config_path: Path, listing: Path, lock_file: Path) -> int:
     """tools/publish.py's exit code: 0 uploaded, 3 an upload failed (some
-    objects may have landed), anything else stopped before any upload."""
+    objects may have landed), anything else stopped before any upload. It
+    renews the lock this run holds, recorded in lock_file, between phases."""
     return subprocess.run(
         [sys.executable, str(ROOT / "tools" / "publish.py"), "--confirm", "--config", str(config_path),
-         "--only-from", str(listing)]
+         "--only-from", str(listing), "--lock-file", str(lock_file)]
     ).returncode
 
 
-TRACKED = ["catalog", "tools/events.yaml", "tools/upstream_state.json"]
+TRACKED = ["catalog", "tools/events.yaml", "tools/upstream_state.json", "tools/asset_checksums"]
 
 
 def dirty() -> list[str]:
@@ -452,6 +506,8 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="rebuild every event, changed or not")
     parser.add_argument("--summary", type=Path, help="write the run's outcome here as JSON")
     parser.add_argument("--workers", type=int, default=16)
+    parser.add_argument("--lock-wait", type=float, default=900,
+                        help="seconds to wait for another writer's publish lock (default 900)")
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -468,15 +524,34 @@ def main() -> int:
     # The root as published when this run started, read before anything
     # else: the run refuses to upload if anyone changes it before then.
     args.start_root = published_root(config) if args.publish else None
+    # Events a failed sync was uploading when it stopped: rebuilt whatever
+    # upstream did since, so the bucket and git agree again.
+    args.pending = {"events": {}}
+    if args.publish:
+        client, bucket, prefix = bucket_client(config)
+        args.pending = bucket_lock.read_pending(client, bucket, prefix)
+        if args.pending["events"]:
+            log(f"note   a failed sync left {', '.join(sorted(args.pending['events']))} pending; rebuilding them")
+            force |= pending_events(args.pending, events)
     current = upstream_digests(snapshot)
     state = load_state()
     p = plan(current, state, events, force)
+    upstream_now = {e for evs in current.values() for e in evs}
+    unresolved = sorted(e for e in args.pending.get("events", {}) if e not in upstream_now)
     summary = {"changed": p["changed"], "new": [e for _, e in p["new"]],
                "removed": [e for _, e in p["removed"]], "published": False, "failed": [], "notices": []}
     for program, event in p["removed"]:
         summary["notices"].append(f"{program} event {event} is gone upstream; it stays at its last build")
     for program, event in p["new"]:
         summary["notices"].append(f"new {program} event {event}")
+    if unresolved:
+        # A failed run may have left a new index live for an event upstream
+        # has since removed: it cannot be rebuilt, so it stays pending and
+        # every run fails until a person reconciles it.
+        summary["failed"].append("pending-unresolved")
+        log(f"error  pending events gone upstream: {', '.join(unresolved)}. Their live items.parquet may "
+            "not match the published collection; restore it from versions/ or the tracked checksum, "
+            "then remove them from .locks/pending.json")
     log(json.dumps({k: summary[k] for k in ("changed", "new", "removed")}))
 
     def done(code: int) -> int:
@@ -590,6 +665,7 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
     by_id = {ev["upstream_id"]: ev for ev in events}
 
     builder = build.Builder(snapshot)
+    bucket_listing = tables = None  # loaded once, when the first event needs them
     rebuilt: list[Path] = []
     new_archives: list[Path] = []
     ok: set[str] = set()
@@ -609,7 +685,10 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
             mine = None
             now = json.loads((coll_dir / "collection.json").read_text()).get("assets", {}).get("items", {})
             want = old.get("assets", {}).get("items", {}).get("file:checksum")
-            if prior and prior[2] and prior[3] not in (want, now.get("file:checksum")):
+            # A live index a failed run of this sync uploaded (the pending
+            # record) is its own, not another writer's.
+            mine_before = args.pending.get("events", {}).get(event, {}).get("indexes", [])
+            if prior and prior[2] and foreign_index(prior[3], want, now.get("file:checksum"), mine_before):
                 raise ArchiveConflict(
                     f"{event}: a failed run archived the tracked index, and the live index is "
                     "neither the tracked one nor this run's. Reconcile by hand.")
@@ -623,6 +702,12 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
                 mine = None if already else out
                 log(f"archived {out.relative_to(CATALOG)}")
                 again = True
+            if bucket_listing is None:
+                bucket_listing = hash_assets.listing_of(snapshot, set(crawl.ROOTS))
+                tables = {pr: hash_assets.load_table(pr) for pr in hash_assets.BUCKETS}
+            if hash_new_assets(coll_dir, bucket_listing, tables):
+                builder.refresh_checksums(ev["program"])
+                again = True  # the rebuild records their checksums
             if not (coll_dir / "thumbnail.jpg").exists():
                 render_thumbnails([ev["slug"]])
                 if (coll_dir / "thumbnail.jpg").exists():
@@ -673,6 +758,48 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
     listing = snapshot / "publish-list.txt"
     listing.write_text("\n".join(publish_list(rebuilt, new_archives)) + "\n")
     ours = (CATALOG / "catalog.json").read_bytes()
+    # One writer at a time, CI or by hand: the root check and every upload
+    # happen under the bucket lock.
+    client, bucket, prefix = bucket_client(config)
+    lock_file = snapshot / "publish-lock.json"
+    lock_file.unlink(missing_ok=True)  # an old run's handle must never be released as ours
+    try:
+        handle = bucket_lock.acquire(client, bucket, prefix, wait=args.lock_wait)
+    except bucket_lock.LockHeld as exc:
+        log(f"error  {exc}; uploaded nothing")
+        summary["failed"].append("locked")
+        return
+    # The file always holds the newest handle: this run and publish.py both
+    # save it after every renewal, so the release below uses the live ETag.
+    handle.save(lock_file)
+    try:
+        publish_locked(args, config, listing, ours, tracked_updated, rebuilt, ok, current,
+                       summary, client, bucket, prefix, lock_file)
+    finally:
+        try:
+            handle = bucket_lock.Handle.load(lock_file)
+            if not bucket_lock.release(client, bucket, handle):
+                summary["notices"].append("the publish lock was no longer this run's when it ended")
+        except Exception as exc:  # noqa: BLE001 - it expires on its own
+            summary["notices"].append(f"could not release the publish lock ({exc}); it expires on its own")
+
+
+def publish_locked(args, config, listing, ours, tracked_updated, rebuilt, ok, current, summary,
+                   client, bucket, prefix, lock_file) -> None:
+    handle = bucket_lock.Handle.load(lock_file)
+    # Another sync may have failed part way since this run read the pending
+    # record: its events would be lost if this run replaced the record.
+    try:
+        fresh = bucket_lock.read_pending(client, bucket, prefix)
+    except Exception as exc:  # noqa: BLE001 - without it no record can be kept
+        log(f"error  cannot read the pending record ({exc}); uploaded nothing")
+        summary["failed"].append("publish-refused")
+        return
+    if fresh != args.pending:
+        log("error  another sync left pending uploads during this run; uploaded nothing. "
+            "Run the sync again: it rebuilds those events first")
+        summary["failed"].append("pending-changed")
+        return
     try:
         before = published_root(config)
     except Exception as exc:  # noqa: BLE001 - without it no failure can be judged
@@ -687,7 +814,25 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
             "Commit that run's changes, then sync again")
         summary["failed"].append("bucket-ahead-of-git")
         return
-    code = publish(args.config, listing)
+    # Record what is about to land, before anything does: a run that fails
+    # part way leaves this, and the next sync reconciles those events.
+    pending = {"events": {e: v for e, v in args.pending.get("events", {}).items() if e not in ok}}
+    for coll_dir in rebuilt:
+        coll = json.loads((coll_dir / "collection.json").read_text())
+        event = coll.get("odp:event_id")
+        if event in ok:
+            # Every index a failed run may have left live, not just this one:
+            # if this run fails before its index lands, an older one stays.
+            earlier = args.pending.get("events", {}).get(event, {}).get("indexes", [])
+            new = coll.get("assets", {}).get("items", {}).get("file:checksum")
+            pending["events"][event] = {"indexes": sorted({*earlier, *([new] if new else [])})}
+    try:
+        bucket_lock.write_pending(client, bucket, prefix, handle, pending, save=lambda h: h.save(lock_file))
+    except bucket_lock.LockHeld as exc:
+        log(f"error  {exc}; uploaded nothing")
+        summary["failed"].append("locked")
+        return
+    code = publish(args.config, listing, lock_file)
     if code == 3 or code < 0:
         # Some objects may have landed (3), or publish.py was killed (< 0)
         # at an unknown point. The root goes last and alone, so if the root
@@ -701,6 +846,9 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
                 "keeping this run's metadata in the tree for reconciliation")
             summary["failed"].append("publish-unverified")
             summary["keep_tree"] = True
+            # The kept metadata may carry checksums hashed this run: put
+            # them in the tracked tables, so recovery commits them too.
+            hash_assets.promote()
             return
         if after == ours and before != ours:
             log("note   publish.py reported a failure, but the published root changed to "
@@ -716,6 +864,14 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
         return
     summary["published"] = True
     write_state(current, ok, load_state())
+    hash_assets.promote()  # the published metadata's new checksums, committed with it
+    try:
+        handle = bucket_lock.Handle.load(lock_file)
+        left = {"events": {e: v for e, v in pending["events"].items() if e not in ok}}
+        bucket_lock.write_pending(client, bucket, prefix, handle, left, save=lambda h: h.save(lock_file))
+    except Exception as exc:  # noqa: BLE001 - published; the next run only rebuilds them once more
+        summary["notices"].append(f"could not clear the pending record ({exc}); the next sync rebuilds "
+                                  "those events once more")
 
 
 def record(snapshot: Path | None) -> int:

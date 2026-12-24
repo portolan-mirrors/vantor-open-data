@@ -19,9 +19,11 @@ collection carries the producer's `attribution` string.
 ### The imagery is linked in place
 
 No COG is copied. Asset hrefs point at the publisher's buckets, which serve
-range requests and CORS. Do not add a step that downloads imagery. The one
-derived raster, each event's `overview.tif`, is read from the upstream COGs'
-internal overview levels only, never at full resolution.
+range requests and CORS. Do not add a step that stores or republishes
+imagery. Two steps read it, and keep nothing of it: each event's
+`overview.tif` is read from the upstream COGs' internal overview levels
+only, and `tools/hash_assets.py` streams each object uploaded in parts once
+through SHA-256 for its `file:checksum`, writing only the digest.
 
 ### What is tracked and what is generated
 
@@ -29,6 +31,7 @@ internal overview levels only, never at full resolution.
 |---|---|---|
 | Hand-written, tracked | `catalog/catalog.json`, `catalog/README.md`, `catalog/AGENTS.md`, `tools/events.yaml` | people (the sync appends new events to `events.yaml`) |
 | Sync state, tracked | `tools/upstream_state.json`: a hash of the keys and ETags of each event's objects as last published | `tools/sync.py` |
+| Checksums, tracked | `tools/asset_checksums/<program>.tsv`: the SHA-256 of every upstream object uploaded in parts (key, ETag, size, digest) | `tools/hash_assets.py`, `tools/sync.py` |
 | Generated, tracked | every other `catalog.json`, every `collection.json`, collection and subcatalog `README.md` and `AGENTS.md` | `tools/build_catalog.py` |
 | Generated, bucket only (gitignored) | item JSON and `items.parquet` for each collection with more than one scene, the browsing catalogs under `groups/`, `versions/items-<date>.parquet`, `thumbnail.jpg`, `overview.tif` | `tools/build_catalog.py`, `tools/sync.py`, `tools/thumbnails.py`, `tools/overviews.py` |
 
@@ -75,6 +78,23 @@ fails the mosaic on any failure but a COG missing from the bucket, so the
 sync rolls the event back and tries again next run. It records how many
 items went in as tags, which the build puts in the asset description.
 
+Upstream objects uploaded in one part carry their MD5 as the S3 ETag, and
+the build turns it into `file:checksum` with no download. The rest
+are streamed once through SHA-256 by `tools/hash_assets.py`, never written
+to disk, each read bound to the listed ETag (If-Match); the digests are in
+`tools/asset_checksums/`. A row counts only while the object keeps that
+ETag. New rows go to a gitignored cache (`.new-<program>.tsv`) and are
+promoted into the tracked tables only when a sync's upload landed, so a dry
+run or a failed run leaves the tables as they were. The sync hashes the new
+or replaced objects of each event it rebuilds, and its commit job commits
+the tables with the metadata. `--promote` merges a cache by hand. To rehash after a fresh crawl (it resumes where
+it stopped):
+
+```bash
+env -u AWS_PROFILE $PY tools/hash_assets.py --snapshot ../work/upstream \
+  --hrefs <file of asset URLs> --progress ../work/hash-progress.txt
+```
+
 `tools/thumbnails.py` reads COG overviews over HTTPS and writes a 3:2 crop of
 one scene per collection. Review a contact sheet before you publish new ones.
 
@@ -118,8 +138,8 @@ several in a row.
 
 If the summary says `"published": true` (some events may still be listed
 under `failed`), commit and push what the run changed, as the workflow's
-commit job does: `catalog/`, `tools/events.yaml` and
-`tools/upstream_state.json` together. Until that lands on `main`, the
+commit job does: `catalog/`, `tools/events.yaml`,
+`tools/upstream_state.json` and `tools/asset_checksums/` together. Until that lands on `main`, the
 scheduled sync refuses to publish.
 
 If it says `false`, the run put the working tree back as it was, and the
@@ -134,8 +154,10 @@ or `events` needs dispatching again with the same inputs.
 If it lists `publish-unverified`, an upload failed and the published root
 could not be read afterwards, so nobody knows whether the root moved. The
 run keeps its rebuilt metadata in the working tree (in CI, in the run's
-`metadata` artifact) and records no state. Read the published root. If it
-equals the tree's, commit `catalog/` and `tools/events.yaml`; the next sync
+`metadata` artifact), with any checksums it hashed promoted into
+`tools/asset_checksums/`, and records no state. Read the published root. If it
+equals the tree's, commit `catalog/`, `tools/events.yaml` and
+`tools/asset_checksums/`; the next sync
 rebuilds those events once more and records them. If it equals `main`'s,
 discard the tree's changes and run the same command again.
 
@@ -162,6 +184,21 @@ changed upstream.
 
 A bare `tools/publish.py --config catalog.publish.gateway.yaml --confirm`
 is for the first publication only.
+
+Every publisher takes the bucket's writer lock, `.locks/publish.json` under
+the prefix (`tools/bucket_lock.py`), before it uploads: the sync before its
+last root check, `tools/publish.py` on its own when run by hand. The lock is
+taken and renewed only with conditional puts, which S3 and the gateway both
+honour, and expires after four hours if its holder dies. A writer that finds
+it held waits (the sync up to 15 minutes, `--lock-wait`) and then stops with
+`locked`, uploading nothing. Never delete the lock object by hand while a
+run may be going.
+
+Before its first upload a sync also writes `.locks/pending.json`: the events
+it is publishing and the index checksums it may leave live. It clears the
+record once its root lands. A run that fails part way leaves the record, and
+the next sync rebuilds those events whatever upstream did, and accepts those
+indexes as its own rather than stopping with `archive-conflict`.
 
 `tools/publish.py` walks `catalog/` on disk, so the gitignored item JSON,
 `items.parquet` and thumbnails publish with the tracked metadata. It uploads

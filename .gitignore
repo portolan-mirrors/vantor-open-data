@@ -53,3 +53,6 @@ __pycache__/
 /catalog/**/groups/
 # roborev snapshots
 /.roborev/
+
+# tools/hash_assets.py: rows not promoted into the tracked tables yet
+/tools/asset_checksums/.new-*.tsv

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -332,7 +333,12 @@ def remote_index(
         return {}
 
 
-def upload_all(session, bucket: str, uploads: list[Upload], config: dict[str, str] | None = None) -> list[str]:
+class Stopped(RuntimeError):
+    """The run was told to stop (it lost the writer lock)."""
+
+
+def upload_all(session, bucket: str, uploads: list[Upload], config: dict[str, str] | None = None,
+               should_stop=None) -> list[str]:
     """Upload every object on a bounded pool. Returns the keys that failed.
 
     Every upload is attempted. One failure does not cancel the rest, so the
@@ -365,6 +371,8 @@ def upload_all(session, bucket: str, uploads: list[Upload], config: dict[str, st
         if xfer is not None:
             extra["Config"] = xfer
         for attempt in range(1, UPLOAD_ATTEMPTS + 1):
+            if should_stop is not None and should_stop():
+                raise Stopped("the writer lock was lost; not uploading")
             try:
                 client().upload_file(
                     str(upload.local), bucket, upload.key, **extra)
@@ -443,6 +451,70 @@ def phases(uploads: list[Upload], base: Path | None = None) -> list[list[Upload]
     return [g for g in groups if g]
 
 
+class Heartbeat:
+    """Renews the writer lock every RENEW_EVERY seconds while uploads run,
+    and before each phase. A failed renewal sets `lost`; uploads not yet
+    started then stop."""
+
+    RENEW_EVERY = 600.0
+
+    def __init__(self, client, bucket: str, handle, save_to: Path | None):
+        self.client, self.bucket, self.handle, self.save_to = client, bucket, handle, save_to
+        self.lost = threading.Event()
+        self._stop = threading.Event()
+        self._mutex = threading.Lock()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def beat(self) -> None:
+        import bucket_lock
+
+        with self._mutex:
+            try:
+                self.handle = bucket_lock.renew(self.client, self.bucket, self.handle)
+            except bucket_lock.LockHeld:
+                self.lost.set()
+                raise
+            if self.save_to is not None:
+                self.handle.save(self.save_to)
+
+    def _run(self) -> None:
+        while not self._stop.wait(self.RENEW_EVERY):
+            try:
+                self.beat()
+            except Exception:  # noqa: BLE001 - lost, or the bucket unreachable: stop uploading
+                self.lost.set()
+                return
+
+    def start(self) -> None:
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread.is_alive():
+            self._thread.join(timeout=60)
+
+
+def root_refusal(client, bucket: str, prefix: str, uploads: list[Upload], base: Path) -> str | None:
+    """Why the root must not go out by hand, or None. A root whose published
+    copy has a newer `updated` came from a sync that has not been committed."""
+    root = base / "catalog.json"
+    if not any(u.local.resolve() == root.resolve() for u in uploads):
+        return None
+    try:
+        obj = client.get_object(Bucket=bucket, Key=f"{prefix.rstrip('/')}/catalog.json" if prefix else "catalog.json")
+    except Exception as exc:  # noqa: BLE001
+        code = str(getattr(exc, "response", {}).get("Error", {}).get("Code", ""))
+        if code in ("NoSuchKey", "404"):
+            return None  # the first publication
+        return f"cannot read the published root ({exc})"
+    published = json.loads(obj["Body"].read()).get("updated", "")
+    local = json.loads(root.read_text()).get("updated", "")
+    if published > local:
+        return (f"the published root says updated {published}, newer than this tree's {local}: a sync "
+                "published and its commit has not landed. Pull, then publish again")
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Sync the published directory to object storage, 1:1.",
@@ -461,6 +533,12 @@ def main() -> int:
         type=Path,
         help="publish only the paths listed in this file, one per line, "
         "relative to publish_dir. It narrows the walk, never widens it",
+    )
+    parser.add_argument(
+        "--lock-file",
+        type=Path,
+        help="the bucket writer lock a caller (tools/sync.py) already holds; "
+        "without it, this run takes the lock itself",
     )
     parser.add_argument(
         "--config",
@@ -532,17 +610,51 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001 - stop before any upload
         sys.exit(f"cannot build an AWS session: {exc}")
 
-    # From here on objects may land. Every failure exits UPLOAD_FAILED, so a
-    # caller can tell a partial upload from a refusal before the first one.
-    failed = []
+    # One writer at a time (tools/bucket_lock.py): the caller's lock, or
+    # this run's own. It is renewed before each phase, and a lost lock stops
+    # the run before its next phase.
+    import bucket_lock
+
+    lock_client = s3_client(session, config)
+    own = args.lock_file is None
     try:
-        for phase in phases(changed, ROOT / config["publish_dir"]):
-            failed += upload_all(session, bucket, phase, config)
-            if failed:
-                break
-    except Exception as exc:  # noqa: BLE001 - classify, then report
-        print(f"\nupload stopped: {exc}", file=sys.stderr)
-        return UPLOAD_FAILED
+        handle = (bucket_lock.acquire(lock_client, bucket, prefix) if own
+                  else bucket_lock.Handle.load(args.lock_file))
+    except bucket_lock.LockHeld as exc:
+        print(f"refusing to upload: {exc}", file=sys.stderr)
+        return 1
+    heart = Heartbeat(lock_client, bucket, handle, None if own else args.lock_file)
+    try:
+        if own:
+            # By hand: the root may only go out if the published one is not
+            # newer, checked under the lock so no sync can land in between.
+            refusal = root_refusal(lock_client, bucket, prefix, changed, ROOT / config["publish_dir"])
+            if refusal:
+                print(f"refusing to upload: {refusal}", file=sys.stderr)
+                return 1
+        heart.start()
+        # From here on objects may land. Every failure exits UPLOAD_FAILED, so a
+        # caller can tell a partial upload from a refusal before the first one.
+        failed = []
+        try:
+            for phase in phases(changed, ROOT / config["publish_dir"]):
+                heart.beat()  # raises LockHeld when another writer took it
+                failed += upload_all(session, bucket, phase, config, should_stop=heart.lost.is_set)
+                if failed or heart.lost.is_set():
+                    break
+        except Exception as exc:  # noqa: BLE001 - classify, then report
+            print(f"\nupload stopped: {exc}", file=sys.stderr)
+            return UPLOAD_FAILED
+        if heart.lost.is_set():
+            print("\nupload stopped: the writer lock was taken by another writer", file=sys.stderr)
+            return UPLOAD_FAILED
+    finally:
+        heart.stop()
+        if own:
+            try:
+                bucket_lock.release(lock_client, bucket, heart.handle)
+            except Exception as exc:  # noqa: BLE001 - it expires on its own
+                print(f"note: could not release the publish lock ({exc})", file=sys.stderr)
     if failed:
         print(f"\n{len(failed)} of {len(changed)} file(s) failed:",
               file=sys.stderr)

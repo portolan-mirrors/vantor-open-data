@@ -57,10 +57,12 @@ catalog.json
   checked on 2026-12-24. The assets this mirror adds (`thumbnail`, `items`,
   `overview`, `version-*`) are relative: resolve them against the
   `collection.json` URL.
-- `file:checksum` on an upstream asset is the MD5 that S3 gives as the ETag
-  of a single-part upload, as a multihash (`d50110…`). About half the upstream
-  objects were uploaded in parts; their ETag is no digest, and they carry
-  `file:size` only.
+- `file:checksum` on an upstream asset is a multihash of its bytes. For an
+  object uploaded in one part it is the MD5 S3 gives as its ETag
+  (`d50110…`). For one uploaded in parts, whose ETag is no digest, it is a
+  SHA-256 (`1220…`) the mirror computed by reading the object once. Either
+  holds only while the object keeps the ETag it had when the mirror listed
+  it; an asset the mirror has not hashed yet carries `file:size` only.
 
 ## Query footprints and dates without fetching item JSON
 

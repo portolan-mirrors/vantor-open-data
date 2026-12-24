@@ -23,11 +23,12 @@ event name, and the upstream name is kept in `odp:event_id`. `odp:program`
 records which program the event came from (`vantor` or `maxar`). Legacy Maxar
 events are grouped by event year.
 
-The imagery is not copied. Every asset href points at the publisher's AWS
-Open Data bucket, which serves HTTP range requests and CORS, so GDAL,
+The imagery is not copied. Every imagery and mask href points at the
+publisher's AWS Open Data bucket, which serves HTTP range requests and CORS, so GDAL,
 rasterio, QGIS and browsers read the Cloud-Optimized GeoTIFFs in place. This
 catalog adds STAC 1.1 item JSON, a stac-geoparquet item index per event with more than one scene
-(`items.parquet`), thumbnails and documentation. Browse it in the
+(`items.parquet`), thumbnails and documentation; those assets are relative
+hrefs, resolved against each `collection.json`. Browse it in the
 [Portolan data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/vantor-open-data/catalog.json).
 
 ## License: non-commercial only

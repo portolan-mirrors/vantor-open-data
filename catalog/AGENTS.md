@@ -82,10 +82,10 @@ for row in walk("https://data.source.coop/portolan-mirrors/vantor-open-data/cata
 |---|---|---|
 | One item is | one acquisition strip | one ARD tile of one acquisition |
 | Item id | upstream id, e.g. `10300101253EF900` | `<catalog_id>-z<utm_zone>-<quadkey>` |
-| Primary asset | `visual` (RGB COG, roles `visual`, `data`) | `pan_analytic` and, on most tiles, `ms_analytic` (`data`); `visual`. Check that `ms_analytic` is present before you request it: some events have none |
+| Primary asset | `visual` (RGB COG, roles `visual`, `data`) | usually `pan_analytic` and `ms_analytic` (`data`) and `visual`; none is guaranteed (some tiles lack `pan_analytic`, some events have no `ms_analytic`), so check an item's asset keys first |
 | CRS of the COG | EPSG:4326 | the UTM zone in `proj:code` |
 | `phase` (`pre`/`post`) | yes, from the publisher | no |
-| Masks | none | GeoPackage and COG masks, role `metadata` |
+| Masks | none | usually GeoPackage and COG masks, role `metadata`; some events have no raster masks |
 
 `platform` is the satellite (`WV01`, `WV02`, `WV03`, `GE01` and others). Vantor
 items name it in `vehicle_name`. The build copied it to `platform` so one query

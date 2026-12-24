@@ -28,7 +28,7 @@ range requests and CORS. Do not add a step that downloads imagery.
 | Hand-written, tracked | `catalog/catalog.json`, `catalog/README.md`, `catalog/AGENTS.md`, `tools/events.yaml` | people (the sync appends new events to `events.yaml`) |
 | Sync state, tracked | `tools/upstream_state.json`: a hash of each event's STAC JSON keys and ETags as last published | `tools/sync.py` |
 | Generated, tracked | every other `catalog.json`, every `collection.json`, collection and subcatalog `README.md` and `AGENTS.md` | `tools/build_catalog.py` |
-| Generated, bucket only (gitignored) | one item JSON file per scene, `items.parquet`, `versions/items-<date>.parquet`, `thumbnail.jpg` | `tools/build_catalog.py`, `tools/sync.py`, `tools/thumbnails.py` |
+| Generated, bucket only (gitignored) | item JSON and `items.parquet` for each collection with more than one scene, `versions/items-<date>.parquet`, `thumbnail.jpg` | `tools/build_catalog.py`, `tools/sync.py`, `tools/thumbnails.py` |
 
 Edit the generator or `tools/events.yaml`, never generated output. The item
 JSON is regenerated from the upstream crawl on every build, so it stays out of
@@ -93,19 +93,38 @@ existing mirror, run a sync, not a bare publish: only `tools/sync.py`
 archives the outgoing `items.parquet` before replacing it.
 
 ```bash
+PY=~/.local/share/uv/tools/portolan-cli/bin/python   # or the venv of Build
 git pull    # the working tree must be level with main
 eval "$(~/.cargo/bin/source-coop creds --format env)"
-env -u AWS_PROFILE $PY tools/sync.py --publish --config catalog.publish.gateway.yaml
-env -u AWS_PROFILE $PY tools/sync.py --publish --force --config catalog.publish.gateway.yaml   # every event
+env -u AWS_PROFILE $PY tools/sync.py --publish --config catalog.publish.gateway.yaml \
+  --summary ../work/sync-summary.json
 ```
 
-Then commit and push what it changed, as the workflow's commit job does:
-`catalog/`, `tools/events.yaml` and `tools/upstream_state.json` together.
-Until that lands on `main`, the scheduled sync refuses to publish.
+That rebuilds what changed upstream. To rebuild everything on purpose, add
+`--force`; to rebuild some events, add `--events A,B`. Run one of these, not
+several in a row.
+
+If the summary says `"published": true` (some events may still be listed
+under `failed`), commit and push what the run changed, as the workflow's
+commit job does: `catalog/`, `tools/events.yaml` and
+`tools/upstream_state.json` together. Until that lands on `main`, the
+scheduled sync refuses to publish. If it says `false` and the run printed
+that the working tree was restored, nothing was uploaded: fix the cause and
+rerun. If an upload failed partway, the tree is left as built; rerun the
+same command, which reuses what already landed, then commit.
+
+A change to the hand-written files only goes out with a narrowed publish,
+never a bare one: a bare publish walks the gitignored item JSON and
+`items.parquet` too, and an old local copy would overwrite a newer one.
+
+```bash
+printf 'catalog.json\nREADME.md\nAGENTS.md\n' > ../work/only.txt
+env -u AWS_PROFILE $PY tools/publish.py --config catalog.publish.gateway.yaml \
+  --only-from ../work/only.txt --confirm
+```
 
 A bare `tools/publish.py --config catalog.publish.gateway.yaml --confirm`
-is for the first publication, or for a change to the hand-written files
-only.
+is for the first publication only.
 
 `tools/publish.py` walks `catalog/` on disk, so the gitignored item JSON,
 `items.parquet` and thumbnails publish with the tracked metadata. It uploads

@@ -87,4 +87,6 @@ event) or `events` (rebuild the listed events).
 See [AGENTS.md](AGENTS.md#build). In short: crawl, build, thumbnails, build
 again, `tests/run_all.py`. The first publication is `tools/publish.py --config
 catalog.publish.gateway.yaml --confirm` with Source Cooperative credentials, then
-`tools/sync.py --record`; later refreshes go through `tools/sync.py --publish`.
+`tools/sync.py --record --snapshot ../work/upstream`. Later refreshes go through
+`tools/sync.py --publish --config catalog.publish.gateway.yaml`, as
+[AGENTS.md](AGENTS.md#publishing) describes in full.

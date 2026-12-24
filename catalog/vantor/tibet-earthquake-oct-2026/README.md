@@ -2,7 +2,7 @@
 
 On October 22nd 2026 a 7.0 earthquake struck the northern part of Nagqu, part of the Tibet Autonomous Region in Southwestern China. At least 16 people were killed and 76 others were injured.
 
-This collection holds 6 STAC items from 6 satellite acquisitions, captured between 2026-10-07 and 2026-11-05 by LG06 (2), LG01 (1), LG03 (1), LG05 (1), WV03 (1). The publisher labels 5 as `post`-event and 1 as `pre`-event imagery. The publisher dates the event 2026-10-22; 1 of the 6 acquisitions predate it.
+This collection holds 6 STAC items from 6 satellite acquisitions, captured between 2026-10-07 and 2026-11-05 by LG06 (2), LG01 (1), LG03 (1), LG05 (1), WV03 (1). The publisher labels 5 as `post`-event and 1 as `pre`-event imagery. The publisher dates the event 2026-10-22; 1 of the 6 acquisitions predates it.
 
 ## Acquisitions
 

@@ -434,6 +434,9 @@ def main() -> int:
     # A reused snapshot is about to be refreshed: its old completion marker
     # must not survive an interruption and vouch for a mixed snapshot.
     (snapshot / "crawl.json").unlink(missing_ok=True)
+    # The root as published when this run started, read before anything
+    # else: the run refuses to upload if anyone changes it before then.
+    args.start_root = published_root(config) if args.publish else None
     current = upstream_digests(snapshot)
     state = load_state()
     p = plan(current, state, events, force)
@@ -468,9 +471,6 @@ def main() -> int:
         return done(1)
 
     if args.publish:
-        # The root as published when this run started: the run refuses to
-        # upload if anyone else changes it before the upload.
-        args.start_root = published_root(config)
         ahead = bucket_ahead(config)
         if ahead:
             summary["failed"].append("bucket-ahead-of-git")

@@ -43,6 +43,7 @@ from publish import (  # noqa: E402
     Upload,
     aws_session,
     content_type_for,
+    credential_source,
     is_publishable,
     is_unchanged,
     load_config,
@@ -159,7 +160,7 @@ def main() -> int:
 
     print(f"data_dir:    {base}/")
     print(f"target:      s3://{bucket}/{prefix}")
-    print(f"aws profile: {config.get('profile') or '(default session)'}")
+    print(f"credentials: {credential_source(config)}")
     print(f"suffixes:    {', '.join(sorted(PUBLISHABLE_SUFFIXES))}")
     print(f"{len(uploads)} file(s) staged, {len(changed)} to upload")
     print("this never deletes; removing a file here does not unpublish it")

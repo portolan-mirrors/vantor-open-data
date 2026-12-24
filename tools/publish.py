@@ -17,34 +17,11 @@ the org-wide OIDC role, as CI does. ``--config`` picks another file of the
 same shape, such as the gateway config for a local publish with
 ``source-coop creds``. It changes where objects go, never what is walked.
 
-Uploads go in three phases: archived versions (``versions/``) first, then
-data and item files, then the catalog, collection and guide documents. A run
-that dies halfway leaves the old metadata pointing at objects that exist.
-
-Change detection compares local size and MD5 against the object's size and
-ETag, so a normal publish uploads only what changed. Three caveats, all
-inherited from what a bucket listing can tell you:
-
-- A listing carries no Content-Type, so a file whose bytes are unchanged but
-  whose content-type mapping changed is skipped. Run ``--force`` after editing
-  CONTENT_TYPES.
-- Multipart-uploaded objects have a compound ETag that is not an MD5. Those are
-  compared on size alone.
-- ``--force`` skips the listing entirely.
-
-**It never deletes.** Removing a file from the published directory does not
-unpublish it. Delete the object yourself if that is what you meant.
-
-If boto3 is missing or the listing fails, every file is treated as changed and
-a dry run still works offline. It never silently skips.
-
-Both AWS calls go through one session, built by ``aws_session`` from the
-optional ``profile`` and ``region`` keys. Source Cooperative wants a named
-profile, and the default session can select the wrong account without one.
-
-Uploads run on a bounded thread pool of MAX_UPLOAD_WORKERS threads. A failed
-object is named on stderr and the run exits non-zero. One failure does not
-stop the other uploads.
+Uploads go in order: archived versions (``versions/``) first, then data and
+item files, then the catalog, collection and guide documents from the
+deepest directory up. publish.py stops after the first group with a
+failure, so a run that dies halfway leaves no parent linking a child that
+never landed.
 """
 from __future__ import annotations
 
@@ -216,6 +193,22 @@ def is_unchanged(upload: Upload, index: dict[str, tuple[int, str]]) -> bool:
     return etag == md5(upload.local)
 
 
+def env_credentials() -> bool:
+    """True when credentials arrive as environment variables, as they do in CI
+    (OIDC) and in a `source-coop creds` shell. They win over any profile."""
+    import os
+    return bool(os.environ.get("AWS_ACCESS_KEY_ID"))
+
+
+def credential_source(config: dict[str, str]) -> str:
+    """What the session will authenticate with, for the summary. No values."""
+    if env_credentials():
+        return "environment credentials"
+    if config.get("profile"):
+        return f"profile {config['profile']}"
+    return "(default session)"
+
+
 def aws_session(config: dict[str, str]):
     """The one boto3 session every AWS call in this script is built from.
 
@@ -226,12 +219,7 @@ def aws_session(config: dict[str, str]):
     """
     import boto3
 
-    # In CI there is no named profile: credentials arrive as environment
-    # variables. Honour the configured profile only when it exists locally.
-    import os
-    profile = config.get("profile") or None
-    if os.environ.get("AWS_ACCESS_KEY_ID"):
-        profile = None
+    profile = None if env_credentials() else (config.get("profile") or None)
     return boto3.Session(
         profile_name=profile,
         region_name=config.get("region") or None,
@@ -307,10 +295,20 @@ def status_of(exc) -> int | None:
 
 
 def is_transient(exc) -> bool:
-    """Worth another attempt: a gateway status, or a lost connection."""
-    if status_of(exc) in RETRY_STATUS:
-        return True
-    return any(t.__name__ in RETRY_EXCEPTIONS for t in type(exc).__mro__)
+    """Worth another attempt: a gateway status, or a lost connection.
+
+    boto3's upload_file wraps the ClientError in S3UploadFailedError, so the
+    cause and context chain is searched too.
+    """
+    seen = set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        if status_of(exc) in RETRY_STATUS:
+            return True
+        if any(t.__name__ in RETRY_EXCEPTIONS for t in type(exc).__mro__):
+            return True
+        exc = exc.__cause__ or exc.__context__
+    return False
 
 
 def remote_index(
@@ -413,11 +411,20 @@ def phase_of(upload: Upload) -> int:
 
 
 def phases(uploads: list[Upload]) -> list[list[Upload]]:
-    """Uploads split into the three ordered phases, empty phases dropped."""
-    out: list[list[Upload]] = [[], [], []]
-    for upload in uploads:
-        out[phase_of(upload)].append(upload)
-    return [p for p in out if p]
+    """Uploads in the order they must land, empty groups dropped.
+
+    Archives, then data and items, then the metadata documents from the
+    deepest directory up: a collection lands before the catalog that links
+    it, so a failure stops before any parent points at a missing child.
+    """
+    archives = [u for u in uploads if phase_of(u) == 0]
+    data = [u for u in uploads if phase_of(u) == 1]
+    by_depth: dict[int, list[Upload]] = {}
+    for u in uploads:
+        if phase_of(u) == 2:
+            by_depth.setdefault(len(u.local.parts), []).append(u)
+    groups = [archives, data] + [by_depth[d] for d in sorted(by_depth, reverse=True)]
+    return [g for g in groups if g]
 
 
 def main() -> int:
@@ -442,6 +449,12 @@ def main() -> int:
     args = parser.parse_args()
 
     config = load_config(args.config)
+    if args.config.resolve() != CONFIG.resolve():
+        # Another config may change where objects go, never what is walked.
+        default_dir = load_config(CONFIG)["publish_dir"]
+        if (ROOT / config["publish_dir"]).resolve() != (ROOT / default_dir).resolve():
+            sys.exit(f"{args.config.name} sets publish_dir {config['publish_dir']!r}; "
+                     f"only {default_dir!r} is published")
 
     stale = unedited_sentinels(config)
     if stale:
@@ -463,7 +476,7 @@ def main() -> int:
 
     print(f"publish_dir: {config['publish_dir']}/")
     print(f"target:      s3://{bucket}/{prefix}")
-    print(f"aws profile: {config.get('profile') or '(default session)'}")
+    print(f"credentials: {credential_source(config)}")
     print(f"{len(uploads)} file(s) published, {len(changed)} to upload")
     print("this never deletes; removing a file here does not unpublish it")
 

@@ -26,6 +26,7 @@ from publish import (  # noqa: E402
     Upload,
     aws_session,
     collect_uploads,
+    credential_source,
     content_type_for,
     is_unchanged,
     split_s3_uri,
@@ -237,7 +238,12 @@ else:
             "[profile a-profile]\nregion = eu-west-1\n",
         )
         os.environ["AWS_CONFIG_FILE"] = str(conf)
-        os.environ.pop("AWS_PROFILE", None)
+        # Ambient credentials and region (an OIDC job, a source-coop creds
+        # shell) would change what the session picks, so clear them here.
+        AMBIENT = ("AWS_PROFILE", "AWS_DEFAULT_PROFILE", "AWS_ACCESS_KEY_ID",
+                   "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_REGION",
+                   "AWS_DEFAULT_REGION")
+        saved_env = {k: os.environ.pop(k) for k in AMBIENT if k in os.environ}
 
         named = aws_session({"profile": "a-profile", "region": "us-west-2"})
         check(named.profile_name == "a-profile", "profile reaches the session")
@@ -254,6 +260,17 @@ else:
 
         empty = aws_session({"profile": "", "region": ""})
         check(empty.profile_name == "default", "an empty profile is no profile")
+
+        os.environ["AWS_ACCESS_KEY_ID"] = "AKIAFIXTURE"
+        os.environ["AWS_SECRET_ACCESS_KEY"] = "fixture"
+        env_wins = aws_session({"profile": "no-such-profile", "region": "us-west-2"})
+        check(env_wins.profile_name == "default",
+              "environment credentials win over a configured profile")
+        check(credential_source({"profile": "a-profile"}) == "environment credentials",
+              "the summary reports environment credentials")
+        for k in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+            os.environ.pop(k)
+        os.environ.update(saved_env)
 
 # Reporting happens once, at the very end of the file, so every check below
 # is covered too.
@@ -325,6 +342,24 @@ check(is_transient(EndpointConnectionError("no route")),
       "a lost connection is transient even with no HTTP status")
 check(is_transient(ReadTimeoutError("slow")), "a read timeout is transient")
 check(not is_transient(Boom(403)), "403 is not transient")
+
+
+class S3UploadFailedError(Exception):
+    """boto3's wrapper around the ClientError of a failed upload_file."""
+
+
+def wrapped(code):
+    try:
+        try:
+            raise Boom(code)
+        except Boom as inner:
+            raise S3UploadFailedError("upload failed") from inner
+    except S3UploadFailedError as outer:
+        return outer
+
+
+check(is_transient(wrapped(524)), "a wrapped 524 is transient")
+check(not is_transient(wrapped(403)), "a wrapped 403 is not transient")
 check(not is_transient(Refused("nope")), "an unknown error is not transient")
 check(status_of(EndpointConnectionError("x")) is None,
       "a connection error carries no status")

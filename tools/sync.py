@@ -353,15 +353,12 @@ def bucket_ahead(config: dict) -> str | None:
 
 
 def group_files() -> list[Path]:
-    """The catalog, README and AGENTS of the root and every subcatalog, and
-    the root's own assets."""
+    """The catalog, README and AGENTS of the root and every subcatalog."""
     out = []
     for cat in CATALOG.glob("**/catalog.json"):
         for name in ("catalog.json", "README.md", "AGENTS.md"):
             if (cat.parent / name).exists():
                 out.append(cat.parent / name)
-    # Files the root links, such as its icon: they go out before the root.
-    out += [f for f in (CATALOG / "_assets").glob("*") if f.is_file()]
     return sorted(out)
 
 
@@ -383,6 +380,9 @@ def publish_list(rebuilt: list[Path], new_archives: list[Path]) -> list[str]:
             if f.is_file() and "versions" not in f.relative_to(d).parts:
                 paths.add(f.relative_to(CATALOG))
     paths.update(f.relative_to(CATALOG) for f in group_files())
+    # Hand-made files the root links, such as its icon, go out before the
+    # root. They are not generated, so a rollback never touches them.
+    paths.update(f.relative_to(CATALOG) for f in (CATALOG / "_assets").glob("*") if f.is_file())
     return sorted(p.as_posix() for p in paths if is_publishable(p))
 
 
@@ -629,12 +629,14 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
     ours = (CATALOG / "catalog.json").read_bytes()
     try:
         before = published_root(config)
-    except Exception as exc:  # noqa: BLE001 - publish.py reports its own failure
-        before = None
-        log(f"note   cannot read the published root before publishing: {exc}")
+    except Exception as exc:  # noqa: BLE001 - without it no failure can be judged
+        log(f"error  cannot read the published root before publishing ({exc}); uploaded nothing")
+        summary["failed"].append("publish-refused")
+        return
     code = publish(args.config, listing)
-    if code == 3:
-        # Some objects landed. The root goes last and alone, so if the root
+    if code == 3 or code < 0:
+        # Some objects may have landed (3), or publish.py was killed (< 0)
+        # at an unknown point. The root goes last and alone, so if the root
         # changed to this run's, everything else landed and only the answer
         # was lost. A root already equal to ours before the run proves
         # nothing, and neither does a root nobody can read.
@@ -656,7 +658,7 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
         # back lets the same command run again; it rebuilds the same events,
         # reuses an archive that already landed (its bytes are checked) and
         # uploads the rest.
-        summary["failed"].append("publish" if code == 3 else "publish-refused")
+        summary["failed"].append("publish" if code == 3 or code < 0 else "publish-refused")
         return
     summary["published"] = True
     write_state(current, ok, load_state())

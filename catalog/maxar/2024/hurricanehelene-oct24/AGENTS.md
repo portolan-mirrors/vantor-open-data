@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/hurricanehelene-oct24/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(-82.9972, 34.7478))
+WHERE ST_Intersects(geometry, ST_Point(-83.007103, 34.745914))
 ORDER BY datetime;
 ```
 

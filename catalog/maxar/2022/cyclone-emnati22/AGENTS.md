@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/cyclone-emnati22/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(47.7196, -24.0312))
+WHERE ST_Intersects(geometry, ST_Point(47.719608, -24.030915))
 ORDER BY datetime;
 ```
 

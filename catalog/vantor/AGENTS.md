@@ -7,14 +7,14 @@ License: CC BY-NC 4.0, non-commercial only.
 ## The item model, for every Vantor event
 
 - One item is one full acquisition strip. Its id is the upstream id.
-- `visual` is the only image: an RGB COG in EPSG:4326 with roles `visual` and `data`. The publisher's band list, which it puts in the item properties, is moved to the asset's `eo:bands`.
+- `visual` is the only image: an RGB COG in EPSG:4326, with roles `visual` and `data` on an item, and role `data` where a one-scene event carries it as a collection asset. The publisher's band list, which it puts in the item properties, is moved to the asset's `eo:bands`.
 - `phase` (`pre` or `post`) is the publisher's label. `published` is when it released the scene.
 - `platform` is copied from the publisher's `vehicle_name`, so one query works across Vantor and Maxar.
 
 ## Quirks
 
 - A strip COG can be tens of GB. Read overviews or windows, never the whole file.
-- Collection ids are lowercase upstream event ids; `odp:event_id` keeps the upstream id.
+- Collection ids are slugs of the upstream event ids; `odp:event_id` keeps the exact upstream id.
 - `odp:event_date` is the publisher's event date, normalised to RFC 3339; where the publisher's text was malformed it is kept in `odp:event_date_upstream`.
 
 ## Events

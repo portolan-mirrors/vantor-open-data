@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2021/tonga-volcano21/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(-175.2062, -21.3325))
+WHERE ST_Intersects(geometry, ST_Point(-175.20046, -21.333888))
 ORDER BY datetime;
 ```
 

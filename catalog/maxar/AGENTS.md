@@ -12,5 +12,5 @@ One subcatalog per event year, one collection per event. License: CC BY-NC 4.0, 
 ## Quirks
 
 - Upstream writes `datetime` as `2021-05-07 19:02:56Z`; it is normalised to RFC 3339.
-- Collection ids are lowercase upstream event ids; `odp:event_id` keeps the upstream id.
+- Collection ids are slugs of the upstream event ids (`Iceland-Volcano_Eruption-Dec-2023` is `iceland-volcano-eruption-dec-2023`); `odp:event_id` keeps the exact upstream id.
 - The upstream item is linked from each item with `rel: derived_from`.

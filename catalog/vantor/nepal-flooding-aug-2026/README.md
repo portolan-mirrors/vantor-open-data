@@ -34,7 +34,7 @@ This collection holds 33 STAC items from 33 satellite acquisitions, captured bet
 | `B030001100EF5110` | 2026-09-08 | WV02 | 0.71 | post |
 | `B030001100EF5210` | 2026-09-08 | WV02 | 0.77 | post |
 
-8 more acquisitions are in `items.parquet` (group by `catalog_id`).
+8 more acquisitions are in `items.parquet` (one row each).
 
 The publisher dates the event 2026-08-26; 4 of the 33 acquisitions predate it. Every item has `thumbnail`, `visual`.
 

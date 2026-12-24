@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/japan-earthquake-jan-2024/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(137.2559, 36.6504))
+WHERE ST_Intersects(geometry, ST_Point(137.255899, 36.650178))
 ORDER BY datetime;
 ```
 

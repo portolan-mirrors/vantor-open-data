@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/ghana-explosion22/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(-1.9469, 5.5875))
+WHERE ST_Intersects(geometry, ST_Point(-1.952961, 5.58963))
 ORDER BY datetime;
 ```
 

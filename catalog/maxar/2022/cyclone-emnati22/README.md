@@ -8,12 +8,12 @@ This collection holds 794 STAC items from 6 satellite acquisitions, captured bet
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `105001001F17C100` | 2020-08-11 | GE01 | 0.50 | 125 |
-| `10300100C1AAE600` | 2021-06-30 | WV02 | 0.49 | 130 |
-| `1040010068610000` | 2021-06-30 | WV03 | 0.39 | 53 |
-| `10300100C2D81700` | 2021-07-11 | WV02 | 0.58 | 129 |
-| `10500100289B7E00` | 2021-12-05 | GE01 | 0.51 | 174 |
-| `105001002A31C400` | 2022-02-28 | GE01 | 0.52 | 183 |
+| `105001001F17C100` | 2020-08-11 | GE01 | 0.50-0.52 | 125 |
+| `10300100C1AAE600` | 2021-06-30 | WV02 | 0.49-0.55 | 130 |
+| `1040010068610000` | 2021-06-30 | WV03 | 0.39-0.40 | 53 |
+| `10300100C2D81700` | 2021-07-11 | WV02 | 0.55-0.58 | 129 |
+| `10500100289B7E00` | 2021-12-05 | GE01 | 0.50-0.51 | 174 |
+| `105001002A31C400` | 2022-02-28 | GE01 | 0.49-0.52 | 183 |
 
 Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`.
 

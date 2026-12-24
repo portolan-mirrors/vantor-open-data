@@ -8,7 +8,7 @@ This collection holds 44 STAC items from 1 satellite acquisitions, captured betw
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `102001011DCD2700` | 2025-11-30 | WV01 | 0.80 | 44 |
+| `102001011DCD2700` | 2025-11-30 | WV01 | 0.76-0.82 | 44 |
 
 Every item has `data-mask`, `pan_analytic`, `visual`.
 

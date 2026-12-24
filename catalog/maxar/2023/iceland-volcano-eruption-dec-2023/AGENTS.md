@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/iceland-volcano-eruption-dec-2023/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(-22.2952, 64.0798))
+WHERE ST_Intersects(geometry, ST_Point(-22.295196, 64.080021))
 ORDER BY datetime;
 ```
 

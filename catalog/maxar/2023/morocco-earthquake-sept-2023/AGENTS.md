@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/morocco-earthquake-sept-2023/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(-8.1010, 30.5468))
+WHERE ST_Intersects(geometry, ST_Point(-8.100988, 30.547227))
 ORDER BY datetime;
 ```
 

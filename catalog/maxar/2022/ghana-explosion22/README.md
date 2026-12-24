@@ -8,9 +8,9 @@ This collection holds 223 STAC items from 3 satellite acquisitions, captured bet
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `103001009F749C00` | 2020-01-06 | WV02 | 0.52 | 150 |
-| `10500100295DD600` | 2022-01-16 | GE01 | 0.48 | 50 |
-| `105001002974C700` | 2022-01-22 | GE01 | 0.56 | 23 |
+| `103001009F749C00` | 2020-01-06 | WV02 | 0.46-0.52 | 150 |
+| `10500100295DD600` | 2022-01-16 | GE01 | 0.48-0.52 | 50 |
+| `105001002974C700` | 2022-01-22 | GE01 | 0.54-0.57 | 23 |
 
 Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`.
 

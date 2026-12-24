@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Vantor event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/marianas-typhoon-bavi-jul-2026/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(145.6189, 14.9857))
+WHERE ST_Intersects(geometry, ST_Point(145.618891, 14.985714))
 ORDER BY datetime;
 ```
 

@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/new-zealand-flooding23/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(174.7646, -36.7744))
+WHERE ST_Intersects(geometry, ST_Point(174.764549, -36.774501))
 ORDER BY datetime;
 ```
 

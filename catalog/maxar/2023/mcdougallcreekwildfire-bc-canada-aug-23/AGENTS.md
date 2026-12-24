@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/mcdougallcreekwildfire-bc-canada-aug-23/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(-119.4103, 49.9870))
+WHERE ST_Intersects(geometry, ST_Point(-119.410255, 49.987128))
 ORDER BY datetime;
 ```
 

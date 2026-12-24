@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Vantor event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/tibet-earthquake-oct-2026/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(92.0588, 31.4500))
+WHERE ST_Intersects(geometry, ST_Point(92.063923, 31.44266))
 ORDER BY datetime;
 ```
 

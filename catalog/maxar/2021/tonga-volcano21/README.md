@@ -9,15 +9,15 @@ This collection holds 339 STAC items from 10 satellite acquisitions, captured be
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
 | `10300100BC131900` | 2021-03-27 | WV02 | 0.57 | 25 |
-| `10300100CCD4E100` | 2022-01-14 | WV02 | 0.52 | 20 |
-| `10500100295B2900` | 2022-01-15 | GE01 | 0.81 | 51 |
+| `10300100CCD4E100` | 2022-01-14 | WV02 | 0.52-0.54 | 20 |
+| `10500100295B2900` | 2022-01-15 | GE01 | 0.78-0.81 | 51 |
 | `10300100CB08B200` | 2022-01-17 | WV02 | 0.51 | 20 |
-| `10300100CB37CA00` | 2022-01-17 | WV02 | 0.55 | 85 |
+| `10300100CB37CA00` | 2022-01-17 | WV02 | 0.54-0.55 | 85 |
 | `10300100CC09BB00` | 2022-01-17 | WV02 | 0.52 | 18 |
 | `10300100CDADC400` | 2022-01-17 | WV02 | 0.51 | 20 |
-| `10400100718A2000` | 2022-01-18 | WV03 | 0.43 | 37 |
-| `1040010071C26C00` | 2022-01-18 | WV03 | 0.41 | 28 |
-| `1040010072C90800` | 2022-01-18 | WV03 | 0.41 | 35 |
+| `10400100718A2000` | 2022-01-18 | WV03 | 0.42-0.43 | 37 |
+| `1040010071C26C00` | 2022-01-18 | WV03 | 0.40-0.41 | 28 |
+| `1040010072C90800` | 2022-01-18 | WV03 | 0.40-0.42 | 35 |
 
 Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`.
 

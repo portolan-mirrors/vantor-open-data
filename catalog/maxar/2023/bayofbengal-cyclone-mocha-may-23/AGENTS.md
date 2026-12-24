@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/bayofbengal-cyclone-mocha-may-23/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(92.8739, 20.5965))
+WHERE ST_Intersects(geometry, ST_Point(92.873912, 20.596523))
 ORDER BY datetime;
 ```
 

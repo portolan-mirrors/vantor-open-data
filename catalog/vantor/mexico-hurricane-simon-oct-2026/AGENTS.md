@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Vantor event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/mexico-hurricane-simon-oct-2026/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(-105.2057, 20.6092))
+WHERE ST_Intersects(geometry, ST_Point(-105.237907, 20.660001))
 ORDER BY datetime;
 ```
 

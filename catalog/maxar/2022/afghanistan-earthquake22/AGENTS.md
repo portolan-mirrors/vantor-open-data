@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/afghanistan-earthquake22/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(69.7283, 33.1325))
+WHERE ST_Intersects(geometry, ST_Point(69.72081, 33.156266))
 ORDER BY datetime;
 ```
 

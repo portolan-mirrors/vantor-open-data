@@ -10,7 +10,7 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 INSTALL spatial; LOAD spatial;
 SELECT id, datetime, platform, assets.visual.href AS cog
 FROM read_parquet('https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/smokehousecreek-wildfires-texas-mar24/items.parquet')
-WHERE ST_Intersects(geometry, ST_Point(-100.8062, 36.0105))
+WHERE ST_Intersects(geometry, ST_Point(-100.806249, 36.010534))
 ORDER BY datetime;
 ```
 

@@ -768,31 +768,35 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
         before = [r for r in acqs if r["date"] < event_date[:10]]
         timing = (f"The publisher dates the event {event_date[:10]}; {len(before)} of the "
                   f"{len(acqs)} acquisitions predate it.")
+    # The description's first paragraph is the publisher's account; the
+    # second opens with this collection's counts, then program-wide text that
+    # the program README states once.
+    story, rest = coll["description"].split("\n\n", 1)
+    counts = rest.split(" The imagery is ", 1)[0]
     readme = f"""# {coll['title']}
 
-{coll['description']}
+{story}
+
+{counts} {timing}
 
 ## Acquisitions
 
 {acq_table(acqs)}
 
-{timing}{" " if timing else ""}{asset_line}
-
-{"" if single else f"Every item is a row of [`items.parquet`]({url}). [AGENTS.md](AGENTS.md) has queries."}
+{asset_line}
+{"[AGENTS.md](AGENTS.md) gives its href." if single else f"Every item is a row of [`items.parquet`]({url}); [AGENTS.md](AGENTS.md) has queries."}
 
 ## License and source
 
-CC BY-NC 4.0, non-commercial only. Credit "{prog['attribution']}". The
-[root README]({up}README.md#license-non-commercial-only) quotes the licence notice.
-Upstream: the `{ev['upstream_id']}` collection of the [{prog['name']}]({prog['root']}),
-mirrored by [`tools/build_catalog.py`]({REPO}/blob/main/tools/build_catalog.py) and kept
-current by the daily sync. Report problems in the [issue tracker]({REPO}/issues).
+CC BY-NC 4.0, non-commercial only: credit "{prog['attribution']}"
+([licence notice]({up}README.md#license-non-commercial-only)). Mirrored from the
+`{ev['upstream_id']}` collection of the [{prog['name']}]({prog['root']}); the
+[{prog['short']} guide]({up}{ev['program']}/AGENTS.md) describes the imagery and its quirks.
 """
     (coll_dir / "README.md").write_text(readme)
 
     # A point inside the newest item's footprint, so the example returns
-    # rows: the mean of its outer ring's vertices. tests/test_doc_queries.py
-    # checks that it returns rows.
+    # rows. tests/test_doc_queries.py checks that it does.
     cx, cy = example_point(newest["geometry"])
     crs = sorted({c for i in items for c in [i["properties"].get("proj:code"),
                                               *(a.get("proj:code") for a in i["assets"].values())] if c})
@@ -830,15 +834,14 @@ ORDER BY datetime;
 The item model, CRS rules and quirks shared by every {prog['short']} event are in
 [the program guide]({program_guide}). Licence: CC BY-NC 4.0, non-commercial.
 
+## Acquisitions
+
+{acq_table(acqs)}
+
 ## Scenes over a point
 
-{query_section}## Read the newest scene
-
-```python
-import rasterio
-with rasterio.open("{newest['assets']['visual']['href']}") as src:
-    print(src.crs, src.shape, src.overviews(1))
-```
+{query_section}The newest scene's COG, to open as the program guide shows:
+`{newest['assets']['visual']['href']}`
 
 ## Particular to this event
 
@@ -895,6 +898,17 @@ def newest(entries: list[dict]) -> str:
     return max(e["coll"]["updated"] for e in entries)
 
 
+def newest_visual(built: list[dict]) -> str:
+    """The visual COG href of the newest scene of the newest collection."""
+    b = max(built, key=lambda b: b["summary"]["end"])
+    coll = b["coll"]
+    if "visual" in coll.get("assets", {}):
+        return coll["assets"]["visual"]["href"]
+    items = [json.loads((b["dir"] / link["href"]).read_text())
+             for link in coll["links"] if link["rel"] == "item"]
+    return max(items, key=lambda i: i["properties"]["datetime"])["assets"]["visual"]["href"]
+
+
 def build_groups(built: list[dict]) -> None:
     vantor = [b for b in built if b["ev"]["program"] == "vantor"]
     maxar = [b for b in built if b["ev"]["program"] == "maxar"]
@@ -932,6 +946,10 @@ def build_groups(built: list[dict]) -> None:
         "the scene.\n"
         "- `platform` is copied from the publisher's `vehicle_name`, so one query works across "
         "Vantor and Maxar.\n\n"
+        "## Read a COG\n\n"
+        f"```python\nimport rasterio\nhref = \"{newest_visual(vantor)}\"  # any `assets.visual.href`\n"
+        "with rasterio.open(href) as src:\n"
+        "    print(src.crs, src.shape, src.overviews(1))\n    small = src.read(out_shape=(3, 512, 512))\n```\n\n"
         "## Quirks\n\n"
         "- A strip COG can be tens of GB. Read overviews or windows, never the whole file.\n"
         "- Collection ids are slugs of the upstream event ids; `odp:event_id` keeps the exact "
@@ -995,6 +1013,10 @@ def build_groups(built: list[dict]) -> None:
         "them is guaranteed; each collection's AGENTS.md names the keys some of its items lack.\n"
         "- Upstream items have no pre/post `phase` label. Compare `datetime` with the event "
         "yourself; several events include imagery from years before.\n\n"
+        "## Read a COG\n\n"
+        f"```python\nimport rasterio\nhref = \"{newest_visual(maxar)}\"  # any asset href\n"
+        "with rasterio.open(href) as src:\n"
+        "    print(src.crs, src.shape, src.overviews(1))\n```\n\n"
         "## Quirks\n\n"
         "- Upstream writes `datetime` as `2021-05-07 19:02:56Z`; it is normalised to RFC 3339.\n"
         "- Collection ids are slugs of the upstream event ids (`Iceland-Volcano_Eruption-Dec-2023` "

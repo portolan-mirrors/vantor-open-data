@@ -19,7 +19,7 @@ This collection holds 185 STAC items from 10 satellite acquisitions, captured be
 | `105001002DAB2F00` | 2022-08-04 | GE01 | 0.45-0.46 | 15 |
 | `10300100D8629B00` | 2022-08-07 | WV02 | 0.81-0.83 | 14 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/kentucky-flooding-7-29-2022/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

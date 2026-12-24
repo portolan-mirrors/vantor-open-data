@@ -48,5 +48,8 @@ __pycache__/
 /catalog/**/*.jpg
 /catalog/**/*.png
 !/catalog/_assets/**
+# The browsing catalogs that group a large collection's items
+# (tools/build_catalog.py, GROUPS): bucket only, like the items they hold.
+/catalog/**/groups/
 # roborev snapshots
 /.roborev/

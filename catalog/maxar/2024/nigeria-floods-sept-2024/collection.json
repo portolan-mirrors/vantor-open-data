@@ -45,6 +45,7 @@
   "odp:program": "maxar",
   "odp:event_id": "Nigeria-Floods-Sept-2024",
   "odp:non_commercial": true,
+  "odp:item_count": 18,
   "extent": {
     "spatial": {
       "bbox": [
@@ -88,6 +89,20 @@
       "file:size": 128811,
       "file:checksum": "122059498ceb67ff51dee61c2d46d8fb8d3201adbb6a79d80f59852f646a10360926"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of every scene of this event",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2024-01-12T09:33:15Z",
+      "end_datetime": "2024-03-25T09:39:24Z",
+      "file:size": 7497243,
+      "file:checksum": "12205033cb672782edb0cc4d85e58994b02ee42a86e323b8c78da414411ae00ac69a"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -96,8 +111,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 45827,
-      "file:checksum": "1220fbbadb05717e5ffb3db0c2c8d21fd8b9bf45c96f3629ec63d7650c7715da2c42"
+      "file:size": 45790,
+      "file:checksum": "1220c78b660c361ffe5c9593c764b8656ea1ca14ff84c30249044aed6c462b340018"
     }
   },
   "links": [

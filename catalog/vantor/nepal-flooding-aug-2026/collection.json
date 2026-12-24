@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "Nepal-Flooding-Aug-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 33,
   "extent": {
     "spatial": {
       "bbox": [
@@ -98,6 +99,20 @@
       "file:size": 67324,
       "file:checksum": "12206c8340e4183fa0189b5e3c144496995c95a6a8de5aa0dcd724ec3fa180fb9e6e"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of every scene of this event",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2021-10-16T05:22:48.188180Z",
+      "end_datetime": "2026-09-18T01:21:57.499590Z",
+      "file:size": 1158803,
+      "file:checksum": "1220670b9dec521aa35568285d188ad0194095bc3992f12c8c27a27b68238ead4d75"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -106,8 +121,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 145309,
-      "file:checksum": "122071cc869bf6ce59e20d7720d2998c69db0dafa1515543803194938ed14ed132db"
+      "file:size": 146850,
+      "file:checksum": "1220d461c28059b9c3fed20f7b8276a29827a590f532b368ec1020c0608c46388671"
     }
   },
   "links": [
@@ -158,202 +173,94 @@
       "title": "Upstream STAC collection"
     },
     {
-      "rel": "item",
-      "href": "./10300100C86CED00/10300100C86CED00.json",
-      "type": "application/geo+json",
-      "title": "2021-10-16 WV02 10300100C86CED00"
+      "rel": "child",
+      "href": "./groups/2021-10-16/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2021-10-16"
     },
     {
-      "rel": "item",
-      "href": "./10500100364E8400/10500100364E8400.json",
-      "type": "application/geo+json",
-      "title": "2023-09-17 GE01 10500100364E8400"
+      "rel": "child",
+      "href": "./groups/2023-09-17/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2023-09-17"
     },
     {
-      "rel": "item",
-      "href": "./10300100FCB83600/10300100FCB83600.json",
-      "type": "application/geo+json",
-      "title": "2024-05-29 WV02 10300100FCB83600"
+      "rel": "child",
+      "href": "./groups/2024-05-29/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2024-05-29"
     },
     {
-      "rel": "item",
-      "href": "./B160001100CDB210/B160001100CDB210.json",
-      "type": "application/geo+json",
-      "title": "2026-02-05 LG06 B160001100CDB210"
+      "rel": "child",
+      "href": "./groups/2026-02-05/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-02-05"
     },
     {
-      "rel": "item",
-      "href": "./B040001100881410/B040001100881410.json",
-      "type": "application/geo+json",
-      "title": "2026-08-27 WV03 B040001100881410"
+      "rel": "child",
+      "href": "./groups/2026-08-27/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-08-27"
     },
     {
-      "rel": "item",
-      "href": "./B040001100881610/B040001100881610.json",
-      "type": "application/geo+json",
-      "title": "2026-08-27 WV03 B040001100881610"
+      "rel": "child",
+      "href": "./groups/2026-08-28/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-08-28"
     },
     {
-      "rel": "item",
-      "href": "./B040001100882F10/B040001100882F10.json",
-      "type": "application/geo+json",
-      "title": "2026-08-27 WV03 B040001100882F10"
+      "rel": "child",
+      "href": "./groups/2026-08-31/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-08-31"
     },
     {
-      "rel": "item",
-      "href": "./B040001100881710/B040001100881710.json",
-      "type": "application/geo+json",
-      "title": "2026-08-27 WV03 B040001100881710"
+      "rel": "child",
+      "href": "./groups/2026-09-01/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-09-01"
     },
     {
-      "rel": "item",
-      "href": "./B030001100CF1110/B030001100CF1110.json",
-      "type": "application/geo+json",
-      "title": "2026-08-28 WV02 B030001100CF1110"
+      "rel": "child",
+      "href": "./groups/2026-09-05/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-09-05"
     },
     {
-      "rel": "item",
-      "href": "./B030001100CF1310/B030001100CF1310.json",
-      "type": "application/geo+json",
-      "title": "2026-08-28 WV02 B030001100CF1310"
+      "rel": "child",
+      "href": "./groups/2026-09-06/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-09-06"
     },
     {
-      "rel": "item",
-      "href": "./B030001100CF1210/B030001100CF1210.json",
-      "type": "application/geo+json",
-      "title": "2026-08-28 WV02 B030001100CF1210"
+      "rel": "child",
+      "href": "./groups/2026-09-07/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-09-07"
     },
     {
-      "rel": "item",
-      "href": "./B030001100CF1610/B030001100CF1610.json",
-      "type": "application/geo+json",
-      "title": "2026-08-28 WV02 B030001100CF1610"
+      "rel": "child",
+      "href": "./groups/2026-09-08/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-09-08"
     },
     {
-      "rel": "item",
-      "href": "./B110001101165110/B110001101165110.json",
-      "type": "application/geo+json",
-      "title": "2026-08-28 LG01 B110001101165110"
+      "rel": "child",
+      "href": "./groups/2026-09-09/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-09-09"
     },
     {
-      "rel": "item",
-      "href": "./B130001101153A10/B130001101153A10.json",
-      "type": "application/geo+json",
-      "title": "2026-08-31 LG03 B130001101153A10"
+      "rel": "child",
+      "href": "./groups/2026-09-12/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-09-12"
     },
     {
-      "rel": "item",
-      "href": "./B1400011010A2910/B1400011010A2910.json",
-      "type": "application/geo+json",
-      "title": "2026-09-01 LG04 B1400011010A2910"
-    },
-    {
-      "rel": "item",
-      "href": "./B1400011010A2E10/B1400011010A2E10.json",
-      "type": "application/geo+json",
-      "title": "2026-09-01 LG04 B1400011010A2E10"
-    },
-    {
-      "rel": "item",
-      "href": "./B120001101226410/B120001101226410.json",
-      "type": "application/geo+json",
-      "title": "2026-09-05 LG02 B120001101226410"
-    },
-    {
-      "rel": "item",
-      "href": "./B0500011006DC010/B0500011006DC010.json",
-      "type": "application/geo+json",
-      "title": "2026-09-06 GE01 B0500011006DC010"
-    },
-    {
-      "rel": "item",
-      "href": "./B1300011011E5610/B1300011011E5610.json",
-      "type": "application/geo+json",
-      "title": "2026-09-07 LG03 B1300011011E5610"
-    },
-    {
-      "rel": "item",
-      "href": "./B1300011011E5810/B1300011011E5810.json",
-      "type": "application/geo+json",
-      "title": "2026-09-07 LG03 B1300011011E5810"
-    },
-    {
-      "rel": "item",
-      "href": "./B120001101250A10/B120001101250A10.json",
-      "type": "application/geo+json",
-      "title": "2026-09-07 LG02 B120001101250A10"
-    },
-    {
-      "rel": "item",
-      "href": "./B160001101DA4B10/B160001101DA4B10.json",
-      "type": "application/geo+json",
-      "title": "2026-09-07 LG06 B160001101DA4B10"
-    },
-    {
-      "rel": "item",
-      "href": "./B14000110114DC10/B14000110114DC10.json",
-      "type": "application/geo+json",
-      "title": "2026-09-07 LG04 B14000110114DC10"
-    },
-    {
-      "rel": "item",
-      "href": "./B1300011011F4F10/B1300011011F4F10.json",
-      "type": "application/geo+json",
-      "title": "2026-09-08 LG03 B1300011011F4F10"
-    },
-    {
-      "rel": "item",
-      "href": "./B030001100EF5510/B030001100EF5510.json",
-      "type": "application/geo+json",
-      "title": "2026-09-08 WV02 B030001100EF5510"
-    },
-    {
-      "rel": "item",
-      "href": "./B030001100EF5910/B030001100EF5910.json",
-      "type": "application/geo+json",
-      "title": "2026-09-08 WV02 B030001100EF5910"
-    },
-    {
-      "rel": "item",
-      "href": "./B030001100EF5110/B030001100EF5110.json",
-      "type": "application/geo+json",
-      "title": "2026-09-08 WV02 B030001100EF5110"
-    },
-    {
-      "rel": "item",
-      "href": "./B030001100EF5210/B030001100EF5210.json",
-      "type": "application/geo+json",
-      "title": "2026-09-08 WV02 B030001100EF5210"
-    },
-    {
-      "rel": "item",
-      "href": "./B14000110116A310/B14000110116A310.json",
-      "type": "application/geo+json",
-      "title": "2026-09-08 LG04 B14000110116A310"
-    },
-    {
-      "rel": "item",
-      "href": "./B0400011009ECD10/B0400011009ECD10.json",
-      "type": "application/geo+json",
-      "title": "2026-09-09 WV03 B0400011009ECD10"
-    },
-    {
-      "rel": "item",
-      "href": "./B1200011012B2A10/B1200011012B2A10.json",
-      "type": "application/geo+json",
-      "title": "2026-09-12 LG02 B1200011012B2A10"
-    },
-    {
-      "rel": "item",
-      "href": "./B160001101ECBC10/B160001101ECBC10.json",
-      "type": "application/geo+json",
-      "title": "2026-09-18 LG06 B160001101ECBC10"
-    },
-    {
-      "rel": "item",
-      "href": "./B160001101ECBD10/B160001101ECBD10.json",
-      "type": "application/geo+json",
-      "title": "2026-09-18 LG06 B160001101ECBD10"
+      "rel": "child",
+      "href": "./groups/2026-09-18/catalog.json",
+      "type": "application/json",
+      "title": "Nepal Flooding Aug 2026, Vantor Open Data: 2026-09-18"
     }
   ],
   "odp:event_date": "2026-08-26T03:30:00Z",

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Download the published thumbnail of every tracked collection.
+"""Download the published thumbnail and overview mosaic of every tracked
+collection.
 
-Thumbnails are gitignored. CI rebuilds the catalog from upstream, and
-tools/build_catalog.py only declares a thumbnail asset when the file exists,
+Thumbnails and overviews (tools/overviews.py) are gitignored. CI rebuilds the catalog from upstream, and
+tools/build_catalog.py only declares those assets when the files exist,
 so CI fetches the published copies first. The build then writes the same
 size and checksum that the tracked collection.json holds.
 
@@ -36,21 +37,22 @@ def main() -> int:
     declared = 0
     for path in sorted(base.glob("**/collection.json")):
         coll = json.loads(path.read_text())
-        asset = coll.get("assets", {}).get("thumbnail")
-        if not asset:
-            continue
-        declared += 1
-        rel = (path.parent / asset["href"]).resolve().relative_to(base.resolve()).as_posix()
-        try:
-            with urllib.request.urlopen(f"{public}/{rel}", timeout=60) as resp:
-                (base / rel).write_bytes(resp.read())
-            fetched += 1
-        except urllib.error.HTTPError as exc:
-            if exc.code != 404:
-                raise
-            print(f"missing {rel}: not published yet; tools/thumbnails.py renders it")
-            missing += 1
-    print(f"fetched {fetched} thumbnail(s), {missing} not published")
+        declared += "thumbnail" in coll.get("assets", {})
+        for key in ("thumbnail", "overview"):
+            asset = coll.get("assets", {}).get(key)
+            if not asset:
+                continue
+            rel = (path.parent / asset["href"]).resolve().relative_to(base.resolve()).as_posix()
+            try:
+                with urllib.request.urlopen(f"{public}/{rel}", timeout=120) as resp:
+                    (base / rel).write_bytes(resp.read())
+                fetched += 1
+            except urllib.error.HTTPError as exc:
+                if exc.code != 404:
+                    raise
+                print(f"missing {rel}: not published yet")
+                missing += 1
+    print(f"fetched {fetched} thumbnail(s) and overview(s), {missing} not published")
     if not declared:
         print("error  no tracked collection declares a thumbnail", file=sys.stderr)
         return 1

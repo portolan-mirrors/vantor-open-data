@@ -28,7 +28,7 @@ The imagery is not copied. Every imagery and mask href points at the
 publisher's AWS Open Data bucket, which serves HTTP range requests and CORS, so GDAL,
 rasterio, QGIS and browsers read the Cloud-Optimized GeoTIFFs in place. This
 catalog adds STAC 1.1 item JSON, a stac-geoparquet item index per event with more than one scene
-(`items.parquet`), thumbnails and documentation; those assets are relative
+(`items.parquet`), an overview mosaic per multi-scene event, thumbnails and documentation; those assets are relative
 hrefs, resolved against each `collection.json`. Browse it in the
 [Portolan data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/vantor-open-data/catalog.json).
 

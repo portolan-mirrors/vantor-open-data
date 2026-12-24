@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "Typhoon-Gezani-Feb-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 8,
   "extent": {
     "spatial": {
       "bbox": [
@@ -97,6 +98,20 @@
       "file:size": 95405,
       "file:checksum": "1220a4d4b58a65cbfeaf492c37b46ab17bbe08b8e257431a47f4459f0516cbe61499"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of every scene of this event",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2025-04-09T06:49:50.411043Z",
+      "end_datetime": "2026-02-15T04:16:25.999651Z",
+      "file:size": 98013,
+      "file:checksum": "12200bb8ecd5cdf56cf4a6207e6bed22e8b690659c82852aa4d03f88f5b74a79108d"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -105,8 +120,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 29663,
-      "file:checksum": "12205fb76e1332373c287fdcf2682b7bc66f6c7578479248eb0152c58b52716e5885"
+      "file:size": 30347,
+      "file:checksum": "1220c9804237eca4bece017ae23a0c5a85cbff742670d1cf7d3319ce812eb6fb1f32"
     }
   },
   "links": [

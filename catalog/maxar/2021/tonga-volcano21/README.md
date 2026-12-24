@@ -19,7 +19,7 @@ This collection holds 339 STAC items from 10 satellite acquisitions, captured be
 | `1040010071C26C00` | 2022-01-18 | WV03 | 0.40-0.41 | 28 |
 | `1040010072C90800` | 2022-01-18 | WV03 | 0.40-0.42 | 35 |
 
-Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`.
+Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2021/tonga-volcano21/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

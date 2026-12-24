@@ -20,7 +20,7 @@ This collection holds 245 STAC items from 11 satellite acquisitions, captured be
 | `10300500DDF89E00` | 2023-04-23 | WV02 | 0.54 | 12 |
 | `1050010033C95B00` | 2023-05-23 | GE01 | 0.55-0.68 | 120 |
 
-Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `data-mask` (244 of 245), `cloud-mask` (1 of 245), `cloud-mask-raster` (1 of 245), `cloud-shadow-mask` (1 of 245).
+Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `data-mask` (244 of 245), `cloud-mask` (1 of 245), `cloud-mask-raster` (1 of 245), `cloud-shadow-mask` (1 of 245). The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/emilia-romagna-italy-flooding-may23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

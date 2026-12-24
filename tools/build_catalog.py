@@ -213,6 +213,30 @@ def load_sizes(snap: Path, program: str) -> dict[str, int]:
     return sizes
 
 
+MD5_ETAG = re.compile(r"^[0-9a-f]{32}$")
+
+
+def load_checksums(snap: Path, program: str) -> dict[str, str]:
+    """file:checksum multihashes from the bucket listing's ETags.
+
+    S3 gives a single-part upload's MD5 as its ETag, so those objects get an
+    MD5 multihash (code 0xd5, 16 bytes) without a download. A multipart
+    ETag (`<hex>-<parts>`) is no digest of the bytes and yields nothing.
+    """
+    out: dict[str, str] = {}
+    path = snap / program / "sizes.tsv"
+    if not path.exists():
+        return out
+    for line in path.read_text().splitlines():
+        cols = line.split("\t")
+        if len(cols) < 3:
+            continue
+        etag = cols[2].strip().strip('"').lower()
+        if MD5_ETAG.match(etag) and int(cols[1]) > 0:
+            out[unquote(cols[0])] = "d50110" + etag  # varint(0xd5) = d5 01, length 0x10
+    return out
+
+
 def load_source_updated(snap: Path, program: str) -> dict[str, str]:
     """The newest LastModified of each event's STAC JSON in the bucket listing:
     when the publisher last touched the event's metadata."""
@@ -256,7 +280,8 @@ def move_classes(asset: dict) -> None:
     del asset["raster:bands"]
 
 
-def normalise_item(program: str, slug: str, href: str, upstream: dict, sizes: dict[str, int]) -> dict:
+def normalise_item(program: str, slug: str, href: str, upstream: dict, sizes: dict[str, int],
+                   checksums: dict[str, str] | None = None) -> dict:
     up = json.loads(json.dumps(upstream))
     iid = item_id(program, up)
     props = up["properties"]
@@ -271,14 +296,25 @@ def normalise_item(program: str, slug: str, href: str, upstream: dict, sizes: di
         # STAC common `platform` field so one query works across both programs.
         props["platform"] = props["vehicle_name"]
     props.setdefault("title", f"{PROGRAMS[program]['short']} scene {iid}")
+    props.pop("odp:missing_assets", None)
     assets = {}
+    missing = []
+    bucket = PROGRAMS[program]["root"].split("/events/", 1)[0] + "/"
     for key, asset in up["assets"].items():
         a = dict(asset)
         a["href"] = urljoin(href, a["href"])
+        if sizes and a["href"].startswith(bucket) and unquote(a["href"]) not in sizes:
+            # The bucket listing has no such object: the href answers 404.
+            # Dropped, and named in odp:missing_assets, rather than linked.
+            missing.append(key)
+            continue
         a["roles"] = asset_roles(key, asset)
         size = sizes.get(unquote(a["href"]))
         if size:
             a["file:size"] = size
+        digest = (checksums or {}).get(unquote(a["href"]))
+        if digest:
+            a["file:checksum"] = digest
         if a.get("eo:bands") == []:
             del a["eo:bands"]  # some upstream ARD items carry an empty list, invalid in eo v1.0
         upgrade_projection(a)
@@ -290,6 +326,8 @@ def normalise_item(program: str, slug: str, href: str, upstream: dict, sizes: di
         # eo v1.0 allows eo:bands on assets only. Vantor puts the RGB band list
         # in the item properties; it describes the visual COG.
         assets["visual"].setdefault("eo:bands", props.pop("eo:bands"))
+    if missing:
+        props["odp:missing_assets"] = sorted(missing)
     for key, a in assets.items():
         desc = asset_description(key, a)
         if desc:
@@ -460,9 +498,167 @@ def version_assets(coll_dir: Path, staged: tuple[Path, str | None] | None = None
     return dict(sorted(assets.items()))
 
 
+GROUP_LIMIT = 20  # PTL-CAT-001: fewer than this many items directly under one object
+GROUPS = "groups"  # the directory of a collection that holds its browsing catalogs
+
+
+def group_keys(item: dict) -> list[tuple[str, str]]:
+    """The levels an item can be grouped by, coarse to fine: acquisition
+    date, acquisition, UTM zone, then each longer prefix of the quadkey."""
+    p = item["properties"]
+    keys = [("date", p["datetime"][:10]), ("acquisition", p.get("catalog_id") or item["id"])]
+    if p.get("utm_zone") is not None:
+        keys.append(("zone", str(p["utm_zone"])))
+    q = str(p.get("quadkey") or "")
+    keys += [("quadkey", q[:n]) for n in range(1, len(q) + 1)]
+    return keys
+
+
+GROUP_DIR = {"date": "{}", "acquisition": "{}", "zone": "z{}", "quadkey": "q{}"}
+
+
+def group_label(level: str, value: str, items: list[dict]) -> str:
+    if level == "date":
+        return value
+    if level == "acquisition":
+        platform = items[0]["properties"].get("platform")
+        return f"acquisition {value}" + (f" ({platform})" if platform else "")
+    if level == "zone":
+        return f"UTM zone {value}"
+    return f"quadkey {value}"
+
+
+def group_tree(items: list[dict], start: int = 0) -> list[dict] | None:
+    """Browsing groups for a list of items, or None when the list is short.
+
+    A list of GROUP_LIMIT or more items splits on the first level, from
+    `start` on, that gives more than one group; each group splits again
+    the same way. Levels that would not split are skipped, so no group has
+    a single subgroup.
+    """
+    if len(items) < GROUP_LIMIT:
+        return None
+    depth = min(len(group_keys(i)) for i in items)
+    for j in range(start, depth):
+        by: dict[str, list[dict]] = {}
+        for i in items:
+            by.setdefault(group_keys(i)[j][1], []).append(i)
+        if len(by) > 1:
+            level = group_keys(items[0])[j][0]
+            return [{"level": level, "value": v, "items": its, "groups": group_tree(its, j + 1)}
+                    for v, its in sorted(by.items())]
+    raise SystemExit(f"cannot group {len(items)} items below {GROUP_LIMIT}: they share every key")
+
+
+def item_link(i: dict, href: str) -> dict:
+    return {
+        "rel": "item",
+        "href": href,
+        "type": "application/geo+json",
+        "title": f"{i['properties']['datetime'][:10]} {i['properties'].get('platform', '')} {i['id']}".replace("  ", " "),
+    }
+
+
+def write_items(coll_dir: Path, coll: dict, ev: dict, items: list[dict], groups: list[dict] | None,
+                root_href: str) -> list[dict]:
+    """Write the item JSON, under browsing catalogs when there are many, and
+    return the collection's child or item links."""
+    prog = PROGRAMS[ev["program"]]
+
+    def place(item: dict, item_dir: Path, parent: str) -> None:
+        depth = len(item_dir.relative_to(coll_dir).parts)
+        item["links"][0]["href"] = "../" * depth + root_href
+        item["links"][1]["href"] = parent
+        item["links"][2]["href"] = "../" * depth + "collection.json"
+        write_json(item_dir / f"{item['id']}.json", item)
+
+    if groups is None:
+        for item in items:
+            place(item, coll_dir / item["id"], "../collection.json")
+        return [item_link(i, f"./{i['id']}/{i['id']}.json") for i in items]
+
+    def write_group(g: dict, here: Path, chain: list[str], names: list[str], parent_href: str,
+                    levels: list[tuple[str, str]]) -> dict:
+        name = safe_component(GROUP_DIR[g["level"]].format(g["value"]), "group directory")
+        gdir = here / name
+        chain = chain + [group_label(g["level"], g["value"], g["items"])]
+        names = names + [name]
+        levels = levels + [(g["level"], g["value"])]
+        its = g["items"]
+        dts = sorted(i["properties"]["datetime"] for i in its)
+        title = f"{coll['title']}: {', '.join(chain)}"
+        depth = len(gdir.relative_to(coll_dir).parts)
+        if g["groups"] is None:
+            for item in its:
+                place(item, gdir / item["id"], "../catalog.json")
+            children = [item_link(i, f"./{i['id']}/{i['id']}.json") for i in its]
+        else:
+            children = [write_group(sub, gdir, chain, names, "../catalog.json", levels) for sub in g["groups"]]
+        span = dts[0][:10] if dts[0][:10] == dts[-1][:10] else f"{dts[0][:10]} to {dts[-1][:10]}"
+        dated = any(level == "date" for level, _ in levels)
+        description = (f"{plural(len(its), 'item')} of the {ev['upstream_id']} event: {', '.join(chain)}"
+                       + ("" if dated else f", acquired {span}")
+                       + ". A browsing group: the collection's items.parquet holds the same items.")
+        cat = {
+            "type": "Catalog",
+            "stac_version": "1.1.0",
+            "stac_extensions": [PORTOLAN_SCHEMA],
+            "id": safe_component("-".join([ev["slug"], *names]).lower()[:128], "group id"),
+            "title": title,
+            "description": description,
+            "license": LICENSE,
+            "keywords": NC_KEYWORDS,
+            "odp:non_commercial": True,
+            "links": [
+                {"rel": "root", "href": "../" * depth + root_href, "type": JSON},
+                {"rel": "parent", "href": parent_href, "type": JSON},
+                {"rel": "describedby", "href": "./README.md", "type": MD, "title": "Group README"},
+                {"rel": "agents", "href": "./AGENTS.md", "type": MD, "title": "Group agent guide"},
+                {"rel": "license", "href": LICENSE_URL, "type": HTML, "title": "CC BY-NC 4.0 legal code"},
+                *children,
+            ],
+        }
+        write_json(gdir / "catalog.json", cat)
+        up = "../" * depth
+        where = group_filter(levels, its[0])
+        listing = "\n".join(f"- [{c['title']}]({c['href']})" for c in children)
+        (gdir / "README.md").write_text(
+            f"# {title}\n\n{description}\n\n{listing}\n\n"
+            f"License: CC BY-NC 4.0, non-commercial only; credit \"{prog['attribution']}\". "
+            f"Source: the `{ev['upstream_id']}` event of the [{prog['name']}]({prog['root']}). "
+            f"The [collection README]({up}README.md) describes the event.\n")
+        (gdir / "AGENTS.md").write_text(
+            f"# AGENTS.md: {title}\n\n{plural(len(its), 'item')}, {span}. These are the rows of the "
+            f"collection's `items.parquet` where {where}: query that index instead of walking these "
+            f"catalogs. The [collection guide]({up}AGENTS.md) has the queries and quirks. "
+            "Licence: CC BY-NC 4.0, non-commercial.\n")
+        return {"rel": "child", "href": f"./{name}/catalog.json", "type": JSON, "title": title}
+
+    links = [write_group(g, coll_dir / GROUPS, [], [], "../../collection.json", []) for g in groups]
+    for link in links:  # the top groups sit in GROUPS/, relative to the collection
+        link["href"] = f"./{GROUPS}/{link['href'][2:]}"
+    return links
+
+
+def group_filter(levels: list[tuple[str, str]], item: dict) -> str:
+    """The items.parquet filter a group stands for, in words."""
+    out = []
+    for level, value in levels:
+        if level == "date":
+            out.append(f"`datetime` falls on {value} (UTC)")
+        elif level == "acquisition":
+            out.append(f"`{'catalog_id' if item['properties'].get('catalog_id') else 'id'}` is `{value}`")
+        elif level == "zone":
+            out.append(f"`utm_zone` is {value}")
+        else:
+            out.append(f"`quadkey` starts with `{value}`")
+    return ", ".join(out)
+
+
 def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int],
                      source_updated: str | None = None,
-                     staged: tuple[Path, str | None] | None = None) -> dict:
+                     staged: tuple[Path, str | None] | None = None,
+                     checksums: dict[str, str] | None = None) -> dict:
     program = ev["program"]
     prog = PROGRAMS[program]
     src = snap / program / ev["upstream_id"]
@@ -487,26 +683,21 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
     items = []
     seen = set()
     for row in rows:
-        item = normalise_item(program, ev["slug"], row["href"], row["item"], sizes)
+        item = normalise_item(program, ev["slug"], row["href"], row["item"], sizes, checksums)
         if item["id"] in seen:
             raise SystemExit(f"{ev['upstream_id']}: duplicate item id {item['id']}")
         seen.add(item["id"])
-        item["links"][0]["href"] = "../" + root_href
         items.append(item)
     items.sort(key=lambda i: (i["properties"]["datetime"], i["id"]))
     # A collection holding a single COG exposes it as a collection-level asset
-    # with no item directory (PORTO-CORE-017, PORTO-CORE-072).
+    # with no item directory (PORTO-CORE-017, PORTO-CORE-072, PTL-COL-001).
+    # It has no items.parquet either: an item mirror needs item JSON to
+    # mirror (PTL-COL-005).
     single = len(items) == 1
     parquet = coll_dir / "items.parquet"
     if single:
         parquet.unlink(missing_ok=True)
     else:
-        for item in items:
-            write_json(coll_dir / item["id"] / f"{item['id']}.json", item)
-        # Cheap correctness guard: one item JSON per upstream item, nothing else.
-        written = sum(1 for p in coll_dir.glob("*/*.json") if p.parent.name != "versions")
-        if written != len(rows):
-            raise SystemExit(f"{ev['upstream_id']}: wrote {written} items for {len(rows)} upstream")
         write_items_parquet(items, parquet)
 
     s = summarise(items)
@@ -541,15 +732,6 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         f"[CC BY-NC 4.0]({LICENSE_URL}). See [AGENTS.md](AGENTS.md) for queries."
     )
 
-    item_links = [] if single else [
-        {
-            "rel": "item",
-            "href": f"./{i['id']}/{i['id']}.json",
-            "type": "application/geo+json",
-            "title": f"{i['properties']['datetime'][:10]} {i['properties'].get('platform', '')} {i['id']}".replace("  ", " "),
-        }
-        for i in items
-    ]
     thumb = coll_dir / "thumbnail.jpg"
     assets = {}
     if thumb.exists():
@@ -561,6 +743,21 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
             "roles": ["thumbnail"],
             "file:size": thumb.stat().st_size,
             "file:checksum": multihash(thumb),
+        }
+    overview = coll_dir / "overview.tif"
+    if overview.exists() and not single:
+        assets["overview"] = {
+            "href": "./overview.tif",
+            "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+            "title": "Overview mosaic of every scene of this event",
+            "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by "
+            "tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). "
+            "Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+            "roles": ["visual", "overview"],
+            "start_datetime": items[0]["properties"]["datetime"],
+            "end_datetime": items[-1]["properties"]["datetime"],
+            "file:size": overview.stat().st_size,
+            "file:checksum": multihash(overview),
         }
     if single:
         scene = items[0]
@@ -578,7 +775,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         assets["items"] = {
             "href": "./items.parquet",
             "type": PARQUET,
-            "title": f"Item index, stac-geoparquet ({s['n']:,} rows, one per item)",
+            "title": f"Item index, stac-geoparquet ({plural(s['n'], 'row')}, one per item)",
             "description": "Every item of this collection as one GeoParquet row: footprint, datetime, "
             "properties and asset hrefs. Query it with DuckDB instead of fetching item JSON.",
             "roles": ["collection-mirror"],
@@ -596,6 +793,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
             name = ext.split("stac-extensions.github.io/", 1)[-1].split("/", 1)[0]
             if f'"{name}:' in text:
                 promoted_exts.add(ext)
+
 
     summaries = {
         "platform": sorted(s["platforms"]),
@@ -629,6 +827,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         "odp:program": program,
         "odp:event_id": ev["upstream_id"],
         "odp:non_commercial": True,
+        "odp:item_count": len(items),
         "extent": {
             "spatial": {"bbox": [bbox]},
             "temporal": {"interval": [[s["start"], s["end"]]]},
@@ -650,9 +849,16 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
             },
             {"rel": "via", "href": browser, "type": HTML, "title": f"Upstream event in STAC Browser ({prog['name']})"},
             {"rel": "canonical", "href": upstream_coll, "type": JSON, "title": "Upstream STAC collection"},
-            *item_links,
         ],
     }
+    if not single:
+        # Item links, or child links to the browsing catalogs that hold them.
+        coll["links"] += write_items(coll_dir, coll, ev, items, group_tree(items), root_href)
+        # Cheap correctness guard: one item JSON per upstream item, nothing else.
+        written = sum(1 for p in coll_dir.rglob("*.json")
+                      if p.name not in ("catalog.json", "collection.json") and "versions" not in p.parts)
+        if written != len(rows):
+            raise SystemExit(f"{ev['upstream_id']}: wrote {written} items for {len(rows)} upstream")
     if upstream.get("odp:event_date"):
         raw = upstream["odp:event_date"]
         coll["odp:event_date"] = event_date(raw)
@@ -669,7 +875,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
 
 def entry(ev: dict, coll: dict, coll_dir: Path) -> dict:
     """What the subcatalog tables need from one collection."""
-    n = sum(1 for link in coll["links"] if link["rel"] == "item") or 1
+    n = coll.get("odp:item_count") or sum(1 for link in coll["links"] if link["rel"] == "item") or 1
     start, end = coll["extent"]["temporal"]["interval"][0]
     return {"ev": ev, "coll": coll, "dir": coll_dir, "summary": {"n": n, "start": start, "end": end}}
 
@@ -764,7 +970,7 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
     """
     prog = PROGRAMS[ev["program"]]
     url = sample_query(coll_dir)
-    single = "items" not in coll["assets"]
+    single = coll.get("odp:item_count", 0) == 1
     depth = len(coll_dir.relative_to(CATALOG).parts)
     up = "../" * depth
     program_guide = f"{up}{ev['program']}/AGENTS.md"
@@ -809,6 +1015,8 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
         before = [r for r in acqs if utc(r["time"]) < utc(event_date)]
         timing = (f"The publisher dates the event {event_date[:10]}; {len(before)} of the "
                   f"{plural(len(acqs), 'acquisition')} {'predates' if len(before) == 1 else 'predate'} it.")
+    overview_line = (" The collection asset `overview` mosaics every scene into one small COG, "
+                     "newest on top." if "overview" in coll["assets"] else "")
     # The description's first paragraph is the publisher's account; the
     # second opens with this collection's counts, then program-wide text that
     # the program README states once.
@@ -824,7 +1032,7 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
 
 {acq_table(acqs)}
 
-{asset_line}
+{asset_line}{overview_line}
 {("[AGENTS.md](AGENTS.md) gives its href." if listed else "") if single else f"Every item is a row of [`items.parquet`]({url}); [AGENTS.md](AGENTS.md) has queries."}
 
 ## License and source
@@ -861,6 +1069,12 @@ ORDER BY datetime;
     cog_line = (f"The newest listed scene's COG, to open as the program guide shows:\n"
                 f"`{listed[-1]['assets']['visual']['href']}`\n") if listed else ""
     quirks = event_quirks(ev, coll, acqs, partial)
+    gone = [i for i in items if i["properties"].get("odp:missing_assets")]
+    if gone:
+        keys = sorted({k for i in gone for k in i["properties"]["odp:missing_assets"]})
+        quirks.append(f"{plural(len(gone), 'item')} name upstream assets the bucket does not hold "
+                      f"({', '.join(f'`{k}`' for k in keys)}). Those hrefs answer 404, so the mirror "
+                      "drops them and lists their keys in `odp:missing_assets`.")
     quirk_text = "".join(f"- {q}\n" for q in quirks) or "- None beyond the program's.\n"
     agents = f"""# AGENTS.md: {coll['title']}
 
@@ -1132,14 +1346,16 @@ class Builder:
         self.crawled_at = json.loads((snapshot / "crawl.json").read_text())["crawled_at"]
         self.sizes: dict[str, dict[str, int]] = {}
         self.source: dict[str, dict[str, str]] = {}
+        self.checksums: dict[str, dict[str, str]] = {}
 
     def build(self, ev: dict, staged: tuple[Path, str | None] | None = None) -> dict:
         p = ev["program"]
         if p not in self.sizes:
             self.sizes[p] = load_sizes(self.snapshot, p)
             self.source[p] = load_source_updated(self.snapshot, p)
+            self.checksums[p] = load_checksums(self.snapshot, p)
         b = build_collection(ev, self.snapshot, self.crawled_at, self.sizes[p],
-                             self.source[p].get(ev["upstream_id"]), staged)
+                             self.source[p].get(ev["upstream_id"]), staged, self.checksums[p])
         print(f"ok  {p}/{ev['slug']}: {b['summary']['n']} items", flush=True)
         return b
 

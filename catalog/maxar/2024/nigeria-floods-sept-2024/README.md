@@ -11,7 +11,7 @@ This collection holds 18 STAC items from 2 satellite acquisitions, captured betw
 | `105001003861BB00` | 2024-01-12 | GE01 | 0.43-0.44 | 12 |
 | `10300100F6AA7400` | 2024-03-25 | WV02 | 0.47 | 6 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/nigeria-floods-sept-2024/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

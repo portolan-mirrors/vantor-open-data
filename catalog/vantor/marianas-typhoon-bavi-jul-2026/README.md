@@ -15,7 +15,7 @@ This collection holds 6 STAC items from 6 satellite acquisitions, captured betwe
 | `B110001100926810` | 2026-05-30 | LG01 | 0.34 | pre |
 | `B04000110015C010` | 2026-07-03 | WV03 | 0.35 | pre |
 
-Every item has `thumbnail`, `visual`.
+Every item has `thumbnail`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/marianas-typhoon-bavi-jul-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

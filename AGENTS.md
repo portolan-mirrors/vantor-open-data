@@ -19,7 +19,9 @@ collection carries the producer's `attribution` string.
 ### The imagery is linked in place
 
 No COG is copied. Asset hrefs point at the publisher's buckets, which serve
-range requests and CORS. Do not add a step that downloads imagery.
+range requests and CORS. Do not add a step that downloads imagery. The one
+derived raster, each event's `overview.tif`, is read from the upstream COGs'
+internal overview levels only, never at full resolution.
 
 ### What is tracked and what is generated
 
@@ -28,12 +30,13 @@ range requests and CORS. Do not add a step that downloads imagery.
 | Hand-written, tracked | `catalog/catalog.json`, `catalog/README.md`, `catalog/AGENTS.md`, `tools/events.yaml` | people (the sync appends new events to `events.yaml`) |
 | Sync state, tracked | `tools/upstream_state.json`: a hash of each event's STAC JSON keys and ETags as last published | `tools/sync.py` |
 | Generated, tracked | every other `catalog.json`, every `collection.json`, collection and subcatalog `README.md` and `AGENTS.md` | `tools/build_catalog.py` |
-| Generated, bucket only (gitignored) | item JSON and `items.parquet` for each collection with more than one scene, `versions/items-<date>.parquet`, `thumbnail.jpg` | `tools/build_catalog.py`, `tools/sync.py`, `tools/thumbnails.py` |
+| Generated, bucket only (gitignored) | item JSON and `items.parquet` for each collection with more than one scene, the browsing catalogs under `groups/`, `versions/items-<date>.parquet`, `thumbnail.jpg`, `overview.tif` | `tools/build_catalog.py`, `tools/sync.py`, `tools/thumbnails.py`, `tools/overviews.py` |
 
 Edit the generator or `tools/events.yaml`, never generated output. The item
 JSON is regenerated from the upstream crawl on every build, so it stays out of
-git; the tracked `collection.json` files list every item link, so a diff still
-shows which items came or went.
+git. A collection with fewer than 20 items links them from `collection.json`;
+a larger one links the browsing catalogs under `groups/` (PTL-CAT-001), which
+are bucket only too, and records `odp:item_count`.
 
 ### Build
 
@@ -54,7 +57,8 @@ PY=python    # the venv above, or ~/.local/share/uv/tools/portolan-cli/bin/pytho
 $PY tools/crawl_upstream.py --snapshot ../work/upstream     # 3 to 5 min, 16 workers
 $PY tools/build_catalog.py --snapshot ../work/upstream      # 3 min
 env -u AWS_PROFILE $PY tools/thumbnails.py                  # only for new events; --force redoes all
-$PY tools/build_catalog.py --snapshot ../work/upstream      # again, to record thumbnail checksums
+env -u AWS_PROFILE $PY tools/overviews.py                   # missing mosaics; --force redoes all (10 to 20 min)
+$PY tools/build_catalog.py --snapshot ../work/upstream      # again, to record thumbnail and overview checksums
 $PY tests/run_all.py
 ```
 
@@ -64,13 +68,17 @@ built; each subcatalog and the root take the newest `updated` below them.
 `--events A,B` rebuilds only those events; the subcatalogs are always
 regenerated from every `collection.json` on disk.
 
+`tools/overviews.py` mosaics every scene of a multi-scene event into one
+small COG, `overview.tif`, reading only the upstream COGs' internal overview
+levels; it never reads full resolution.
+
 `tools/thumbnails.py` reads COG overviews over HTTPS and writes a 3:2 crop of
 one scene per collection. Review a contact sheet before you publish new ones.
 
 ### CI
 
 `ci.yml` runs on every push and pull request. CI cannot see the generated
-files, so it rebuilds them: it fetches the published thumbnails, crawls
+files, so it rebuilds them: it fetches the published thumbnails and overviews, crawls
 upstream, runs the build, prints any diff against the tracked tree beyond
 sync times, and runs the gates on the rebuilt tree.
 

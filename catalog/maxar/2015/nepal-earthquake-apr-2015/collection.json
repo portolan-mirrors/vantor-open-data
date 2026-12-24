@@ -45,6 +45,7 @@
   "odp:program": "maxar",
   "odp:event_id": "Nepal-Earthquake-Apr-2015",
   "odp:non_commercial": true,
+  "odp:item_count": 12,
   "extent": {
     "spatial": {
       "bbox": [
@@ -87,6 +88,20 @@
       "file:size": 77446,
       "file:checksum": "1220955cf6e6032dcb1ec3782d7d30ac418febeca751da0277902deb204a54480220"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of every scene of this event",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2023-10-25T04:57:18Z",
+      "end_datetime": "2023-10-25T04:57:20Z",
+      "file:size": 4216496,
+      "file:checksum": "122099269e629874b8a1bbe02a38dfc478675641fe961a24d3724178e76408066e9f"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -95,8 +110,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 45633,
-      "file:checksum": "1220b91252ffd5f95d4cc72a58312bf7c2be3fe0d577e48088d1a55b6e18f66a3e6a"
+      "file:size": 47342,
+      "file:checksum": "122005f9723f04d5c4d3ce09283a3be28763e29be900324061f156839494ead62239"
     }
   },
   "links": [

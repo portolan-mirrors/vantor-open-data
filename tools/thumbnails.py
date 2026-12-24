@@ -44,13 +44,20 @@ GDAL_ENV = {
 }
 
 
+def walk_items(path: Path, doc: dict):
+    """Every item below a collection, through any browsing catalogs."""
+    for link in doc["links"]:
+        target = path.parent / link["href"]
+        if link["rel"] == "item":
+            yield json.loads(target.read_text())
+        elif link["rel"] == "child":
+            yield from walk_items(target, json.loads(target.read_text()))
+
+
 def candidates(coll_dir: Path) -> list[str]:
     """Visual COG hrefs to try, best first."""
     coll = json.loads((coll_dir / "collection.json").read_text())
-    items = []
-    for link in coll["links"]:
-        if link["rel"] == "item":
-            items.append(json.loads((coll_dir / link["href"]).read_text()))
+    items = list(walk_items(coll_dir / "collection.json", coll))
     if not items:  # single-scene collection: the COG is a collection asset
         return [a["href"] for a in coll["assets"].values() if a["type"].startswith("image/tiff")]
 

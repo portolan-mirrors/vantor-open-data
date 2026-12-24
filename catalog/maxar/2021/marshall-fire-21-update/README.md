@@ -10,7 +10,7 @@ This collection holds 15 STAC items from 1 satellite acquisition, captured betwe
 |---|---|---|---|---|
 | `10200100BCB1A500` | 2021-12-30 | WV01 | 0.54 | 15 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2021/marshall-fire-21-update/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

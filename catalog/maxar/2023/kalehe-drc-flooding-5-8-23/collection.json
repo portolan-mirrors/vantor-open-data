@@ -45,6 +45,7 @@
   "odp:program": "maxar",
   "odp:event_id": "Kalehe-DRC-Flooding-5-8-23",
   "odp:non_commercial": true,
+  "odp:item_count": 24,
   "extent": {
     "spatial": {
       "bbox": [
@@ -88,6 +89,20 @@
       "file:size": 64513,
       "file:checksum": "1220ce033aaff3395196a98952276f94984a6249d42114dbb8cba05552bdd286b3e5"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of every scene of this event",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2023-04-10T08:41:23Z",
+      "end_datetime": "2023-05-12T08:24:47Z",
+      "file:size": 3688310,
+      "file:checksum": "122006fdf113d8f382f817ed714e7f219cd4e1adeae6e7a80910ce1cdba4d1ea67a1"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -96,8 +111,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 54649,
-      "file:checksum": "122033702eac2897e4ededd0dbebb2aa2f7ec538013828ee617bc437102ad12ccbce"
+      "file:size": 57378,
+      "file:checksum": "12207030ccbac916b7ce20bf8cf9dc76ca809923b8e11e4784c22a633a60c7a506ea"
     }
   },
   "links": [
@@ -148,148 +163,16 @@
       "title": "Upstream STAC collection"
     },
     {
-      "rel": "item",
-      "href": "./10300100E57BC400-z35-300000303023/10300100E57BC400-z35-300000303023.json",
-      "type": "application/geo+json",
-      "title": "2023-04-10 WV02 10300100E57BC400-z35-300000303023"
+      "rel": "child",
+      "href": "./groups/2023-04-10/catalog.json",
+      "type": "application/json",
+      "title": "Kalehe DRC Flooding 2023, Maxar Open Data: 2023-04-10"
     },
     {
-      "rel": "item",
-      "href": "./10300100E57BC400-z35-300000303032/10300100E57BC400-z35-300000303032.json",
-      "type": "application/geo+json",
-      "title": "2023-04-10 WV02 10300100E57BC400-z35-300000303032"
-    },
-    {
-      "rel": "item",
-      "href": "./10300100E57BC400-z35-300000303033/10300100E57BC400-z35-300000303033.json",
-      "type": "application/geo+json",
-      "title": "2023-04-10 WV02 10300100E57BC400-z35-300000303033"
-    },
-    {
-      "rel": "item",
-      "href": "./10300100E57BC400-z35-300000303201/10300100E57BC400-z35-300000303201.json",
-      "type": "application/geo+json",
-      "title": "2023-04-10 WV02 10300100E57BC400-z35-300000303201"
-    },
-    {
-      "rel": "item",
-      "href": "./10300100E57BC400-z35-300000303203/10300100E57BC400-z35-300000303203.json",
-      "type": "application/geo+json",
-      "title": "2023-04-10 WV02 10300100E57BC400-z35-300000303203"
-    },
-    {
-      "rel": "item",
-      "href": "./10300100E57BC400-z35-300000303210/10300100E57BC400-z35-300000303210.json",
-      "type": "application/geo+json",
-      "title": "2023-04-10 WV02 10300100E57BC400-z35-300000303210"
-    },
-    {
-      "rel": "item",
-      "href": "./10300100E57BC400-z35-300000303212/10300100E57BC400-z35-300000303212.json",
-      "type": "application/geo+json",
-      "title": "2023-04-10 WV02 10300100E57BC400-z35-300000303212"
-    },
-    {
-      "rel": "item",
-      "href": "./10300100E57BC400-z35-300000303221/10300100E57BC400-z35-300000303221.json",
-      "type": "application/geo+json",
-      "title": "2023-04-10 WV02 10300100E57BC400-z35-300000303221"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303022/1040010084614200-z35-300000303022.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303022"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303023/1040010084614200-z35-300000303023.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303023"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303032/1040010084614200-z35-300000303032.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303032"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303033/1040010084614200-z35-300000303033.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303033"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303200/1040010084614200-z35-300000303200.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303200"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303201/1040010084614200-z35-300000303201.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303201"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303202/1040010084614200-z35-300000303202.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303202"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303203/1040010084614200-z35-300000303203.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303203"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303210/1040010084614200-z35-300000303210.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303210"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303211/1040010084614200-z35-300000303211.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303211"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303212/1040010084614200-z35-300000303212.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303212"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303213/1040010084614200-z35-300000303213.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303213"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303220/1040010084614200-z35-300000303220.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303220"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303221/1040010084614200-z35-300000303221.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303221"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303230/1040010084614200-z35-300000303230.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303230"
-    },
-    {
-      "rel": "item",
-      "href": "./1040010084614200-z35-300000303231/1040010084614200-z35-300000303231.json",
-      "type": "application/geo+json",
-      "title": "2023-05-12 WV03 1040010084614200-z35-300000303231"
+      "rel": "child",
+      "href": "./groups/2023-05-12/catalog.json",
+      "type": "application/json",
+      "title": "Kalehe DRC Flooding 2023, Maxar Open Data: 2023-05-12"
     }
   ],
   "odp:source_updated": "2025-10-31T18:20:05Z"

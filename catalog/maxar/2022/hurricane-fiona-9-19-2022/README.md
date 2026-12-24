@@ -25,7 +25,7 @@ This collection holds 274 STAC items from 16 satellite acquisitions, captured be
 | `10200100CC2E3800` | 2022-09-28 | WV01 | 0.57-0.60 | 24 |
 | `104001007A43AE00` | 2022-09-29 | WV03 | 0.35 | 20 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (250 of 274).
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (250 of 274). The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/hurricane-fiona-9-19-2022/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

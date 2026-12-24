@@ -13,7 +13,7 @@ This collection holds 127 STAC items from 4 satellite acquisitions, captured bet
 | `103001012040AF00` | 2025-12-01 | WV02 | 0.54-0.55 | 65 |
 | `10400100B1BC5C00` | 2025-12-01 | WV03 | 0.37 | 20 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/cyclone-senyar-thailand-nov-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

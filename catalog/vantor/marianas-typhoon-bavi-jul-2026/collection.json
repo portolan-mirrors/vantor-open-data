@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "Marianas-Typhoon-Bavi-Jul-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 6,
   "extent": {
     "spatial": {
       "bbox": [
@@ -93,6 +94,20 @@
       "file:size": 84886,
       "file:checksum": "1220a6f6679e1178f10877dcde23b5a81d61ae2fba14aeed549eb614452670619ae4"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of every scene of this event",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2026-04-25T00:47:06.952968Z",
+      "end_datetime": "2026-07-03T00:46:39.466741Z",
+      "file:size": 257861,
+      "file:checksum": "1220eb23ec5f288df5da6dcc8cdabaf7d0019cfe7528903e852d8f2a73da71a81c1e"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -101,8 +116,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 27009,
-      "file:checksum": "1220d893a888b054de13386c4020b5ae24d64875116e60b57411a51c19be7e3a3da5"
+      "file:size": 27626,
+      "file:checksum": "1220126a84e1ddbae43ae8ce385be2fc0406c4947c3fd796a1ac28ec95d660ebf4e0"
     }
   },
   "links": [

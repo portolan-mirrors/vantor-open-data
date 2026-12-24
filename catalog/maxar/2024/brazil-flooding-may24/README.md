@@ -36,7 +36,7 @@ This collection holds 824 STAC items from 38 satellite acquisitions, captured be
 
 13 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/brazil-flooding-may24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

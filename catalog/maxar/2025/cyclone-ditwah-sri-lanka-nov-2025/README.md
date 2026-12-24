@@ -17,7 +17,7 @@ This collection holds 433 STAC items from 8 satellite acquisitions, captured bet
 | `105001004581DC00` | 2025-12-04 | GE01 | 0.44-0.45 | 20 |
 | `102001011D2F3500` | 2025-12-05 | WV01 | 0.69-0.79 | 148 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (285 of 433).
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (285 of 433). The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/cyclone-ditwah-sri-lanka-nov-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

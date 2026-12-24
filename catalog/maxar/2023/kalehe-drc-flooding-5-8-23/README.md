@@ -11,7 +11,7 @@ This collection holds 24 STAC items from 2 satellite acquisitions, captured betw
 | `10300100E57BC400` | 2023-04-10 | WV02 | 0.48-0.49 | 8 |
 | `1040010084614200` | 2023-05-12 | WV03 | 0.36 | 16 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/kalehe-drc-flooding-5-8-23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

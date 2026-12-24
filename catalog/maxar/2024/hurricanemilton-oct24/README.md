@@ -24,7 +24,7 @@ This collection holds 1,066 STAC items from 15 satellite acquisitions, captured 
 | `104001009CA31F00` | 2024-10-10 | WV03 | 0.37 | 41 |
 | `105001003E362500` | 2024-10-10 | GE01 | 0.62-0.76 | 128 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (708 of 1,066), `cloud-mask-raster` (708 of 1,066), `cloud-shadow-mask` (708 of 1,066), `healthy-vegetation-mask` (708 of 1,066), `healthy-vegetation-mask-raster` (708 of 1,066), `ms-saturation-mask` (708 of 1,066), `ms-saturation-mask-raster` (708 of 1,066), `pan-flare-mask` (708 of 1,066), `pan-flare-mask-raster` (708 of 1,066), `terrain-shadow-mask` (708 of 1,066), `terrain-shadow-mask-raster` (708 of 1,066), `water-mask` (708 of 1,066), `water-mask-raster` (708 of 1,066).
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (708 of 1,066), `cloud-mask-raster` (708 of 1,066), `cloud-shadow-mask` (708 of 1,066), `healthy-vegetation-mask` (708 of 1,066), `healthy-vegetation-mask-raster` (708 of 1,066), `ms-saturation-mask` (708 of 1,066), `ms-saturation-mask-raster` (708 of 1,066), `pan-flare-mask` (708 of 1,066), `pan-flare-mask-raster` (708 of 1,066), `terrain-shadow-mask` (708 of 1,066), `terrain-shadow-mask-raster` (708 of 1,066), `water-mask` (708 of 1,066), `water-mask-raster` (708 of 1,066). The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/hurricanemilton-oct24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

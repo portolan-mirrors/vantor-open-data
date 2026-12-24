@@ -36,7 +36,7 @@ This collection holds 200 STAC items from 29 satellite acquisitions, captured be
 
 4 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (166 of 200).
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (166 of 200). The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/earthquake-myanmar-march-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

@@ -37,4 +37,5 @@ The newest listed scene's COG, to open as the program guide shows:
 
 ## Particular to this event
 
-- Check the asset key before you request it: `healthy-vegetation-mask`, `healthy-vegetation-mask-raster`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan-flare-mask`, `pan-flare-mask-raster`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `water-mask`, `water-mask-raster` is missing from some items.
+- Check the asset key before you request it: `healthy-vegetation-mask`, `healthy-vegetation-mask-raster`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `pan-flare-mask`, `pan-flare-mask-raster`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `water-mask`, `water-mask-raster`, `ms_analytic` is missing from some items.
+- 1 item name upstream assets the bucket does not hold (`ms_analytic`). Those hrefs answer 404, so the mirror drops them and lists their keys in `odp:missing_assets`.

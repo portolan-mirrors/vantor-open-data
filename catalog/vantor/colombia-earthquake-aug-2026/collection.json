@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "Colombia-Earthquake-Aug-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 23,
   "extent": {
     "spatial": {
       "bbox": [
@@ -97,6 +98,20 @@
       "file:size": 102334,
       "file:checksum": "1220e7ff536acc47623d75f2c1160f34b64d3cd73124303057a587a26588b6d75cb9"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of every scene of this event",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2026-07-16T15:10:41.241995Z",
+      "end_datetime": "2026-09-13T15:23:00.098080Z",
+      "file:size": 820069,
+      "file:checksum": "1220c2353a8ecf2dc5b5ddbfbc0272c0b0982b5a2e122f96dc38df41a96f13beb1fb"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -105,8 +120,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 75308,
-      "file:checksum": "1220f1875a91e65bec331814f49bcddcc0d4e02e14b41760aa7c718a0c514453fb4e"
+      "file:size": 76509,
+      "file:checksum": "12206439334f5aea9001287eb6aed046daef45503a6181a371fbbcdf14773bda2dcb"
     }
   },
   "links": [
@@ -157,142 +172,70 @@
       "title": "Upstream STAC collection"
     },
     {
-      "rel": "item",
-      "href": "./B0300011004DF110/B0300011004DF110.json",
-      "type": "application/geo+json",
-      "title": "2026-07-16 WV02 B0300011004DF110"
+      "rel": "child",
+      "href": "./groups/2026-07-16/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-07-16"
     },
     {
-      "rel": "item",
-      "href": "./B0300011004DF310/B0300011004DF310.json",
-      "type": "application/geo+json",
-      "title": "2026-07-16 WV02 B0300011004DF310"
+      "rel": "child",
+      "href": "./groups/2026-07-21/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-07-21"
     },
     {
-      "rel": "item",
-      "href": "./B1500011019C7E10/B1500011019C7E10.json",
-      "type": "application/geo+json",
-      "title": "2026-07-21 LG05 B1500011019C7E10"
+      "rel": "child",
+      "href": "./groups/2026-07-31/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-07-31"
     },
     {
-      "rel": "item",
-      "href": "./B0300011007CD410/B0300011007CD410.json",
-      "type": "application/geo+json",
-      "title": "2026-07-31 WV02 B0300011007CD410"
+      "rel": "child",
+      "href": "./groups/2026-08-10/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-08-10"
     },
     {
-      "rel": "item",
-      "href": "./B050001100497810/B050001100497810.json",
-      "type": "application/geo+json",
-      "title": "2026-08-10 GE01 B050001100497810"
+      "rel": "child",
+      "href": "./groups/2026-08-11/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-08-11"
     },
     {
-      "rel": "item",
-      "href": "./B0400011006AFC10/B0400011006AFC10.json",
-      "type": "application/geo+json",
-      "title": "2026-08-11 WV03 B0400011006AFC10"
+      "rel": "child",
+      "href": "./groups/2026-08-12/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-08-12"
     },
     {
-      "rel": "item",
-      "href": "./B0400011006AFD10/B0400011006AFD10.json",
-      "type": "application/geo+json",
-      "title": "2026-08-11 WV03 B0400011006AFD10"
+      "rel": "child",
+      "href": "./groups/2026-08-13/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-08-13"
     },
     {
-      "rel": "item",
-      "href": "./B0300011009E4B10/B0300011009E4B10.json",
-      "type": "application/geo+json",
-      "title": "2026-08-11 WV02 B0300011009E4B10"
+      "rel": "child",
+      "href": "./groups/2026-08-15/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-08-15"
     },
     {
-      "rel": "item",
-      "href": "./B0300011009E4D10/B0300011009E4D10.json",
-      "type": "application/geo+json",
-      "title": "2026-08-11 WV02 B0300011009E4D10"
+      "rel": "child",
+      "href": "./groups/2026-08-19/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-08-19"
     },
     {
-      "rel": "item",
-      "href": "./B030001100A12710/B030001100A12710.json",
-      "type": "application/geo+json",
-      "title": "2026-08-12 WV02 B030001100A12710"
+      "rel": "child",
+      "href": "./groups/2026-09-03/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-09-03"
     },
     {
-      "rel": "item",
-      "href": "./B11000110100E710/B11000110100E710.json",
-      "type": "application/geo+json",
-      "title": "2026-08-12 LG01 B11000110100E710"
-    },
-    {
-      "rel": "item",
-      "href": "./B11000110100E810/B11000110100E810.json",
-      "type": "application/geo+json",
-      "title": "2026-08-12 LG01 B11000110100E810"
-    },
-    {
-      "rel": "item",
-      "href": "./B0400011006CDE10/B0400011006CDE10.json",
-      "type": "application/geo+json",
-      "title": "2026-08-12 WV03 B0400011006CDE10"
-    },
-    {
-      "rel": "item",
-      "href": "./B0500011004EF210/B0500011004EF210.json",
-      "type": "application/geo+json",
-      "title": "2026-08-13 GE01 B0500011004EF210"
-    },
-    {
-      "rel": "item",
-      "href": "./B110001101025510/B110001101025510.json",
-      "type": "application/geo+json",
-      "title": "2026-08-13 LG01 B110001101025510"
-    },
-    {
-      "rel": "item",
-      "href": "./B110001101025710/B110001101025710.json",
-      "type": "application/geo+json",
-      "title": "2026-08-13 LG01 B110001101025710"
-    },
-    {
-      "rel": "item",
-      "href": "./B140001100EE0910/B140001100EE0910.json",
-      "type": "application/geo+json",
-      "title": "2026-08-13 LG04 B140001100EE0910"
-    },
-    {
-      "rel": "item",
-      "href": "./B130001100FA3F10/B130001100FA3F10.json",
-      "type": "application/geo+json",
-      "title": "2026-08-15 LG03 B130001100FA3F10"
-    },
-    {
-      "rel": "item",
-      "href": "./B130001100FA4010/B130001100FA4010.json",
-      "type": "application/geo+json",
-      "title": "2026-08-15 LG03 B130001100FA4010"
-    },
-    {
-      "rel": "item",
-      "href": "./B050001100598210/B050001100598210.json",
-      "type": "application/geo+json",
-      "title": "2026-08-19 GE01 B050001100598210"
-    },
-    {
-      "rel": "item",
-      "href": "./B1100011010A6410/B1100011010A6410.json",
-      "type": "application/geo+json",
-      "title": "2026-08-19 LG01 B1100011010A6410"
-    },
-    {
-      "rel": "item",
-      "href": "./B1400011010F1510/B1400011010F1510.json",
-      "type": "application/geo+json",
-      "title": "2026-09-03 LG04 B1400011010F1510"
-    },
-    {
-      "rel": "item",
-      "href": "./B030001100FF9510/B030001100FF9510.json",
-      "type": "application/geo+json",
-      "title": "2026-09-13 WV02 B030001100FF9510"
+      "rel": "child",
+      "href": "./groups/2026-09-13/catalog.json",
+      "type": "application/json",
+      "title": "Colombia Earthquake Aug 2026, Vantor Open Data: 2026-09-13"
     }
   ],
   "odp:event_date": "2026-08-10T12:34:28Z",

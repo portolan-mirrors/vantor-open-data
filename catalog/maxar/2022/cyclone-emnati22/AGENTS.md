@@ -30,4 +30,6 @@ The newest listed scene's COG, to open as the program guide shows:
 
 ## Particular to this event
 
+- Check the asset key before you request it: `pan_analytic` is missing from some items.
 - Acquisitions span 2020 to 2022: filter on `datetime` to separate pre-event from post-event imagery.
+- 1 item name upstream assets the bucket does not hold (`pan_analytic`). Those hrefs answer 404, so the mirror drops them and lists their keys in `odp:missing_assets`.

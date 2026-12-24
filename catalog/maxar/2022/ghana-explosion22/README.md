@@ -12,7 +12,7 @@ This collection holds 223 STAC items from 3 satellite acquisitions, captured bet
 | `10500100295DD600` | 2022-01-16 | GE01 | 0.48-0.52 | 50 |
 | `105001002974C700` | 2022-01-22 | GE01 | 0.54-0.57 | 23 |
 
-Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`.
+Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `water-mask`, `water-mask-raster`. Not every item has `visual` (221 of 223). The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/ghana-explosion22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

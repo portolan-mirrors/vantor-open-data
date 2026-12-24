@@ -10,7 +10,7 @@ This collection holds 44 STAC items from 1 satellite acquisition, captured betwe
 |---|---|---|---|---|
 | `102001011DCD2700` | 2025-11-30 | WV01 | 0.76-0.82 | 44 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/cyclone-senyar-indonesia-nov-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

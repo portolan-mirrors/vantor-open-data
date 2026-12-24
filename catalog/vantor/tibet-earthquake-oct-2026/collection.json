@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "Tibet-Earthquake-Oct-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 6,
   "extent": {
     "spatial": {
       "bbox": [
@@ -65,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T18:25:04Z",
+  "updated": "2026-12-24T16:26:32Z",
   "summaries": {
     "platform": [
       "LG01",
@@ -95,6 +96,20 @@
       "file:size": 75796,
       "file:checksum": "1220d0e6b8fbfdb54478955b7bd92aae122d5f1ed4af1442e862812014c99e809512"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of every scene of this event",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2026-10-07T06:04:28.749691Z",
+      "end_datetime": "2026-11-05T04:56:19.249484Z",
+      "file:size": 2613220,
+      "file:checksum": "1220d8202193537792cd1413bb7d72501974b730ab7a382e5eed940893815711f65c"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -103,8 +118,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 32407,
-      "file:checksum": "12207d46b41bb829a10740c5dc5c4d62c33690e61e429d9ade9abb9a887a68cfc743"
+      "file:size": 33024,
+      "file:checksum": "12208432ebfd38f223aa2e071644c2b58fe5a6885fd0e6c8a578d1f7f062540f4b67"
     }
   },
   "links": [

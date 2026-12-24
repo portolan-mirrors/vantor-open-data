@@ -36,7 +36,7 @@ This collection holds 118 STAC items from 29 satellite acquisitions, captured be
 
 4 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (100 of 118), `cloud-mask-raster` (100 of 118), `cloud-shadow-mask` (100 of 118).
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (100 of 118), `cloud-mask-raster` (100 of 118), `cloud-shadow-mask` (100 of 118). The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/cyclone-chido-dec15/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

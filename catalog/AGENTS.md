@@ -24,15 +24,27 @@ catalog.json
 └── maxar/catalog.json                  legacy Maxar events, s3://maxar-opendata
     └── <year>/catalog.json             grouped by the year in the event name
         └── <event>/collection.json     items: one Maxar ARD tile per acquisition
+            └── groups/<date>/.../catalog.json   browsing catalogs, under 20 entries each
 ```
+
+- A collection with 20 or more items holds them in browsing catalogs under
+  `groups/`: by acquisition date, then acquisition, UTM zone and quadkey
+  prefix, as far as needed to keep each catalog under 20 entries. They hold
+  the same items as `items.parquet`; query the index, do not walk them.
+- A collection with more than one scene has the asset `overview`
+  (`overview.tif`): one RGB COG in EPSG:4326, at most 4,096 pixels on its
+  long side, mosaicked from the scenes' own COG overviews, newest on top.
+  Use it to see where the event's imagery is; read the scenes for detail.
 
 - One collection per upstream event. `odp:event_id` is the upstream event id,
   verbatim. `odp:program` is `vantor` or `maxar`. Vantor collections also
   carry the publisher's `odp:event_date` where it gives one.
 - A collection with more than one scene has items and `items.parquet`. An
   event with one scene (`spain-portugal-flooding-feb-2026` when this was
-  written) carries its COG as a collection asset instead; check for an
-  `items` asset before you read the index.
+  written) carries its COG as a collection asset instead, with no item and
+  no index, as the Portolan spec requires of a one-COG collection
+  (PORTO-CORE-017, PORTO-CORE-072); check for an `items` asset before you
+  read the index.
 - When a daily sync replaces an `items.parquet`, the old one stays at
   `versions/items-<date>.parquet`, listed as a `version-<date>` asset with
   the role `archive`. `updated` is the last sync; `odp:source_updated` is the
@@ -41,7 +53,12 @@ catalog.json
   `vantor-opendata.s3.amazonaws.com` or `maxar-opendata.s3.amazonaws.com`.
   Both buckets answer range requests and send `Access-Control-Allow-Origin: *`,
   checked on 2026-12-24. The assets this mirror adds (`thumbnail`, `items`,
-  `version-*`) are relative: resolve them against the `collection.json` URL.
+  `overview`, `version-*`) are relative: resolve them against the
+  `collection.json` URL.
+- `file:checksum` on an upstream asset is the MD5 that S3 gives as the ETag
+  of a single-part upload, as a multihash (`d50110…`). About half the upstream
+  objects were uploaded in parts; their ETag is no digest, and they carry
+  `file:size` only.
 
 ## Query footprints and dates without fetching item JSON
 
@@ -103,6 +120,7 @@ works across both programs.
   data, mirrored as is.
 - Item JSON ids differ from upstream ids for legacy events. The upstream item
   is linked from each item with `rel: derived_from`.
-- One upstream asset was missing when thumbnails were built:
-  `ghana-explosion22/ard/30/122220010122/2022-01-22/105001002974C700-visual.tif`
-  returned HTTP 404. Expect a few broken upstream hrefs.
+- Some upstream items name assets whose objects the bucket does not hold
+  (their hrefs answer HTTP 404). The mirror drops those assets and lists
+  their keys in the item property `odp:missing_assets`; each collection's
+  AGENTS.md says how many items are affected.

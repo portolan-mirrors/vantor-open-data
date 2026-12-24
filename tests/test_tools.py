@@ -262,6 +262,60 @@ check("slug clash: an unrelated new event proceeds",
 check("slug clash: two new events sharing a slug, the second is refused",
       slug_clash({"upstream_id": "X_Y", "slug": "x-y"}, [drc, {"upstream_id": "X-Y", "slug": "x-y"}]) is not None)
 
+# --- browsing groups -------------------------------------------------------------
+from build_catalog import GROUP_LIMIT, group_tree  # noqa: E402
+
+
+def tile(date, acq, zone, quadkey):
+    return {"id": f"{acq}-z{zone}-{quadkey}",
+            "properties": {"datetime": f"{date}T10:00:00Z", "catalog_id": acq, "utm_zone": zone, "quadkey": quadkey}}
+
+
+tiles = [tile("2024-05-11", "A1", 37, f"21{a}{b}{c}") for a in "0123" for b in "0123" for c in "0123"]  # 64
+tiles += [tile("2024-05-12", "B1", 37, f"3{a}") for a in "0123"]  # 4
+
+
+def nodes(groups):
+    for g in groups:
+        yield g
+        if g["groups"]:
+            yield from nodes(g["groups"])
+
+
+tree = group_tree(tiles)
+check("groups: a short list is not grouped", group_tree(tiles[:GROUP_LIMIT - 1]) is None)
+check("groups: no group holds 20 or more items directly",
+      all(len(g["items"]) < GROUP_LIMIT for g in nodes(tree) if g["groups"] is None))
+check("groups: no group has a single subgroup", all(len(g["groups"]) > 1 for g in nodes(tree) if g["groups"]))
+check("groups: every item lands in exactly one leaf",
+      sorted(i["id"] for g in nodes(tree) if g["groups"] is None for i in g["items"]) == sorted(i["id"] for i in tiles))
+check("groups: the first split is the acquisition date", [g["value"] for g in tree] == ["2024-05-11", "2024-05-12"])
+
+# --- every collection has its stac-geoparquet index --------------------------------
+# The tracked collection.json files are in every checkout, so this runs in CI.
+# The one exception is the shape the spec requires of a collection holding a
+# single COG (PORTO-CORE-017, PORTO-CORE-072): its COG at collection level,
+# no item, and so no item mirror (PTL-COL-001, PTL-COL-005).
+def one_cog(coll):
+    cogs = [a for a in coll.get("assets", {}).values()
+            if "data" in a.get("roles", []) and "cloud-optimized" in a.get("type", "")]
+    return (len(cogs) == 1 and coll.get("odp:item_count") == 1
+            and not any(link["rel"] in ("item", "child") for link in coll["links"]))
+
+
+lacking = []
+for path in sorted((ROOT / "catalog").glob("**/collection.json")):
+    coll = json.loads(path.read_text())
+    asset = coll.get("assets", {}).get("items") or {}
+    if one_cog(coll):
+        continue
+    if asset.get("href") != "./items.parquet" or asset.get("type") != "application/vnd.apache.parquet" \
+            or "collection-mirror" not in asset.get("roles", []):
+        lacking.append(path.parent.relative_to(ROOT / "catalog").as_posix())
+check("every collection with items declares items.parquet as its stac-geoparquet index"
+      + (f" (lacking: {', '.join(lacking)})" if lacking else ""),
+      not lacking and any((ROOT / "catalog").glob("**/collection.json")))
+
 if failures:
     raise SystemExit(f"{len(failures)} check(s) failed")
 print("OK: tooling checks pass")

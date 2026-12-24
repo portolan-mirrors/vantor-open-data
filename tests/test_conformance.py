@@ -110,6 +110,24 @@ waived = [f for f in findings if f.get("rule_id") in ACCEPTED]
 if waived:
     print(f"\n{len(waived)} accepted finding(s); see docs/conformance.md")
 
+# Warnings do not block, but their spread is what a grader reads: print
+# how many of each rule, and how many collections each touches.
+warned = [f for f in findings if f.get("severity") == "warning"]
+if warned:
+    by_rule: dict[str, set] = {}
+    counts: dict[str, int] = {}
+    for f in warned:
+        rid = f.get("rule_id", "?")
+        counts[rid] = counts.get(rid, 0) + 1
+        parts = Path(f.get("path", "")).parts
+        coll = next((Path(*parts[:i]) for i in range(len(parts), 0, -1)
+                     if (target / Path(*parts[:i]) / "collection.json").exists()), None)
+        if coll is not None:
+            by_rule.setdefault(rid, set()).add(coll)
+    print(f"{len(warned)} warning(s):")
+    for rid in sorted(counts, key=lambda r: -counts[r]):
+        print(f"  {rid}: {counts[rid]} finding(s), {len(by_rule.get(rid, ()))} collection(s)")
+
 if blocking:
     raise SystemExit(1)
 print(

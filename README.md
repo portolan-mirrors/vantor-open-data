@@ -39,6 +39,7 @@ of the template it came from.
 | `tools/events.yaml` | the curated event table: collection id, year group, hazard, title |
 | `tools/build_catalog.py` | writes collections, item JSON, `items.parquet` and docs |
 | `tools/thumbnails.py` | renders one 3:2 thumbnail per collection from COG overviews |
+| `tools/overviews.py` | mosaics each multi-scene event into one small overview COG from the scenes' COG overviews |
 | `tools/sync.py` | the daily sync: detects upstream changes, rebuilds only those events, publishes |
 | `tools/publish.py` | uploads `catalog/` to Source Cooperative |
 | `tests/` | tooling unit checks, link, publish, STAC schema and rashid conformance gates |
@@ -57,7 +58,10 @@ agent involved:
    nothing. It fetches no item JSON to find that out.
 2. **Rebuild only what changed.** A changed event is crawled and rebuilt; an
    event new upstream is added to `tools/events.yaml` (marked
-   `added_by: tools/sync.py`), crawled, built and given a thumbnail. An
+   `added_by: tools/sync.py`), crawled, built and given a thumbnail. Every
+   rebuilt event with more than one scene gets a fresh overview mosaic
+   (`tools/overviews.py`), read from the upstream COGs' own overview
+   levels. An
    event that disappears upstream stays at its last build, and the run
    reports it.
 3. **Keep the old version.** Before an event's `items.parquet` is

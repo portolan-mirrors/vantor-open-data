@@ -36,7 +36,7 @@ This collection holds 525 STAC items from 40 satellite acquisitions, captured be
 
 15 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (32 of 525), `cloud-mask-raster` (32 of 525), `cloud-shadow-mask` (32 of 525), `healthy-vegetation-mask` (32 of 525), `healthy-vegetation-mask-raster` (32 of 525), `ms-saturation-mask` (32 of 525), `ms-saturation-mask-raster` (32 of 525), `pan-flare-mask` (32 of 525), `pan-flare-mask-raster` (32 of 525), `terrain-shadow-mask` (32 of 525), `terrain-shadow-mask-raster` (32 of 525), `water-mask` (32 of 525), `water-mask-raster` (32 of 525).
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (32 of 525), `cloud-mask-raster` (32 of 525), `cloud-shadow-mask` (32 of 525), `healthy-vegetation-mask` (32 of 525), `healthy-vegetation-mask-raster` (32 of 525), `ms-saturation-mask` (32 of 525), `ms-saturation-mask-raster` (32 of 525), `pan-flare-mask` (32 of 525), `pan-flare-mask-raster` (32 of 525), `terrain-shadow-mask` (32 of 525), `terrain-shadow-mask-raster` (32 of 525), `water-mask` (32 of 525), `water-mask-raster` (32 of 525). The collection asset `overview` mosaics every scene into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/wildfires-losangeles-jan-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

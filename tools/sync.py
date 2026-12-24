@@ -348,6 +348,18 @@ def render_thumbnails(slugs: list[str]) -> None:
     )
 
 
+def render_overview(coll_dir: Path) -> bool:
+    """(Re)build the event's overview mosaic from its items' COG overviews.
+    True when there is one; a one-scene event has none."""
+    overview = coll_dir / "overview.tif"
+    overview.unlink(missing_ok=True)  # an old mosaic would miss the new scenes
+    subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "overviews.py"), "--only", coll_dir.name],
+        check=False,
+    )
+    return overview.exists()
+
+
 # --- publish ----------------------------------------------------------------
 
 def bucket_ahead(config: dict) -> str | None:
@@ -607,8 +619,14 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
                     again = True
                 else:
                     summary["notices"].append(f"{event}: no thumbnail rendered; published without one")
+            built = json.loads((coll_dir / "collection.json").read_text())
+            if built.get("odp:item_count", 0) > 1:  # a one-scene event has no mosaic
+                if render_overview(coll_dir):
+                    again = True
+                else:
+                    summary["notices"].append(f"{event}: no overview rendered; published without one")
             if again:
-                builder.build(ev, staged)  # records the archive and the thumbnail
+                builder.build(ev, staged)  # records the archive, thumbnail and overview
             rebuilt.append(coll_dir)
             if mine:
                 new_archives.append(mine)  # only once the event built in full

@@ -71,7 +71,10 @@ def fetch_bytes(url: str, attempts: int = 5) -> bytes:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=120) as resp:
                 return resp.read()
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            # A 404 is an answer, not a transient failure: no backoff.
+            if isinstance(exc, urllib.error.HTTPError) and exc.code in (403, 404):
+                raise
             if attempt == attempts - 1:
                 raise
             time.sleep(2**attempt)

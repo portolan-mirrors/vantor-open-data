@@ -55,6 +55,7 @@ for bad in ["../x", "a/b", "", ".hidden", "a..b", "a\\b", "x" * 200]:
     check(f"safe id: {bad[:12]!r} refused", refused(bad))
 
 # --- sync plan ---------------------------------------------------------------
+import gate as gates  # noqa: E402
 import sync  # noqa: E402
 
 events = [{"upstream_id": "A"}, {"upstream_id": "B"}, {"upstream_id": "C"}]
@@ -69,10 +70,11 @@ check("plan: no state means everything changed",
       sync.plan(current, {"programs": {}}, events, set())["changed"] == ["A", "B"])
 
 # --- year guess --------------------------------------------------------------
-check("year: four digits", sync.guess_year("Bordeaux-France-Wildfire-July-2026", "vantor", None) == 2026)
-check("year: two-digit suffix", sync.guess_year("Brazil-Flooding-May24", "maxar", None) == 2024)
-check("year: trailing digits", sync.guess_year("volcano-indonesia21", "maxar", None) == 2021)
-check("year: from the first scene", sync.guess_year("Some-Event", "vantor", "2027-01-02T00:00:00Z") == 2027)
+check("year: four digits", sync.guess_year("Bordeaux-France-Wildfire-July-2026", None, "2025-01-01T00:00:00Z") == 2026)
+check("year: the event date beats the scenes", sync.guess_year("Some-Event", "2027-03-01", "2026-12-01T00:00:00Z") == 2027)
+check("year: a day of month is not a year", sync.guess_year("Cyclone-Chido-Dec15", None, "2024-12-17T10:00:00Z") == 2024)
+check("year: newest scene", sync.guess_year("Vanuatu-Earthquake-Dec17", None, "2024-12-19T00:00:00Z") == 2024)
+check("year: two digits only without scenes", sync.guess_year("Brazil-Flooding-May24", None, None) == 2024)
 
 # --- gate pruning ------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
@@ -88,7 +90,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (cat / "catalog.json").write_text(json.dumps(cat_doc(["./g1/catalog.json", "./g2/catalog.json"])))
     (cat / "g1" / "catalog.json").write_text(json.dumps(cat_doc(["./keep/collection.json", "./gone/collection.json"])))
     (cat / "g2" / "catalog.json").write_text(json.dumps(cat_doc(["./gone/collection.json"])))
-    sync.prune(cat)
+    gates.prune(cat)
     root = json.loads((cat / "catalog.json").read_text())
     g1 = json.loads((cat / "g1" / "catalog.json").read_text())
     check("prune: missing child link dropped", [link["href"] for link in g1["links"] if link["rel"] == "child"] == ["./keep/collection.json"])

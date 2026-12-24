@@ -10,6 +10,10 @@ git. Set CI_LIGHT=1 there. It exempts asset hrefs with a data suffix, and
 nothing else. Every structural link still resolves. Leave CI_LIGHT unset
 locally, where the bytes are on disk, and the gate checks every href.
 
+An archived version (an asset with the role `archive` under `versions/`)
+may be absent: it was published once and is never rewritten, and no runner
+holds the old bytes. Every other asset must exist.
+
 Run: python3 tests/test_links.py
 """
 import json
@@ -27,6 +31,7 @@ BASE = ROOT / config["publish_dir"]
 
 errors: list[str] = []
 skipped = 0
+archived = 0
 
 CI_LIGHT = os.environ.get("CI_LIGHT") == "1"
 # The exemption reads the suffix and nothing else. A directory rule or a path
@@ -90,6 +95,10 @@ for path in documents:
         if is_unpublished_data(href):
             skipped += 1
             continue
+        if ("archive" in (asset.get("roles") or []) and href.startswith("./versions/")
+                and not (path.parent / href).exists()):
+            archived += 1
+            continue
         checked += 1
         if not (path.parent / href).resolve().exists():
             errors.append(f"{rel_path}: asset {key} -> {href} does not exist")
@@ -100,6 +109,9 @@ if skipped:
         "bytes live in\n       object storage, not git. Run without CI_LIGHT "
         "locally to check them."
     )
+
+if archived:
+    print(f"note   {archived} archived version(s) not on disk; they are published and immutable")
 
 if errors:
     print("\n".join(f"error  {e}" for e in errors))

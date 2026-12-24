@@ -441,6 +441,12 @@ def main() -> int:
         help="re-upload everything; skip the remote listing",
     )
     parser.add_argument(
+        "--only-from",
+        type=Path,
+        help="publish only the paths listed in this file, one per line, "
+        "relative to publish_dir. It narrows the walk, never widens it",
+    )
+    parser.add_argument(
         "--config",
         type=Path,
         default=CONFIG,
@@ -466,6 +472,15 @@ def main() -> int:
 
     bucket, prefix = split_s3_uri(config["write_prefix"])
     uploads = collect_uploads(config)
+    if args.only_from:
+        wanted = {line.strip() for line in args.only_from.read_text().splitlines() if line.strip()}
+        base = ROOT / config["publish_dir"]
+        found = {u.local.relative_to(base).as_posix(): u for u in uploads}
+        absent = sorted(wanted - found.keys())
+        if absent:
+            sys.exit(f"--only-from lists {len(absent)} path(s) not publishable under "
+                     f"{config['publish_dir']}/, e.g. {absent[0]}")
+        uploads = [found[k] for k in sorted(wanted)]
     if not uploads:
         print(f"nothing under {config['publish_dir']}/ to publish",
               file=sys.stderr)

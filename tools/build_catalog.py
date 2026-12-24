@@ -330,6 +330,24 @@ def normalise_item(program: str, slug: str, href: str, upstream: dict, sizes: di
     return item
 
 
+def event_date(raw: str) -> str:
+    """RFC 3339 from the publisher's event date. Two Vantor events write
+    `2026-04-24:T00.00.00Z` and `2026-07-06:00:00:00Z`; the date part is
+    kept and a time is used only when it parses."""
+    raw = raw.strip()
+    try:
+        return rfc3339(raw)
+    except ValueError:
+        pass
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})[^0-9]*(\d{2})[:.](\d{2})[:.](\d{2})Z?$", raw)
+    if m:
+        return rfc3339(f"{m.group(1)}T{m.group(2)}:{m.group(3)}:{m.group(4)}Z")
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})", raw)
+    if m:
+        return f"{m.group(1)}T00:00:00Z"
+    raise SystemExit(f"cannot read the event date {raw!r}")
+
+
 def union_bbox(boxes):
     xs0, ys0, xs1, ys1 = zip(*[(b[0], b[1], b[2], b[3]) for b in boxes])
     return [min(xs0), min(ys0), max(xs1), max(ys1)]
@@ -398,6 +416,14 @@ def collection_dir(ev: dict) -> Path:
     if ev["program"] == "vantor":
         return CATALOG / "vantor" / ev["slug"]
     return CATALOG / "maxar" / str(ev["year"]) / ev["slug"]
+
+
+def collection_dir_for(upstream_id: str) -> Path:
+    """The collection directory of an event in tools/events.yaml."""
+    for ev in load_events():
+        if ev["upstream_id"] == upstream_id:
+            return collection_dir(ev)
+    raise SystemExit(f"{upstream_id} is not in tools/events.yaml")
 
 
 def version_assets(coll_dir: Path) -> dict:
@@ -482,12 +508,20 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
     upstream_coll = urljoin(prog["root"], f"{ev['upstream_id']}/collection.json")
     browser = "https://radiantearth.github.io/stac-browser/#/external/" + upstream_coll.split("://", 1)[1]
 
-    facts = (
-        f"This collection holds {s['n']:,} STAC items from {s['acquisitions']:,} satellite "
-        f"acquisitions, captured between {s['start'][:10]} and {s['end'][:10]} by "
-        f"{fmt_platforms(s['platforms'])}."
-    )
-    if s["phases"]:
+    if single:
+        facts = (
+            f"This collection holds one scene, captured on {s['start'][:10]} by "
+            f"{', '.join(sorted(s['platforms']))}."
+        )
+    else:
+        facts = (
+            f"This collection holds {s['n']:,} STAC items from {s['acquisitions']:,} satellite "
+            f"acquisitions, captured between {s['start'][:10]} and {s['end'][:10]} by "
+            f"{fmt_platforms(s['platforms'])}."
+        )
+    if s["phases"] and single:
+        facts += f" The publisher labels it `{next(iter(s['phases']))}`-event imagery."
+    elif s["phases"]:
         facts += " The publisher labels " + " and ".join(
             f"{v} as `{k}`-event" for k, v in sorted(s["phases"].items())
         ) + " imagery."
@@ -547,6 +581,16 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         }
     assets.update(versions)
 
+    # A promoted scene asset keeps its fields (eo:bands, proj:*), so the
+    # collection declares the item extensions those fields come from.
+    promoted_exts = set()
+    if single:
+        text = json.dumps(assets)
+        for ext in items[0]["stac_extensions"]:
+            name = ext.split("stac-extensions.github.io/", 1)[-1].split("/", 1)[0]
+            if f'"{name}:' in text:
+                promoted_exts.add(ext)
+
     summaries = {
         "platform": sorted(s["platforms"]),
     }
@@ -568,7 +612,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
     coll = {
         "type": "Collection",
         "stac_version": "1.1.0",
-        "stac_extensions": [PORTOLAN_SCHEMA, FILE_SCHEMA],
+        "stac_extensions": sorted({PORTOLAN_SCHEMA, FILE_SCHEMA, *promoted_exts}),
         "id": ev["slug"],
         "title": collection_title(ev),
         "description": description,
@@ -604,7 +648,10 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         ],
     }
     if upstream.get("odp:event_date"):
-        coll["odp:event_date"] = upstream["odp:event_date"]
+        raw = upstream["odp:event_date"]
+        coll["odp:event_date"] = event_date(raw)
+        if coll["odp:event_date"] != raw:
+            coll["odp:event_date_upstream"] = raw  # the publisher's text, kept verbatim
     if source_updated:
         # When the publisher last changed this event's STAC JSON, from the
         # bucket listing. `updated` is the time of the last sync.
@@ -633,11 +680,17 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
     # Every item of both programs has `visual`, so the examples use it.
     data_key = "visual"
     single = "items" not in coll["assets"]
-    asset_keys = collections.Counter(k for i in items for k in i["assets"])
-    asset_rows = "\n".join(
-        f"| `{k}` | {v:,} | {', '.join(next(i['assets'][k]['roles'] for i in items if k in i['assets']))} |"
-        for k, v in sorted(asset_keys.items(), key=lambda kv: (-kv[1], kv[0]))
-    )
+    if single:
+        # The collection's own assets, with the roles they have here.
+        asset_rows = "\n".join(
+            f"| `{k}` | 1 | {', '.join(a['roles'])} |" for k, a in sorted(coll["assets"].items())
+        )
+    else:
+        asset_keys = collections.Counter(k for i in items for k in i["assets"])
+        asset_rows = "\n".join(
+            f"| `{k}` | {v:,} | {', '.join(next(i['assets'][k]['roles'] for i in items if k in i['assets']))} |"
+            for k, v in sorted(asset_keys.items(), key=lambda kv: (-kv[1], kv[0]))
+        )
     phase_line = ""
     if s["phases"]:
         phase_line = (
@@ -662,13 +715,18 @@ Commercial use needs separate terms from Vantor. The collection declares
 `license: {LICENSE}`, the keyword `license:noncommercial` and
 `odp:non_commercial: true`, so a client can filter it out.
 
-## Contents
+{"" if single else f"""## Item index
+
+Every item is a row of [`items.parquet`]({url}), a stac-geoparquet file that
+DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
+
+"""}## Contents
 
 | | |
 |---|---|
 | Event (upstream id) | `{ev['upstream_id']}` |
 | Program | {prog['name']} |
-| Items | {s['n']:,} |
+| {"Scenes" if single else "Items"} | {s['n']:,} |
 | Acquisitions | {s['acquisitions']:,} |
 | Acquired | {s['start'][:10]} to {s['end'][:10]} |
 | Satellites | {fmt_platforms(s['platforms'])} |
@@ -810,9 +868,10 @@ def toc(built: list[dict], base: Path) -> str:
     for b in built:
         rel = b["dir"].relative_to(base).as_posix()
         s = b["summary"]
+        count = f"{s['n']:,}" if "items" in b["coll"]["assets"] else "none (one scene, a collection asset)"
         rows.append(
             f"| [{b['coll']['title']}](./{rel}/README.md) | `{b['ev']['upstream_id']}` | "
-            f"{s['n']:,} | {s['start'][:10]} to {s['end'][:10]} |"
+            f"{count} | {s['start'][:10]} to {s['end'][:10]} |"
         )
     return "\n".join(rows)
 
@@ -898,9 +957,11 @@ def build_groups(built: list[dict]) -> None:
         "(now Vantor), CC BY-NC 4.0\".\n\n## Provenance\n\nCrawled from "
         f"[{PROGRAMS['maxar']['root']}]({PROGRAMS['maxar']['root']}). See the [repository]({REPO}).\n",
         f"# AGENTS.md: {mtitle}\n\nOne subcatalog per event year, one collection per event. "
-        "Items are Maxar ARD tiles cut to a quadkey grid in UTM; each has `pan_analytic`, "
-        "`ms_analytic` (most), `visual` COGs, and masks as GeoPackage and COG.\n\nLicense: "
-        "CC BY-NC 4.0, non-commercial only.\n",
+        "Items are Maxar ARD tiles cut to a quadkey grid in UTM. Tiles usually carry "
+        "`pan_analytic`, `ms_analytic` and `visual` COGs and masks as GeoPackage and COG, but "
+        "none of them is guaranteed: some events have no `ms_analytic` or no raster masks, and "
+        "some tiles lack `pan_analytic`. Check an item's asset keys, or the asset table in the "
+        "collection README, before you request one.\n\nLicense: CC BY-NC 4.0, non-commercial only.\n",
         newest(maxar),
     )
 
@@ -937,14 +998,21 @@ def run(snapshot: Path, wanted: set[str] | None = None) -> int:
                   "tools/sync.py adds new events", flush=True)
 
     builder = Builder(snapshot)
+    # Only what the last crawl fetched counts as current. An event directory
+    # left over from an older crawl, or one upstream no longer links, keeps
+    # its last build and its `updated`.
+    crawl = json.loads((snapshot / "crawl.json").read_text())
+    linked = set().union(*upstream_events(snapshot).values())
+    fresh = set(crawl["events"]) if "events" in crawl else None
     rebuilt = 0
     for ev in events:
         if wanted is not None and ev["upstream_id"] not in wanted:
             continue
-        if not (snapshot / ev["program"] / ev["upstream_id"] / "items.jsonl").exists():
+        current = ev["upstream_id"] in linked and (fresh is None or ev["upstream_id"] in fresh)
+        if not current or not (snapshot / ev["program"] / ev["upstream_id"] / "items.jsonl").exists():
             if wanted is not None:
                 raise SystemExit(f"{ev['upstream_id']}: not in the snapshot")
-            print(f"notice {ev['upstream_id']} is not in the snapshot; keeping its last build", flush=True)
+            print(f"notice {ev['upstream_id']} is not in the last crawl; keeping its last build", flush=True)
             continue
         builder.build(ev)
         rebuilt += 1

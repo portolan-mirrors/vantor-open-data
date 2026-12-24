@@ -59,15 +59,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import build_catalog as build  # noqa: E402
+import gate as gates  # noqa: E402
 import crawl_upstream as crawl  # noqa: E402
 from publish import load_config  # noqa: E402
 
 STATE = ROOT / "tools" / "upstream_state.json"
 EVENTS = ROOT / "tools" / "events.yaml"
 CATALOG = ROOT / "catalog"
-
-# Only these are copied into the gate tree, beside the pruned catalog.
-GATE_FILES = ["tests", "tools", "docs", "catalog.publish.yaml", "requirements.txt"]
 
 HAZARDS = [
     ("earthquake", "earthquake"), ("quake", "earthquake"),
@@ -87,21 +85,26 @@ def log(msg: str) -> None:
 
 # --- detect -----------------------------------------------------------------
 
-def upstream_digests(snapshot: Path) -> dict[str, dict[str, dict]]:
+def upstream_digests(snapshot: Path, relist: bool = True) -> dict[str, dict[str, dict]]:
     """{program: {event: {"digest", "source_updated"}}} from a fresh listing.
 
     Only events the upstream root catalog links are reported. The digest
     covers the key and ETag of every .json object under the event's prefix,
-    so a new, changed or deleted item or collection changes it.
+    so a new, changed or deleted item or collection changes it. With
+    relist=False the root catalogs and listings already in the snapshot are
+    used, so the digests describe exactly what was built from it.
     """
     out: dict[str, dict[str, dict]] = {}
     for program, root_url in crawl.ROOTS.items():
         pdir = snapshot / program
         pdir.mkdir(parents=True, exist_ok=True)
-        root = crawl.fetch_json(root_url)
-        (pdir / "catalog.json").write_text(json.dumps(root, indent=1))
-        n = crawl.list_sizes(root_url, pdir / "sizes.tsv")
-        log(f"listed {program}: {n:,} objects")
+        if relist:
+            root = crawl.fetch_json(root_url)
+            (pdir / "catalog.json").write_text(json.dumps(root, indent=1))
+            n = crawl.list_sizes(root_url, pdir / "sizes.tsv")
+            log(f"listed {program}: {n:,} objects")
+        else:
+            root = json.loads((pdir / "catalog.json").read_text())
         lines: dict[str, list[str]] = {}
         modified: dict[str, str] = {}
         for line in (pdir / "sizes.tsv").read_text().splitlines():
@@ -147,26 +150,36 @@ def plan(current: dict, state: dict, events: list[dict], force: set[str]) -> dic
 
 # --- add new events ---------------------------------------------------------
 
-def guess_year(event: str, program: str, first_datetime: str | None) -> int:
-    m = re.search(r"(20\d\d)", event)
+def guess_year(event: str, event_date: str | None, latest_datetime: str | None) -> int:
+    """The year of the event, for its subcatalog.
+
+    A four-digit year in the name wins, then the publisher's event date, then
+    the year of the newest scene (post-event imagery is the newest; pre-event
+    scenes can be years older). A two-digit suffix is too ambiguous to trust
+    while a scene date exists: "Cyclone-Chido-Dec15" is 2024, the 15th.
+    """
+    m = re.search(r"(?<!\d)(20\d\d)(?!\d)", event)
     if m:
         return int(m.group(1))
-    m = re.search(r"(?<!\d)(1\d|2\d)(?!\d)", event)  # "Flooding-May24", "volcano-indonesia21"
+    if event_date:
+        return int(event_date[:4])
+    if latest_datetime:
+        return int(latest_datetime[:4])
+    m = re.search(r"(?<!\d)([12]\d)(?!\d)", event)
     if m:
         return 2000 + int(m.group(1))
-    if first_datetime:
-        return int(first_datetime[:4])
     return datetime.now(timezone.utc).year
 
 
 def new_event_entry(program: str, event: str, snapshot: Path) -> dict:
     src = snapshot / program / event
     upstream = json.loads((src / "collection.json").read_text())
-    first = None
+    latest = None
     with (src / "items.jsonl").open() as fh:
-        line = fh.readline()
-        if line:
-            first = build.rfc3339(json.loads(line)["item"]["properties"]["datetime"])
+        for line in fh:
+            if line.strip():
+                dt = build.rfc3339(json.loads(line)["item"]["properties"]["datetime"])
+                latest = max(latest or dt, dt)
     title = (upstream.get("title") or "").strip()
     if not title or title == event:
         title = event.replace("-", " ").replace("_", " ")
@@ -177,7 +190,7 @@ def new_event_entry(program: str, event: str, snapshot: Path) -> dict:
         "program": program,
         "slug": build.safe_component(lowered, "collection id"),
         "title": title,
-        "year": guess_year(event, program, first),
+        "year": guess_year(event, upstream.get("odp:event_date"), latest),
         "hazard": hazard,
         "added_by": "tools/sync.py",
     }
@@ -210,6 +223,17 @@ def fetch(url: str) -> bytes | None:
         raise
 
 
+def exists(url: str) -> bool:
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": crawl.USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=60):
+            return True
+    except urllib.error.HTTPError as exc:
+        if exc.code in (403, 404):
+            return False
+        raise
+
+
 def public_url(config: dict, path: Path) -> str:
     rel = path.relative_to(ROOT / config["publish_dir"]).as_posix()
     return f"{config['public_base'].rstrip('/')}/{rel}"
@@ -233,17 +257,32 @@ def stage_archive(coll_dir: Path, config: dict) -> Path | None:
     while (label if n == 1 else f"{label}-{n}") in taken:
         n += 1
     label = label if n == 1 else f"{label}-{n}"
+    out = versions / f"items-{label}.parquet"
+    want = asset["file:checksum"]
+
+    def digest(data: bytes) -> str:
+        return "1220" + hashlib.sha256(data).hexdigest()
+
+    # A run that uploaded this archive and then failed left it in the
+    # bucket. The same bytes mean a retry: reuse it. Other bytes under the
+    # label mean some other writer: stop.
+    if exists(public_url(config, out)):
+        data = fetch(public_url(config, out)) or b""
+        if digest(data) != want:
+            raise RuntimeError(f"{coll_dir.name}: {out.name} is already published with other bytes; "
+                               "archives are never overwritten. Find the writer first.")
+        versions.mkdir(exist_ok=True)
+        out.write_bytes(data)
+        return out
     data = fetch(public_url(config, coll_dir / "items.parquet"))
     if data is None:
         raise RuntimeError(f"{coll_dir.name}: the published items.parquet is missing")
-    got = "1220" + hashlib.sha256(data).hexdigest()
-    if got != asset["file:checksum"]:
+    if digest(data) != want:
         raise RuntimeError(
             f"{coll_dir.name}: the published items.parquet does not match collection.json "
-            f"({got} != {asset['file:checksum']}). Another process wrote to the bucket; find it first."
+            f"({digest(data)} != {want}). Another process wrote to the bucket; find it first."
         )
     versions.mkdir(exist_ok=True)
-    out = versions / f"items-{label}.parquet"
     out.write_bytes(data)
     return out
 
@@ -274,49 +313,6 @@ def render_thumbnails(slugs: list[str]) -> None:
     )
 
 
-# --- gate -------------------------------------------------------------------
-
-def gate(rebuilt: list[Path]) -> bool:
-    """Run tests/run_all.py on a copy holding only the rebuilt collections.
-
-    The other collections' item JSON is not on this runner (it is gitignored
-    and published), so their links cannot be checked here. They are dropped
-    from the copy, with the child links that point at them.
-    """
-    keep = {p.resolve() for p in rebuilt}
-    with tempfile.TemporaryDirectory(prefix="vantor-gate-") as tmp:
-        tree = Path(tmp)
-        for name in GATE_FILES:
-            src = ROOT / name
-            if src.is_dir():
-                shutil.copytree(src, tree / name, ignore=shutil.ignore_patterns("__pycache__"))
-            elif src.exists():
-                shutil.copy2(src, tree / name)
-        shutil.copytree(CATALOG, tree / "catalog", ignore=lambda d, names: [
-            n for n in names
-            if (Path(d) / n / "collection.json").exists() and (Path(d) / n).resolve() not in keep
-        ])
-        prune(tree / "catalog")
-        log(f"gate: {len(rebuilt)} rebuilt collection(s) in {tree}")
-        return subprocess.run([sys.executable, str(tree / "tests" / "run_all.py")]).returncode == 0
-
-
-def prune(catalog_dir: Path) -> None:
-    """Drop child links to targets that are not in the copy, deepest first,
-    and catalogs left with no children."""
-    cats = sorted(catalog_dir.glob("**/catalog.json"), key=lambda p: -len(p.parts))
-    for path in cats:
-        doc = json.loads(path.read_text())
-        doc["links"] = [
-            link for link in doc["links"]
-            if link["rel"] != "child" or (path.parent / link["href"]).exists()
-        ]
-        if path.parent != catalog_dir and not any(link["rel"] == "child" for link in doc["links"]):
-            shutil.rmtree(path.parent)
-            continue
-        path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
-
-
 # --- publish ----------------------------------------------------------------
 
 def bucket_ahead(config: dict) -> str | None:
@@ -330,18 +326,39 @@ def bucket_ahead(config: dict) -> str | None:
     return remote if remote > local else None
 
 
-def versions_already_published(config: dict, staged: list[Path]) -> list[str]:
-    clash = []
-    for path in staged:
-        if fetch(public_url(config, path)) is not None:
-            clash.append(path.relative_to(CATALOG).as_posix())
-    return clash
+def publish_list(rebuilt: list[Path]) -> list[str]:
+    """What a sync uploads: every file of the rebuilt collections, and the
+    catalog, README and AGENTS of the root and each subcatalog. Nothing of
+    a collection this run did not rebuild and gate."""
+    from publish import is_publishable
+    paths = set()
+    for d in rebuilt:
+        for f in d.rglob("*"):
+            if f.is_file():
+                paths.add(f.relative_to(CATALOG))
+    for cat in CATALOG.glob("**/catalog.json"):
+        for name in ("catalog.json", "README.md", "AGENTS.md"):
+            if (cat.parent / name).exists():
+                paths.add((cat.parent / name).relative_to(CATALOG))
+    return sorted(p.as_posix() for p in paths if is_publishable(p))
 
 
-def publish(config_path: Path) -> bool:
+def publish(config_path: Path, rebuilt: list[Path]) -> bool:
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
+        fh.write("\n".join(publish_list(rebuilt)) + "\n")
     return subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "publish.py"), "--confirm", "--config", str(config_path)]
+        [sys.executable, str(ROOT / "tools" / "publish.py"), "--confirm", "--config", str(config_path),
+         "--only-from", fh.name]
     ).returncode == 0
+
+
+TRACKED = ["catalog", "tools/events.yaml", "tools/upstream_state.json"]
+
+
+def dirty() -> list[str]:
+    out = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", *TRACKED],
+                         capture_output=True, text=True, check=True).stdout
+    return [line for line in out.splitlines() if line.strip()]
 
 
 # --- main -------------------------------------------------------------------
@@ -369,11 +386,9 @@ def main() -> int:
     force = set(filter(None, args.events.split(",")))
     if args.force:
         force |= {ev["upstream_id"] for ev in events}
-    current = upstream_digests(snapshot)
     if args.record:
-        write_state(current, None)
-        log(f"recorded {sum(len(v) for v in current.values())} events in {STATE.relative_to(ROOT)}")
-        return 0
+        return record(args.snapshot)
+    current = upstream_digests(snapshot)
     state = load_state()
     p = plan(current, state, events, force)
     summary = {"changed": p["changed"], "new": [e for _, e in p["new"]],
@@ -398,6 +413,13 @@ def main() -> int:
     if args.check:
         return done(0)
 
+    changes = dirty()
+    if changes:
+        summary["failed"].append("dirty-tree")
+        log("error  the tracked catalog has uncommitted changes; a sync rebuilds from main. "
+            "Commit or stash them first:\n  " + "\n  ".join(changes[:10]))
+        return done(1)
+
     if args.publish:
         ahead = bucket_ahead(config)
         if ahead:
@@ -406,10 +428,63 @@ def main() -> int:
                 "and did not commit. Commit its metadata (see README), then rerun.")
             return done(1)
 
+    # Crawl event by event, so one broken upstream event fails alone.
+    started = crawl.now()
+    urls = {}
+    for program, root_url in crawl.ROOTS.items():
+        root = json.loads((snapshot / program / "catalog.json").read_text())
+        for url in crawl.links(root, root_url, "child"):
+            urls[crawl.event_id_of(url)] = (program, url)
+    crawled = set()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        crawl.crawl(snapshot, pool, set(targets), list_buckets=False)
+        for event in targets:
+            program, url = urls[event]
+            try:
+                doc, items = crawl.crawl_event(url, pool)
+                crawl.write_event(snapshot / program / event, doc, items)
+                crawled.add(event)
+                log(f"crawled {program}/{event}: {len(items)} items")
+            except Exception as exc:  # noqa: BLE001 - this event fails, the rest go on
+                log(f"error  {event}: crawl failed ({exc}); left at its last build")
+                summary["failed"].append(event)
+    (snapshot / "crawl.json").write_text(json.dumps({"crawled_at": started, "events": sorted(crawled)}) + "\n")
 
-    added = [new_event_entry(program, event, snapshot) for program, event in p["new"]]
+    events_text = EVENTS.read_text()
+    saved_root = Path(tempfile.mkdtemp(prefix="vantor-saved-"))
+    saved: dict[Path, Path | None] = {}
+    attempted = False
+    try:
+        attempted = rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events,
+                                         current, summary, saved, saved_root)
+    finally:
+        if not attempted:
+            # Nothing reached the bucket: put the tree back as it was, so a
+            # dry run, or a gate failure, leaves main's checkout unchanged.
+            for coll_dir, copy in saved.items():
+                restore(coll_dir, copy)
+            EVENTS.write_text(events_text)
+            subprocess.run(["git", "-C", str(ROOT), "checkout", "--", "catalog"], check=False)
+            if saved:
+                log("restored the working tree")
+        shutil.rmtree(saved_root, ignore_errors=True)
+    return done(1 if summary["failed"] else 0)
+
+
+def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, current,
+                         summary, saved, saved_root) -> bool:
+    """Add, rebuild, gate and (with --publish) upload. Returns True once an
+    upload was attempted, after which the tree must stay as published."""
+    added = []
+    for program, event in p["new"]:
+        if event not in crawled:
+            continue
+        try:
+            added.append(new_event_entry(program, event, snapshot))
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 - e.g. an unsafe id
+            log(f"error  {event}: cannot add ({exc})")
+            crawled.discard(event)
+            summary["failed"].append(event)
+    targets = [t for t in targets if t in crawled]
     if added:
         append_events(added)
         events = build.load_events()
@@ -418,15 +493,16 @@ def main() -> int:
     subprocess.run([sys.executable, str(ROOT / "tools" / "fetch_thumbnails.py")], check=False)
     builder = build.Builder(snapshot)
     rebuilt: list[Path] = []
-    staged: list[Path] = []
     ok: set[str] = set()
-    saved_root = Path(tempfile.mkdtemp(prefix="vantor-saved-"))
     for event in targets:
         ev = by_id[event]
         coll_dir = build.collection_dir(ev)
-        saved = backup(coll_dir, saved_root)
+        saved[coll_dir] = backup(coll_dir, saved_root)
         try:
-            archive = stage_archive(coll_dir, config) if saved else None
+            old = json.loads((coll_dir / "collection.json").read_text()) if saved[coll_dir] else {}
+            if "thumbnail" in old.get("assets", {}) and not (coll_dir / "thumbnail.jpg").exists():
+                raise RuntimeError("its published thumbnail could not be fetched; retrying tomorrow")
+            archive = stage_archive(coll_dir, config) if saved[coll_dir] else None
             builder.build(ev)
             if not (coll_dir / "thumbnail.jpg").exists():
                 render_thumbnails([ev["slug"]])
@@ -435,12 +511,12 @@ def main() -> int:
                 else:
                     summary["notices"].append(f"{event}: no thumbnail rendered; published without one")
             if archive:
-                staged.append(archive)
+                log(f"archived {archive.relative_to(CATALOG)}")
             rebuilt.append(coll_dir)
             ok.add(event)
         except (Exception, SystemExit) as exc:  # noqa: BLE001 - roll back this event, continue
             log(f"error  {event}: {exc}; rolled back to its last build")
-            restore(coll_dir, saved)
+            restore(coll_dir, saved[coll_dir])
             summary["failed"].append(event)
     if added:
         # A new event that failed leaves no entry behind.
@@ -456,25 +532,42 @@ def main() -> int:
     build.finish(events)
 
     if not rebuilt:
-        return done(1)
-    if not gate(rebuilt):
+        summary["failed"].append("nothing-rebuilt")
+        return False
+    if not gates.gate(rebuilt):
         summary["failed"].append("gate")
-        return done(1)
+        return False
     if not args.publish:
         log("dry run: rebuilt and gated, uploaded nothing")
-        return done(1 if summary["failed"] else 0)
+        return False
 
-    clash = versions_already_published(config, staged)
-    if clash:
-        summary["failed"].append("version-clash")
-        log(f"error  refusing to overwrite published archives: {', '.join(clash)}")
-        return done(1)
-    if not publish(args.config):
+    if not publish(args.config, rebuilt):
         summary["failed"].append("publish")
-        return done(1)
+        return True
     summary["published"] = True
     write_state(current, ok, load_state())
-    return done(1 if summary["failed"] else 0)
+    return True
+
+
+def record(snapshot: Path | None) -> int:
+    """Write the state for a full build published by hand, from the very
+    listing that build used, after checking the listing is not newer than
+    the crawl."""
+    if snapshot is None or not (snapshot / "crawl.json").exists():
+        sys.exit("--record needs --snapshot: the snapshot the published build was made from")
+    crawled_at = json.loads((snapshot / "crawl.json").read_text())["crawled_at"]
+    current = upstream_digests(snapshot, relist=False)
+    late = [e for evs in current.values() for e, i in evs.items()
+            if (i["source_updated"] or "") > crawled_at]
+    if late:
+        sys.exit(f"the listing shows changes after the crawl ({', '.join(late)}); recrawl them first")
+    missing = [e for evs in current.values() for e in evs
+               if not build.collection_dir_for(e).joinpath("collection.json").exists()]
+    if missing:
+        sys.exit(f"no build on disk for {', '.join(missing)}")
+    write_state(current, None)
+    log(f"recorded {sum(len(v) for v in current.values())} events in {STATE.relative_to(ROOT)}")
+    return 0
 
 
 def write_state(current: dict, ok: set[str] | None, previous: dict | None = None) -> None:

@@ -50,5 +50,7 @@ jobs:
           git diff -I '"updated":' --stat -- catalog/ | tail -5
           git diff -I '"updated":' --quiet -- catalog/ || echo "::warning::the rebuilt catalog differs from the tracked tree beyond sync times"
 
+      # Gates every collection the rebuild produced. One that was not rebuilt
+      # (an event gone upstream keeps its published build) is reported.
       - name: Catalog gates
-        run: python3 tests/run_all.py
+        run: python3 tools/gate.py --available

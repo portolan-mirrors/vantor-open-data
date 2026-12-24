@@ -73,6 +73,14 @@ jobs:
           role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
           aws-region: us-west-2
 
+      # Publishing and its commit happen from main only. A dry run may come
+      # from any branch.
+      - name: Refuse to publish from a branch
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::sync publishes from main only; dispatch from main, or set dry_run"
+          exit 1
+
       - name: Sync
         id: run
         env:
@@ -89,24 +97,31 @@ jobs:
           status=0
           python tools/sync.py "$mode" "${extra[@]}" \
             --snapshot "$RUNNER_TEMP/upstream" --summary "$RUNNER_TEMP/summary.json" || status=$?
-          published=$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["published"]).lower())' "$RUNNER_TEMP/summary.json")
+          # A run that died before writing its summary published nothing.
+          published=false
+          if [ -f "$RUNNER_TEMP/summary.json" ]; then
+            published=$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["published"]).lower())' "$RUNNER_TEMP/summary.json")
+            cat "$RUNNER_TEMP/summary.json" >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo "published=$published" >> "$GITHUB_OUTPUT"
           # The tracked files the run changed: collection.json and docs of the
           # rebuilt events, the subcatalogs, the root, the event table and the
           # state. The item JSON, items.parquet and archives are gitignored.
           git ls-files --modified --others --exclude-standard > "$RUNNER_TEMP/changed.txt"
           tar -czf "$RUNNER_TEMP/metadata.tgz" -T "$RUNNER_TEMP/changed.txt"
-          cat "$RUNNER_TEMP/summary.json" >> "$GITHUB_STEP_SUMMARY"
           exit $status
 
-      - name: Keep the published metadata for the commit job
-        if: ${{ always() && steps.run.outputs.published == 'true' }}
+      # Kept on every run that got this far, published or not: after an
+      # upload that failed partway, this is what recovery commits.
+      - name: Keep the run's metadata
+        if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: metadata
           path: |
             ${{ runner.temp }}/metadata.tgz
             ${{ runner.temp }}/summary.json
+          if-no-files-found: ignore
           retention-days: 30
 
   # A separate job with write access to the repository and no cloud
@@ -114,13 +129,15 @@ jobs:
   # refuses to publish until the artifact above is committed.
   commit:
     needs: sync
-    if: ${{ always() && needs.sync.outputs.published == 'true' }}
+    if: ${{ always() && needs.sync.outputs.published == 'true' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: metadata

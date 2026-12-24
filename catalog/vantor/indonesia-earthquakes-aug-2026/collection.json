@@ -45,7 +45,6 @@
   "odp:program": "vantor",
   "odp:event_id": "Indonesia-Earthquakes-Aug-2026",
   "odp:non_commercial": true,
-  "odp:item_count": 48,
   "extent": {
     "spatial": {
       "bbox": [
@@ -100,20 +99,6 @@
       "file:size": 116894,
       "file:checksum": "1220f4ecaa1fccf66414d5fff2ca44eeb2576651aab2e7604013e962606940ed7102"
     },
-    "overview": {
-      "href": "./overview.tif",
-      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
-      "title": "Overview mosaic of every scene of this event",
-      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
-      "roles": [
-        "visual",
-        "overview"
-      ],
-      "start_datetime": "2025-08-11T02:04:52.242886Z",
-      "end_datetime": "2026-08-28T06:20:01.499713Z",
-      "file:size": 176187,
-      "file:checksum": "12208189403a34c66071a19f24c0f00864f54d582daef7622e9947f1d4efd5dc428e"
-    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -122,8 +107,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 92603,
-      "file:checksum": "12209153a8c0f03d89b6ef7a4c43ecf57ca3430e59121bb25abe7c25635cd56270ea"
+      "file:size": 90560,
+      "file:checksum": "122033bd98b402d088dab3773afecee27379102184c2362b46fe8379a2d9839eaf11"
     }
   },
   "links": [
@@ -174,94 +159,292 @@
       "title": "Upstream STAC collection"
     },
     {
-      "rel": "child",
-      "href": "./groups/2025-08-11/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2025-08-11"
+      "rel": "item",
+      "href": "./103001011748BA00/103001011748BA00.json",
+      "type": "application/geo+json",
+      "title": "2025-08-11 WV02 103001011748BA00"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-04-12/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-04-12"
+      "rel": "item",
+      "href": "./103001012628F900/103001012628F900.json",
+      "type": "application/geo+json",
+      "title": "2026-04-12 WV02 103001012628F900"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-06-01/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-06-01"
+      "rel": "item",
+      "href": "./10400100B90B7700/10400100B90B7700.json",
+      "type": "application/geo+json",
+      "title": "2026-06-01 WV03 10400100B90B7700"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-06-05/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-06-05"
+      "rel": "item",
+      "href": "./1030010129CB7B00/1030010129CB7B00.json",
+      "type": "application/geo+json",
+      "title": "2026-06-05 WV02 1030010129CB7B00"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-06-06/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-06-06"
+      "rel": "item",
+      "href": "./10300101297FF100/10300101297FF100.json",
+      "type": "application/geo+json",
+      "title": "2026-06-05 WV02 10300101297FF100"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-18/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-18"
+      "rel": "item",
+      "href": "./B1100011009D1610/B1100011009D1610.json",
+      "type": "application/geo+json",
+      "title": "2026-06-06 LG01 B1100011009D1610"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-19/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-19"
+      "rel": "item",
+      "href": "./B140001100F3E110/B140001100F3E110.json",
+      "type": "application/geo+json",
+      "title": "2026-08-18 LG04 B140001100F3E110"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-21/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-21"
+      "rel": "item",
+      "href": "./B1200011010AC310/B1200011010AC310.json",
+      "type": "application/geo+json",
+      "title": "2026-08-19 LG02 B1200011010AC310"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-22/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-22"
+      "rel": "item",
+      "href": "./B1100011010C7E10/B1100011010C7E10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-21 LG01 B1100011010C7E10"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-23/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-23"
+      "rel": "item",
+      "href": "./B150001101CDA510/B150001101CDA510.json",
+      "type": "application/geo+json",
+      "title": "2026-08-21 LG05 B150001101CDA510"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-24/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-24"
+      "rel": "item",
+      "href": "./B150001101CDBF10/B150001101CDBF10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-21 LG05 B150001101CDBF10"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-25/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-25"
+      "rel": "item",
+      "href": "./B1100011010C9710/B1100011010C9710.json",
+      "type": "application/geo+json",
+      "title": "2026-08-21 LG01 B1100011010C9710"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-26/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-26"
+      "rel": "item",
+      "href": "./B0400011007EEC10/B0400011007EEC10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-22 WV03 B0400011007EEC10"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-27/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-27"
+      "rel": "item",
+      "href": "./B0400011007EED10/B0400011007EED10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-22 WV03 B0400011007EED10"
     },
     {
-      "rel": "child",
-      "href": "./groups/2026-08-28/catalog.json",
-      "type": "application/json",
-      "title": "Indonesia Earthquakes Aug 2026, Vantor Open Data: 2026-08-28"
+      "rel": "item",
+      "href": "./B140001100F9B410/B140001100F9B410.json",
+      "type": "application/geo+json",
+      "title": "2026-08-22 LG04 B140001100F9B410"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100BE1D10/B030001100BE1D10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-22 WV02 B030001100BE1D10"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100BE1F10/B030001100BE1F10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-22 WV02 B030001100BE1F10"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100BE2210/B030001100BE2210.json",
+      "type": "application/geo+json",
+      "title": "2026-08-22 WV02 B030001100BE2210"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110106DF10/B13000110106DF10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-22 LG03 B13000110106DF10"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110106A510/B13000110106A510.json",
+      "type": "application/geo+json",
+      "title": "2026-08-22 LG03 B13000110106A510"
+    },
+    {
+      "rel": "item",
+      "href": "./B140001100FB4410/B140001100FB4410.json",
+      "type": "application/geo+json",
+      "title": "2026-08-23 LG04 B140001100FB4410"
+    },
+    {
+      "rel": "item",
+      "href": "./B04000110080F510/B04000110080F510.json",
+      "type": "application/geo+json",
+      "title": "2026-08-23 WV03 B04000110080F510"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101088010/B130001101088010.json",
+      "type": "application/geo+json",
+      "title": "2026-08-23 LG03 B130001101088010"
+    },
+    {
+      "rel": "item",
+      "href": "./B130001101088310/B130001101088310.json",
+      "type": "application/geo+json",
+      "title": "2026-08-23 LG03 B130001101088310"
+    },
+    {
+      "rel": "item",
+      "href": "./B12000110111CF10/B12000110111CF10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-24 LG02 B12000110111CF10"
+    },
+    {
+      "rel": "item",
+      "href": "./B050001100601110/B050001100601110.json",
+      "type": "application/geo+json",
+      "title": "2026-08-24 GE01 B050001100601110"
+    },
+    {
+      "rel": "item",
+      "href": "./B12000110111F310/B12000110111F310.json",
+      "type": "application/geo+json",
+      "title": "2026-08-24 LG02 B12000110111F310"
+    },
+    {
+      "rel": "item",
+      "href": "./B12000110111F110/B12000110111F110.json",
+      "type": "application/geo+json",
+      "title": "2026-08-24 LG02 B12000110111F110"
+    },
+    {
+      "rel": "item",
+      "href": "./B1300011010A1710/B1300011010A1710.json",
+      "type": "application/geo+json",
+      "title": "2026-08-24 LG03 B1300011010A1710"
+    },
+    {
+      "rel": "item",
+      "href": "./B1300011010A1610/B1300011010A1610.json",
+      "type": "application/geo+json",
+      "title": "2026-08-24 LG03 B1300011010A1610"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100C6AD10/B030001100C6AD10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-25 WV02 B030001100C6AD10"
+    },
+    {
+      "rel": "item",
+      "href": "./B030001100C6B710/B030001100C6B710.json",
+      "type": "application/geo+json",
+      "title": "2026-08-25 WV02 B030001100C6B710"
+    },
+    {
+      "rel": "item",
+      "href": "./B110001101137E10/B110001101137E10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-26 LG01 B110001101137E10"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001101C97C10/B160001101C97C10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-26 LG06 B160001101C97C10"
+    },
+    {
+      "rel": "item",
+      "href": "./B160001101C97D10/B160001101C97D10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-26 LG06 B160001101C97D10"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101D44C10/B150001101D44C10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-27 LG05 B150001101D44C10"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101D45210/B150001101D45210.json",
+      "type": "application/geo+json",
+      "title": "2026-08-27 LG05 B150001101D45210"
+    },
+    {
+      "rel": "item",
+      "href": "./B040001100880F10/B040001100880F10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-27 WV03 B040001100880F10"
+    },
+    {
+      "rel": "item",
+      "href": "./B050001100632D10/B050001100632D10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-27 GE01 B050001100632D10"
+    },
+    {
+      "rel": "item",
+      "href": "./B150001101D53710/B150001101D53710.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 LG05 B150001101D53710"
+    },
+    {
+      "rel": "item",
+      "href": "./B04000110089BC10/B04000110089BC10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 WV03 B04000110089BC10"
+    },
+    {
+      "rel": "item",
+      "href": "./B04000110089C610/B04000110089C610.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 WV03 B04000110089C610"
+    },
+    {
+      "rel": "item",
+      "href": "./B04000110089D610/B04000110089D610.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 WV03 B04000110089D610"
+    },
+    {
+      "rel": "item",
+      "href": "./B04000110089F210/B04000110089F210.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 WV03 B04000110089F210"
+    },
+    {
+      "rel": "item",
+      "href": "./B04000110089F310/B04000110089F310.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 WV03 B04000110089F310"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110110C910/B13000110110C910.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 LG03 B13000110110C910"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110110C810/B13000110110C810.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 LG03 B13000110110C810"
+    },
+    {
+      "rel": "item",
+      "href": "./B13000110110CA10/B13000110110CA10.json",
+      "type": "application/geo+json",
+      "title": "2026-08-28 LG03 B13000110110CA10"
     }
   ],
   "odp:event_date": "2026-08-14T21:58:21Z",

@@ -36,7 +36,7 @@ This collection holds 2,115 STAC items from 76 satellite acquisitions, captured 
 
 51 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `visual`. Not every item has `pan_analytic` (2,096 of 2,115), `ms_analytic` (2,090 of 2,115). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `visual`. Not every item has `pan_analytic` (2,096 of 2,115), `ms_analytic` (2,090 of 2,115), `building-centroids` (19 of 2,115), `building-footprints` (19 of 2,115), `cloud-mask` (19 of 2,115), `cloud-mask-raster` (19 of 2,115), `cloud-shadow-mask` (19 of 2,115).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/kahramanmaras-turkey-earthquake-23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

@@ -45,7 +45,6 @@
   "odp:program": "maxar",
   "odp:event_id": "Cyclone-Senyar-Indonesia-Nov-2025",
   "odp:non_commercial": true,
-  "odp:item_count": 44,
   "extent": {
     "spatial": {
       "bbox": [
@@ -88,20 +87,6 @@
       "file:size": 75557,
       "file:checksum": "12207748a60bc49a4049a6d81d3fd849a230bd7caba55378f28a61ba0758d4429c12"
     },
-    "overview": {
-      "href": "./overview.tif",
-      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
-      "title": "Overview mosaic of every scene of this event",
-      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
-      "roles": [
-        "visual",
-        "overview"
-      ],
-      "start_datetime": "2025-11-30T06:42:49Z",
-      "end_datetime": "2025-11-30T06:42:50Z",
-      "file:size": 3675993,
-      "file:checksum": "122097826d5479090a2139cbfb119f5ad4ff1458fdd52d8825e04111ed25159af903"
-    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -110,8 +95,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 56642,
-      "file:checksum": "122049f793cf83db3b63dd0e8ea1984c681f82793eccdd27d5b3510206f7635ca266"
+      "file:size": 56709,
+      "file:checksum": "1220eca90a88588bff8836a09766a4ed5ac6dfde2da3da60340d1395c9acd44d7311"
     }
   },
   "links": [
@@ -162,16 +147,268 @@
       "title": "Upstream STAC collection"
     },
     {
-      "rel": "child",
-      "href": "./groups/q0/catalog.json",
-      "type": "application/json",
-      "title": "Cyclone Senyar Indonesia November 2025, Maxar Open Data: quadkey 0"
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133112/102001011DCD2700-z47-033333133112.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133112"
     },
     {
-      "rel": "child",
-      "href": "./groups/q1/catalog.json",
-      "type": "application/json",
-      "title": "Cyclone Senyar Indonesia November 2025, Maxar Open Data: quadkey 1"
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133113/102001011DCD2700-z47-033333133113.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133113"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133121/102001011DCD2700-z47-033333133121.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133121"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133123/102001011DCD2700-z47-033333133123.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133123"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133130/102001011DCD2700-z47-033333133130.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133130"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133131/102001011DCD2700-z47-033333133131.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133131"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133132/102001011DCD2700-z47-033333133132.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133132"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133133/102001011DCD2700-z47-033333133133.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133133"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133301/102001011DCD2700-z47-033333133301.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133301"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133310/102001011DCD2700-z47-033333133310.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133310"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022002/102001011DCD2700-z47-122222022002.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022002"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022003/102001011DCD2700-z47-122222022003.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022003"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022011/102001011DCD2700-z47-122222022011.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022011"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022012/102001011DCD2700-z47-122222022012.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022012"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022013/102001011DCD2700-z47-122222022013.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022013"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022020/102001011DCD2700-z47-122222022020.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022020"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022021/102001011DCD2700-z47-122222022021.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022021"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022022/102001011DCD2700-z47-122222022022.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022022"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022023/102001011DCD2700-z47-122222022023.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022023"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022030/102001011DCD2700-z47-122222022030.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022030"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022031/102001011DCD2700-z47-122222022031.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022031"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022032/102001011DCD2700-z47-122222022032.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022032"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333131323/102001011DCD2700-z47-033333131323.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333131323"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333131330/102001011DCD2700-z47-033333131330.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333131330"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333131331/102001011DCD2700-z47-033333131331.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333131331"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333131332/102001011DCD2700-z47-033333131332.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333131332"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333131333/102001011DCD2700-z47-033333131333.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333131333"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133101/102001011DCD2700-z47-033333133101.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133101"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133103/102001011DCD2700-z47-033333133103.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133103"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133110/102001011DCD2700-z47-033333133110.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133110"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-033333133111/102001011DCD2700-z47-033333133111.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-033333133111"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020212/102001011DCD2700-z47-122222020212.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020212"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020213/102001011DCD2700-z47-122222020213.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020213"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020220/102001011DCD2700-z47-122222020220.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020220"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020221/102001011DCD2700-z47-122222020221.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020221"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020222/102001011DCD2700-z47-122222020222.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020222"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020223/102001011DCD2700-z47-122222020223.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020223"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020230/102001011DCD2700-z47-122222020230.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020230"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020231/102001011DCD2700-z47-122222020231.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020231"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020232/102001011DCD2700-z47-122222020232.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020232"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222020233/102001011DCD2700-z47-122222020233.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222020233"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022000/102001011DCD2700-z47-122222022000.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022000"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022001/102001011DCD2700-z47-122222022001.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022001"
+    },
+    {
+      "rel": "item",
+      "href": "./102001011DCD2700-z47-122222022010/102001011DCD2700-z47-122222022010.json",
+      "type": "application/geo+json",
+      "title": "2025-11-30 WV01 102001011DCD2700-z47-122222022010"
     }
   ],
   "odp:source_updated": "2025-12-05T19:11:36Z"

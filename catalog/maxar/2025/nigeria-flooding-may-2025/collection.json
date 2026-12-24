@@ -45,7 +45,6 @@
   "odp:program": "maxar",
   "odp:event_id": "Nigeria-Flooding-May-2025",
   "odp:non_commercial": true,
-  "odp:item_count": 18,
   "extent": {
     "spatial": {
       "bbox": [
@@ -88,20 +87,6 @@
       "file:size": 110541,
       "file:checksum": "12200fb74ffdc734880667b43a4e0937d8250f275cf6175a2db04a0ad739b7ea5d76"
     },
-    "overview": {
-      "href": "./overview.tif",
-      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
-      "title": "Overview mosaic of every scene of this event",
-      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
-      "roles": [
-        "visual",
-        "overview"
-      ],
-      "start_datetime": "2023-10-09T10:14:02Z",
-      "end_datetime": "2025-06-02T10:24:19Z",
-      "file:size": 5275590,
-      "file:checksum": "122026635c3441b1f8ad1698d88e4ccf919569cdc3589f59faa4c4f11536e151b681"
-    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -110,8 +95,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 46877,
-      "file:checksum": "12200cc4fb563a2540b1ea5100206c296ce544643c51142c0507551667491531f614"
+      "file:size": 44893,
+      "file:checksum": "12203b8cbb04ef8595286d6b525402f1498d53e821b337998a7c71de8fc0ee571cb1"
     }
   },
   "links": [

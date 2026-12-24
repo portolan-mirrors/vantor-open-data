@@ -13,7 +13,7 @@ This collection holds 124 STAC items from 4 satellite acquisitions, captured bet
 | `10300101175C9900` | 2025-07-09 | WV02 | 0.64-0.66 | 31 |
 | `1050010043672D00` | 2025-07-09 | GE01 | 0.48 | 45 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/texas-flooding-july-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

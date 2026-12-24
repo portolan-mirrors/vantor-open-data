@@ -11,7 +11,7 @@ This collection holds 48 STAC items from 2 satellite acquisitions, captured betw
 | `10400100864E9900` | 2023-06-27 | WV03 | 0.38-0.39 | 30 |
 | `105001003B4A9000` | 2024-05-27 | GE01 | 0.41 | 18 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/png-landslide-june24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

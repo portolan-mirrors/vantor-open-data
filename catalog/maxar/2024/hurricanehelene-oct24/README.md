@@ -36,7 +36,7 @@ This collection holds 651 STAC items from 42 satellite acquisitions, captured be
 
 17 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (530 of 651), `cloud-mask-raster` (530 of 651), `cloud-shadow-mask` (530 of 651), `data-mask` (445 of 651), `water-mask` (324 of 651), `water-mask-raster` (324 of 651). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (530 of 651), `cloud-mask-raster` (530 of 651), `cloud-shadow-mask` (530 of 651), `data-mask` (445 of 651), `water-mask` (324 of 651), `water-mask-raster` (324 of 651).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/hurricanehelene-oct24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

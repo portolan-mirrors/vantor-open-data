@@ -24,7 +24,7 @@ This collection holds 395 STAC items from 15 satellite acquisitions, captured be
 | `10300100D4928800` | 2022-06-27 | WV02 | 0.51-0.52 | 20 |
 | `10300100D5B4AB00` | 2022-06-27 | WV02 | 0.49-0.50 | 16 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/afghanistan-earthquake22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

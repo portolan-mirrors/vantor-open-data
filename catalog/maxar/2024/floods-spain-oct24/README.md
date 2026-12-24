@@ -21,7 +21,7 @@ This collection holds 136 STAC items from 12 satellite acquisitions, captured be
 | `105001003ECB4800` | 2024-11-09 | GE01 | 0.46-0.47 | 15 |
 | `1030010108767300` | 2024-11-10 | WV02 | 0.52-0.53 | 12 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/floods-spain-oct24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

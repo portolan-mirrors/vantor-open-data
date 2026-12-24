@@ -36,7 +36,7 @@ This collection holds 48 STAC items from 48 satellite acquisitions, captured bet
 
 23 more acquisitions are in `items.parquet` (one row each).
 
-Every item has `thumbnail`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `thumbnail`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/venezuela-earthquake-jun-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

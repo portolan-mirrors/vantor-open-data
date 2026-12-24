@@ -45,7 +45,6 @@
   "odp:program": "maxar",
   "odp:event_id": "Marshall-Fire-21-Update",
   "odp:non_commercial": true,
-  "odp:item_count": 15,
   "extent": {
     "spatial": {
       "bbox": [
@@ -88,20 +87,6 @@
       "file:size": 96279,
       "file:checksum": "122082464faca34f2924eb307960a26941330b4ae18d6e3b5e26d3975c68a3cbcf1a"
     },
-    "overview": {
-      "href": "./overview.tif",
-      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
-      "title": "Overview mosaic of every scene of this event",
-      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
-      "roles": [
-        "visual",
-        "overview"
-      ],
-      "start_datetime": "2021-12-30T21:00:34Z",
-      "end_datetime": "2021-12-30T21:00:35Z",
-      "file:size": 2575885,
-      "file:checksum": "12201c8aa4414f172735af883edae598b10ad790e439b7fe6e3cf94eda5345b09686"
-    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -110,8 +95,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 42513,
-      "file:checksum": "12208e7ad5b4e5ee493cf9cc1b79645ba3eb8c82c2fcffd69e4eb52eba39cb738905"
+      "file:size": 40615,
+      "file:checksum": "1220d60e5d8cb0f14ac7831172182a66cd7f26c9dd5c19a0deea2cb43dcdf1b8062f"
     }
   },
   "links": [

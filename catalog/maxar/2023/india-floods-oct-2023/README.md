@@ -15,7 +15,7 @@ This collection holds 51 STAC items from 6 satellite acquisitions, captured betw
 | `10300100E34B4D00` | 2023-02-07 | WV02 | 0.58 | 9 |
 | `1050010036A0EC00` | 2023-10-06 | GE01 | 0.49 | 9 |
 
-Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `data-mask` (33 of 51), `cloud-mask` (18 of 51), `cloud-mask-raster` (18 of 51), `cloud-shadow-mask` (18 of 51). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `data-mask` (33 of 51), `cloud-mask` (18 of 51), `cloud-mask-raster` (18 of 51), `cloud-shadow-mask` (18 of 51).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/india-floods-oct-2023/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

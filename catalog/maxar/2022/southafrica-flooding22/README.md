@@ -22,7 +22,7 @@ This collection holds 933 STAC items from 13 satellite acquisitions, captured be
 | `105001002B445D00` | 2022-04-20 | GE01 | 0.54-0.55 | 44 |
 | `1040010076566100` | 2022-04-21 | WV03 | 0.35-0.36 | 28 |
 
-Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `pan_analytic`, `visual`. Not every item has `healthy-vegetation-mask` (542 of 933), `healthy-vegetation-mask-raster` (542 of 933), `ms-saturation-mask` (542 of 933), `ms-saturation-mask-raster` (542 of 933), `pan-flare-mask` (542 of 933), `pan-flare-mask-raster` (542 of 933), `terrain-shadow-mask` (542 of 933), `terrain-shadow-mask-raster` (542 of 933), `water-mask` (542 of 933), `water-mask-raster` (542 of 933), `ms_analytic` (541 of 933). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `pan_analytic`, `visual`. Not every item has `healthy-vegetation-mask` (542 of 933), `healthy-vegetation-mask-raster` (542 of 933), `ms-saturation-mask` (542 of 933), `ms-saturation-mask-raster` (542 of 933), `ms_analytic` (542 of 933), `pan-flare-mask` (542 of 933), `pan-flare-mask-raster` (542 of 933), `terrain-shadow-mask` (542 of 933), `terrain-shadow-mask-raster` (542 of 933), `water-mask` (542 of 933), `water-mask-raster` (542 of 933).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/southafrica-flooding22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

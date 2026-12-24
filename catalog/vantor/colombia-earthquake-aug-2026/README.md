@@ -32,7 +32,7 @@ This collection holds 23 STAC items from 23 satellite acquisitions, captured bet
 | `B1400011010F1510` | 2026-09-03 | LG04 | 0.34 | post |
 | `B030001100FF9510` | 2026-09-13 | WV02 | 0.50 | post |
 
-Every item has `thumbnail`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `thumbnail`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/colombia-earthquake-aug-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

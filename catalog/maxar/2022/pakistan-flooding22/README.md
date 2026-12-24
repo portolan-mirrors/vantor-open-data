@@ -36,7 +36,7 @@ This collection holds 2,549 STAC items from 63 satellite acquisitions, captured 
 
 38 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (1,766 of 2,549). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (1,766 of 2,549).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/pakistan-flooding22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

@@ -28,7 +28,7 @@ internal overview levels only, never at full resolution.
 | Kind | Files | Made by |
 |---|---|---|
 | Hand-written, tracked | `catalog/catalog.json`, `catalog/README.md`, `catalog/AGENTS.md`, `tools/events.yaml` | people (the sync appends new events to `events.yaml`) |
-| Sync state, tracked | `tools/upstream_state.json`: a hash of each event's STAC JSON keys and ETags as last published | `tools/sync.py` |
+| Sync state, tracked | `tools/upstream_state.json`: a hash of the keys and ETags of each event's objects as last published | `tools/sync.py` |
 | Generated, tracked | every other `catalog.json`, every `collection.json`, collection and subcatalog `README.md` and `AGENTS.md` | `tools/build_catalog.py` |
 | Generated, bucket only (gitignored) | item JSON and `items.parquet` for each collection with more than one scene, the browsing catalogs under `groups/`, `versions/items-<date>.parquet`, `thumbnail.jpg`, `overview.tif` | `tools/build_catalog.py`, `tools/sync.py`, `tools/thumbnails.py`, `tools/overviews.py` |
 
@@ -68,9 +68,12 @@ built; each subcatalog and the root take the newest `updated` below them.
 `--events A,B` rebuilds only those events; the subcatalogs are always
 regenerated from every `collection.json` on disk.
 
-`tools/overviews.py` mosaics every scene of a multi-scene event into one
+`tools/overviews.py` mosaics the scenes of a multi-scene event into one
 small COG, `overview.tif`, reading only the upstream COGs' internal overview
-levels; it never reads full resolution.
+levels; it never reads full resolution. It retries a failed read once and
+fails the mosaic on any failure but a COG missing from the bucket, so the
+sync rolls the event back and tries again next run. It records how many
+items went in as tags, which the build puts in the asset description.
 
 `tools/thumbnails.py` reads COG overviews over HTTPS and writes a 3:2 crop of
 one scene per collection. Review a contact sheet before you publish new ones.

@@ -498,7 +498,7 @@ def version_assets(coll_dir: Path, staged: tuple[Path, str | None] | None = None
     return dict(sorted(assets.items()))
 
 
-GROUP_LIMIT = 20  # PTL-CAT-001: fewer than this many items directly under one object
+GROUP_LIMIT = 20  # PTL-CAT-001: fewer than this many entries under one object
 GROUPS = "groups"  # the directory of a collection that holds its browsing catalogs
 
 
@@ -517,7 +517,17 @@ def group_keys(item: dict) -> list[tuple[str, str]]:
 GROUP_DIR = {"date": "{}", "acquisition": "{}", "zone": "z{}", "quadkey": "q{}"}
 
 
-def group_label(level: str, value: str, items: list[dict]) -> str:
+def group_dir(level: str, value) -> str:
+    if isinstance(value, tuple):  # a range of values, first to last
+        return "--".join(GROUP_DIR[level].format(v) for v in value)
+    return GROUP_DIR[level].format(value)
+
+
+def group_label(level: str, value, items: list[dict]) -> str:
+    if isinstance(value, tuple):
+        first, last = value
+        return {"date": f"{first} to {last}", "acquisition": f"acquisitions {first} to {last}",
+                "zone": f"UTM zones {first} to {last}"}.get(level, f"quadkeys {first} to {last}")
     if level == "date":
         return value
     if level == "acquisition":
@@ -534,7 +544,9 @@ def group_tree(items: list[dict], start: int = 0) -> list[dict] | None:
     A list of GROUP_LIMIT or more items splits on the first level, from
     `start` on, that gives more than one group; each group splits again
     the same way. Levels that would not split are skipped, so no group has
-    a single subgroup.
+    a single subgroup. A split into GROUP_LIMIT or more groups is bounded
+    by ranges of consecutive values (bound_children), so no catalog lists
+    GROUP_LIMIT or more entries.
     """
     if len(items) < GROUP_LIMIT:
         return None
@@ -545,9 +557,27 @@ def group_tree(items: list[dict], start: int = 0) -> list[dict] | None:
             by.setdefault(group_keys(i)[j][1], []).append(i)
         if len(by) > 1:
             level = group_keys(items[0])[j][0]
-            return [{"level": level, "value": v, "items": its, "groups": group_tree(its, j + 1)}
-                    for v, its in sorted(by.items())]
+            order = sorted(by, key=lambda v: (int(v), v) if level == "zone" and v.isdigit() else (0, v))
+            return bound_children([{"level": level, "value": v, "items": by[v], "groups": group_tree(by[v], j + 1)}
+                                   for v in order])
     raise SystemExit(f"cannot group {len(items)} items below {GROUP_LIMIT}: they share every key")
+
+
+def bound_children(groups: list[dict]) -> list[dict]:
+    """Fold a list of GROUP_LIMIT or more sibling groups into ranges of
+    consecutive ones, nesting ranges when one level of them is not enough."""
+    if len(groups) < GROUP_LIMIT:
+        return groups
+    size = -(-len(groups) // (GROUP_LIMIT - 1))
+    out = []
+    for k in range(0, len(groups), size):
+        chunk = groups[k:k + size]
+        if len(chunk) == 1:
+            out.append(chunk[0])
+            continue
+        out.append({"level": chunk[0]["level"], "value": (chunk[0]["value"], chunk[-1]["value"]),
+                    "items": [i for g in chunk for i in g["items"]], "groups": bound_children(chunk)})
+    return bound_children(out)
 
 
 def item_link(i: dict, href: str) -> dict:
@@ -559,10 +589,23 @@ def item_link(i: dict, href: str) -> dict:
     }
 
 
-def write_items(coll_dir: Path, coll: dict, ev: dict, items: list[dict], groups: list[dict] | None,
+def overview_tags(path: Path) -> dict | None:
+    """The tags tools/overviews.py writes into a mosaic: what went into it.
+    None for a file without them (an older render), which is then left out."""
+    import rasterio  # only a build with mosaics on disk needs it
+
+    with rasterio.open(path) as ds:
+        tags = ds.tags()
+    want = ("ODP_SCENES", "ODP_ITEMS", "ODP_START", "ODP_END")
+    return tags if all(k in tags for k in want) else None
+
+
+def write_items(coll_dir: Path, coll_title: str, ev: dict, items: list[dict], groups: list[dict] | None,
                 root_href: str) -> list[dict]:
     """Write the item JSON, under browsing catalogs when there are many, and
-    return the collection's child or item links."""
+    return the collection's child or item links. Sets each item's root,
+    parent and collection links in place, so items.parquet, written after
+    this, holds the same records as the item JSON."""
     prog = PROGRAMS[ev["program"]]
 
     def place(item: dict, item_dir: Path, parent: str) -> None:
@@ -579,14 +622,14 @@ def write_items(coll_dir: Path, coll: dict, ev: dict, items: list[dict], groups:
 
     def write_group(g: dict, here: Path, chain: list[str], names: list[str], parent_href: str,
                     levels: list[tuple[str, str]]) -> dict:
-        name = safe_component(GROUP_DIR[g["level"]].format(g["value"]), "group directory")
+        name = safe_component(group_dir(g["level"], g["value"]), "group directory")
         gdir = here / name
         chain = chain + [group_label(g["level"], g["value"], g["items"])]
         names = names + [name]
         levels = levels + [(g["level"], g["value"])]
         its = g["items"]
         dts = sorted(i["properties"]["datetime"] for i in its)
-        title = f"{coll['title']}: {', '.join(chain)}"
+        title = f"{coll_title}: {', '.join(chain)}"
         depth = len(gdir.relative_to(coll_dir).parts)
         if g["groups"] is None:
             for item in its:
@@ -595,7 +638,7 @@ def write_items(coll_dir: Path, coll: dict, ev: dict, items: list[dict], groups:
         else:
             children = [write_group(sub, gdir, chain, names, "../catalog.json", levels) for sub in g["groups"]]
         span = dts[0][:10] if dts[0][:10] == dts[-1][:10] else f"{dts[0][:10]} to {dts[-1][:10]}"
-        dated = any(level == "date" for level, _ in levels)
+        dated = any(level == "date" and not isinstance(v, tuple) for level, v in levels)
         description = (f"{plural(len(its), 'item')} of the {ev['upstream_id']} event: {', '.join(chain)}"
                        + ("" if dated else f", acquired {span}")
                        + ". A browsing group: the collection's items.parquet holds the same items.")
@@ -643,11 +686,18 @@ def write_items(coll_dir: Path, coll: dict, ev: dict, items: list[dict], groups:
 def group_filter(levels: list[tuple[str, str]], item: dict) -> str:
     """The items.parquet filter a group stands for, in words."""
     out = []
+    key = "catalog_id" if item["properties"].get("catalog_id") else "id"
     for level, value in levels:
-        if level == "date":
+        if isinstance(value, tuple):
+            first, last = value
+            out.append({"date": f"`datetime` falls from {first} to {last} (UTC dates)",
+                        "acquisition": f"`{key}` is from `{first}` to `{last}`, sorted as text",
+                        "zone": f"`utm_zone` is from {first} to {last}"}.get(
+                            level, f"`quadkey` starts with a prefix from `{first}` to `{last}`"))
+        elif level == "date":
             out.append(f"`datetime` falls on {value} (UTC)")
         elif level == "acquisition":
-            out.append(f"`{'catalog_id' if item['properties'].get('catalog_id') else 'id'}` is `{value}`")
+            out.append(f"`{key}` is `{value}`")
         elif level == "zone":
             out.append(f"`utm_zone` is {value}")
         else:
@@ -697,7 +747,16 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
     parquet = coll_dir / "items.parquet"
     if single:
         parquet.unlink(missing_ok=True)
+        item_links: list[dict] = []
     else:
+        # Item links, or child links to the browsing catalogs that hold them.
+        # Written first: placement sets the links the index records too.
+        item_links = write_items(coll_dir, collection_title(ev), ev, items, group_tree(items), root_href)
+        # Cheap correctness guard: one item JSON per upstream item, nothing else.
+        written = sum(1 for p in coll_dir.rglob("*.json")
+                      if p.name not in ("catalog.json", "collection.json") and "versions" not in p.parts)
+        if written != len(rows):
+            raise SystemExit(f"{ev['upstream_id']}: wrote {written} items for {len(rows)} upstream")
         write_items_parquet(items, parquet)
 
     s = summarise(items)
@@ -745,17 +804,23 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
             "file:checksum": multihash(thumb),
         }
     overview = coll_dir / "overview.tif"
-    if overview.exists() and not single:
+    made = overview_tags(overview) if overview.exists() and not single else None
+    if made:
+        n_used, n_items = int(made["ODP_SCENES"]), int(made["ODP_ITEMS"])
+        which = (f"all {n_items:,} items" if n_used == n_items else
+                 f"{n_used:,} of the {n_items:,} items (the others have no visual COG in the "
+                 "bucket, or none over the event extent)")
         assets["overview"] = {
             "href": "./overview.tif",
             "type": "image/tiff; application=geotiff; profile=cloud-optimized",
-            "title": "Overview mosaic of every scene of this event",
-            "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by "
-            "tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). "
-            "Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
+            "title": "Overview mosaic of this event's scenes",
+            "description": f"An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the "
+            f"visual COGs of {which}. tools/overviews.py made it from the upstream COGs' own overview "
+            "levels (no full-resolution read). Scenes are painted oldest first, so where they overlap "
+            "the newest acquisition shows. start/end_datetime span the scenes it holds.",
             "roles": ["visual", "overview"],
-            "start_datetime": items[0]["properties"]["datetime"],
-            "end_datetime": items[-1]["properties"]["datetime"],
+            "start_datetime": made["ODP_START"],
+            "end_datetime": made["ODP_END"],
             "file:size": overview.stat().st_size,
             "file:checksum": multihash(overview),
         }
@@ -851,14 +916,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
             {"rel": "canonical", "href": upstream_coll, "type": JSON, "title": "Upstream STAC collection"},
         ],
     }
-    if not single:
-        # Item links, or child links to the browsing catalogs that hold them.
-        coll["links"] += write_items(coll_dir, coll, ev, items, group_tree(items), root_href)
-        # Cheap correctness guard: one item JSON per upstream item, nothing else.
-        written = sum(1 for p in coll_dir.rglob("*.json")
-                      if p.name not in ("catalog.json", "collection.json") and "versions" not in p.parts)
-        if written != len(rows):
-            raise SystemExit(f"{ev['upstream_id']}: wrote {written} items for {len(rows)} upstream")
+    coll["links"] += item_links
     if upstream.get("odp:event_date"):
         raw = upstream["odp:event_date"]
         coll["odp:event_date"] = event_date(raw)
@@ -1015,7 +1073,7 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
         before = [r for r in acqs if utc(r["time"]) < utc(event_date)]
         timing = (f"The publisher dates the event {event_date[:10]}; {len(before)} of the "
                   f"{plural(len(acqs), 'acquisition')} {'predates' if len(before) == 1 else 'predate'} it.")
-    overview_line = (" The collection asset `overview` mosaics every scene into one small COG, "
+    overview_line = (" The collection asset `overview` mosaics the scenes into one small COG, "
                      "newest on top." if "overview" in coll["assets"] else "")
     # The description's first paragraph is the publisher's account; the
     # second opens with this collection's counts, then program-wide text that

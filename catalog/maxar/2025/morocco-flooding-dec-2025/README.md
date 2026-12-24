@@ -11,7 +11,7 @@ This collection holds 37 STAC items from 2 satellite acquisitions, captured betw
 | `10400100AE4DC200` | 2025-11-11 | WV03 | 0.33 | 12 |
 | `10300101205D7300` | 2025-12-18 | WV02 | 0.51 | 25 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/morocco-flooding-dec-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

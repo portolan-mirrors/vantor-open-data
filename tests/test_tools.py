@@ -160,6 +160,20 @@ with tempfile.TemporaryDirectory() as tmp:
     check("publish list: an older archive is never sent again", "vantor/ev/versions/items-2026-01-01.parquet" not in listed)
     check("publish list: collection and root documents go out",
           "vantor/ev/collection.json" in listed and "catalog.json" in listed)
+    # A collection this run did not rebuild, with browsing catalogs left
+    # from an older local build: none of them goes out.
+    other = sync.CATALOG / "vantor" / "other"
+    (other / "groups" / "2026-01-01").mkdir(parents=True)
+    (other / "collection.json").write_text("{}")
+    for name in ("catalog.json", "README.md", "AGENTS.md"):
+        (other / "groups" / "2026-01-01" / name).write_text("{}")
+    (coll_dir / "groups" / "2026-02-02").mkdir(parents=True)
+    (coll_dir / "groups" / "2026-02-02" / "catalog.json").write_text("{}")
+    listed = sync.publish_list([coll_dir], [])
+    check("publish list: no browsing catalog of a collection the run did not rebuild",
+          not any(p.startswith("vantor/other/") for p in listed))
+    check("publish list: the rebuilt collection's browsing catalogs go out",
+          "vantor/ev/groups/2026-02-02/catalog.json" in listed)
 
 # --- publish phases ----------------------------------------------------------
 from publish import Upload, phases  # noqa: E402
@@ -291,6 +305,25 @@ check("groups: every item lands in exactly one leaf",
       sorted(i["id"] for g in nodes(tree) if g["groups"] is None for i in g["items"]) == sorted(i["id"] for i in tiles))
 check("groups: the first split is the acquisition date", [g["value"] for g in tree] == ["2024-05-11", "2024-05-12"])
 
+# 400 dates, 2 tiles each: the dates need ranges, nested, to stay under the limit.
+many = [tile(f"2024-{1 + d // 28:02d}-{1 + d % 28:02d}", f"A{d}", 37, f"2{k}") for d in range(400) for k in "01"]
+mtree = group_tree(many)
+
+
+def entries(groups):
+    return [len(g["groups"]) if g["groups"] else len(g["items"]) for g in nodes(groups)]
+
+
+check("groups: the collection lists fewer than 20 groups", len(mtree) < GROUP_LIMIT)
+check("groups: no browsing catalog lists 20 or more entries", max(entries(mtree)) < GROUP_LIMIT)
+check("groups: date ranges are first-to-last pairs",
+      all(isinstance(g["value"], tuple) and g["value"][0] <= g["value"][1] for g in mtree))
+check("groups: every item still lands in exactly one leaf",
+      sorted(i["id"] for g in nodes(mtree) if g["groups"] is None for i in g["items"]) == sorted(i["id"] for i in many))
+check("groups: no range holds a single group", all(len(g["groups"]) > 1 for g in nodes(mtree) if g["groups"]))
+zones = [tile("2024-05-11", "A1", z, "0") for z in (9, 10, 11) for _ in range(7)]
+check("groups: UTM zones sort as numbers", [g["value"] for g in group_tree(zones)] == ["9", "10", "11"])
+
 # --- every collection has its stac-geoparquet index --------------------------------
 # The tracked collection.json files are in every checkout, so this runs in CI.
 # The one exception is the shape the spec requires of a collection holding a
@@ -315,6 +348,154 @@ for path in sorted((ROOT / "catalog").glob("**/collection.json")):
 check("every collection with items declares items.parquet as its stac-geoparquet index"
       + (f" (lacking: {', '.join(lacking)})" if lacking else ""),
       not lacking and any((ROOT / "catalog").glob("**/collection.json")))
+
+# --- overview mosaics, offline -------------------------------------------------------
+import numpy as np  # noqa: E402
+import rasterio  # noqa: E402
+from rasterio.enums import Resampling as R  # noqa: E402
+from rasterio.transform import from_bounds  # noqa: E402
+
+import overviews  # noqa: E402
+
+
+def fixture_tif(path, bounds, bands, valid_until=None, ovr=True):
+    """A 512-px square GeoTIFF of constant bands, EPSG:4326, with an internal
+    mask that is valid west of `valid_until` (longitude), and internal
+    overviews unless ovr is False."""
+    n = 512
+    data = np.array([np.full((n, n), v, np.uint8) for v in bands])
+    mask = np.full((n, n), 255, np.uint8)
+    if valid_until is not None:
+        cut = int(round((valid_until - bounds[0]) / (bounds[2] - bounds[0]) * n))
+        mask[:, cut:] = 0
+        data[:, :, cut:] = 0
+    with rasterio.Env(GDAL_TIFF_INTERNAL_MASK=True):
+        with rasterio.open(path, "w", driver="GTiff", width=n, height=n, count=len(bands), dtype="uint8",
+                           crs="EPSG:4326", transform=from_bounds(*bounds, n, n), tiled=True,
+                           blockxsize=256, blockysize=256) as ds:
+            ds.write(data)
+            ds.write_mask(mask)
+        if ovr:
+            with rasterio.open(path, "r+") as ds:
+                ds.build_overviews([2, 4, 8, 16], R.average)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    base = Path(tmp)
+    coll_dir = base / "ev"
+    coll_dir.mkdir()
+    fixture_tif(base / "red.tif", (0, 0, 1, 1), [200, 0, 0], valid_until=0.9)
+    fixture_tif(base / "blue.tif", (0.6, 0, 1.6, 1), [0, 0, 200])
+    fixture_tif(base / "pan.tif", (0, 0, 1, 1), [100])
+    fixture_tif(base / "flat.tif", (0, 0, 1, 1), [1, 2, 3], ovr=False)
+    items = [("a", "red.tif", "2024-01-01T00:00:00Z", [0, 0, 1, 1]),
+             ("b", "blue.tif", "2024-02-01T00:00:00Z", [0.6, 0, 1.6, 1])]
+    links = []
+    for iid, tif, when, bbox in items:
+        (coll_dir / iid).mkdir()
+        (coll_dir / iid / f"{iid}.json").write_text(json.dumps({
+            "id": iid, "bbox": bbox, "properties": {"datetime": when},
+            "assets": {"visual": {"href": str(base / tif)}}, "links": []}))
+        links.append({"rel": "item", "href": f"./{iid}/{iid}.json"})
+    (coll_dir / "collection.json").write_text(json.dumps({
+        "extent": {"spatial": {"bbox": [[0, 0, 1.95, 1]]}}, "links": links}))
+    overviews.MAX_SIDE, overviews.CATALOG = 78, base  # 0.025 degrees a pixel
+    out = overviews.build(coll_dir)
+    with rasterio.open(out) as ds:
+        px = lambda lon: [int(v) for v in ds.read(window=((20, 21), (int(lon / 0.025), int(lon / 0.025) + 1)))[:, 0, 0]]  # noqa: E731
+        ok = lambda lon: bool(ds.dataset_mask()[20, int(lon / 0.025)])  # noqa: E731
+        tags = ds.tags()
+        check("overview: an 8-bit RGB tiled GeoTIFF in EPSG:4326", ds.count == 3 and ds.dtypes[0] == "uint8"
+              and ds.crs.to_epsg() == 4326 and ds.profile.get("tiled"))
+        red, blue = px(0.3), px(1.2)
+        check("overview: the older scene shows where only it is valid", red[0] > 170 and red[2] < 30)
+        check("overview: the newer scene paints over the older one where both are valid",
+              px(0.75)[2] > 170 and px(0.75)[0] < 30)
+        check("overview: the newer scene shows where only it is valid", ok(1.2) and blue[2] > 170)
+        check("overview: no scene there, so masked", not ok(1.8))
+        check("overview: tags record the scenes and their span",
+              tags.get("ODP_SCENES") == "2" and tags.get("ODP_ITEMS") == "2"
+              and tags.get("ODP_START") == "2024-01-01T00:00:00Z" and tags.get("ODP_END") == "2024-02-01T00:00:00Z")
+    grid = from_bounds(0, 0, 1, 1, 40, 40)  # 0.025 degrees a pixel
+    with rasterio.Env(**overviews.GDAL_ENV):
+        w, rgb, valid = overviews.read_scene(str(base / "red.tif"), (0, 0, 1, 1), grid, 2800.0)
+        edge = int(0.9 / 0.025) - 1  # the last mosaic column wholly west of the mask edge
+        check("overview: a valid edge keeps its colour (masked samples not averaged in)",
+              valid[20, edge] and int(rgb[0, 20, edge]) == 200)
+        check("overview: masked columns are invalid", not valid[20, int(0.95 / 0.025)])
+        _, prgb, _ = overviews.read_scene(str(base / "pan.tif"), (0, 0, 1, 1), grid, 2800.0)
+        check("overview: a panchromatic scene becomes grey RGB", [int(prgb[b, 5, 5]) for b in range(3)] == [100] * 3)
+        try:
+            overviews.read_scene(str(base / "flat.tif"), (0, 0, 1, 1), grid, 2800.0)
+            refused = False
+        except RuntimeError as exc:
+            refused = "no internal overviews" in str(exc)
+        check("overview: a COG without internal overviews is refused, never read in full", refused)
+        with rasterio.open(base / "red.tif") as src:
+            check("overview: the coarsest overview no coarser than the mosaic pixel is chosen",
+                  overviews.overview_level(src, 2800.0) == 2)  # factor 8: 1,740 m; factor 16: 3,480 m
+    # A read that fails for any reason but a 404 fails the whole mosaic.
+    (coll_dir / "b" / "b.json").write_text(json.dumps({
+        "id": "b", "bbox": [0.6, 0, 1.6, 1], "properties": {"datetime": "2024-02-01T00:00:00Z"},
+        "assets": {"visual": {"href": str(base / "absent.tif")}}, "links": []}))
+    try:
+        overviews.build(coll_dir)
+        failed = False
+    except RuntimeError:
+        failed = True
+    check("overview: a scene that cannot be read fails the mosaic", failed)
+    overviews.MAX_SIDE = 4096
+
+# --- sync detection sees asset-only changes ------------------------------------------
+def digests_for(rows):
+    with tempfile.TemporaryDirectory() as tmp:
+        snap = Path(tmp)
+        for program, root_url in sync.crawl.ROOTS.items():
+            (snap / program).mkdir()
+            (snap / program / "catalog.json").write_text(json.dumps(
+                {"links": [{"rel": "child", "href": "./Ev-1/collection.json"}]}))
+            base = root_url.rsplit("/", 1)[0]
+            (snap / program / "sizes.tsv").write_text(
+                "".join(f"{base}/Ev-1/{key}\t10\t{etag}\t{stamp}\n" for key, etag, stamp in rows))
+        return sync.upstream_digests(snap, relist=False)["vantor"]["Ev-1"]
+
+
+listing = [("collection.json", "e1", "2026-01-01T00:00:00.000Z"),
+           ("a/a.json", "e2", "2026-01-02T00:00:00.000Z"),
+           ("a/a-visual.tif", "e3", "2026-01-03T00:00:00.000Z")]
+before_d = digests_for(listing)
+after_d = digests_for(listing[:2] + [("a/a-visual.tif", "e4", "2026-03-01T00:00:00.000Z")])
+gone_d = digests_for(listing[:2])
+check("sync: a replaced COG (new ETag, same STAC JSON) changes the event digest",
+      before_d["digest"] != after_d["digest"])
+check("sync: a removed asset file changes the event digest", before_d["digest"] != gone_d["digest"])
+check("sync: source_updated still reads the STAC JSON only",
+      before_d["source_updated"] == after_d["source_updated"] == "2026-01-02T00:00:00Z")
+
+# --- items.parquet holds the same links as the item JSON -----------------------------
+# Runs on the build on disk (CI rebuilds before the gates); skipped without one.
+import pyarrow.parquet as pq  # noqa: E402
+from thumbnails import walk_items  # noqa: E402
+
+compared, mismatched = 0, []
+for path in sorted((ROOT / "catalog").glob("**/collection.json")):
+    index = path.parent / "items.parquet"
+    if not index.exists():
+        continue
+    try:
+        on_disk = {i["id"]: i for i in walk_items(path, json.loads(path.read_text()))}
+    except FileNotFoundError:
+        continue  # a checkout with no build: nothing to compare
+    rows = pq.read_table(index, columns=["id", "links"]).to_pylist()
+    for row in rows:
+        want = [(link["rel"], link["href"]) for link in on_disk.get(row["id"], {}).get("links", [])
+                if link["rel"] in ("root", "parent", "collection")]
+        got = [(link["rel"], link["href"]) for link in row["links"] if link["rel"] in ("root", "parent", "collection")]
+        compared += 1
+        if got != want:
+            mismatched.append(f"{path.parent.name}/{row['id']}")
+check(f"items.parquet: root, parent and collection links match the item JSON ({compared:,} rows)"
+      + (f"; first mismatches: {', '.join(mismatched[:3])}" if mismatched else ""), not mismatched)
 
 if failures:
     raise SystemExit(f"{len(failures)} check(s) failed")

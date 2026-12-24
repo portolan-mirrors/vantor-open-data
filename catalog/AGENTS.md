@@ -34,6 +34,8 @@ catalog.json
 - A collection with more than one scene has the asset `overview`
   (`overview.tif`): one RGB COG in EPSG:4326, at most 4,096 pixels on its
   long side, mosaicked from the scenes' own COG overviews, newest on top.
+  Its description says how many of the items it holds, and its
+  `start_datetime` and `end_datetime` span those scenes.
   Use it to see where the event's imagery is; read the scenes for detail.
 
 - One collection per upstream event. `odp:event_id` is the upstream event id,
@@ -85,6 +87,7 @@ def walk(url):
     if doc["type"] == "Collection":
         index = doc["assets"].get("items")  # absent for a one-scene event
         yield doc["id"], doc["odp:program"], index and urljoin(url, index["href"])
+        return  # below a collection are only its browsing groups
     for link in doc["links"]:
         if link["rel"] == "child":
             yield from walk(urljoin(url, link["href"]))

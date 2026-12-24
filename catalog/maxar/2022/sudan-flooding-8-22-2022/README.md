@@ -16,7 +16,7 @@ This collection holds 57 STAC items from 7 satellite acquisitions, captured betw
 | `104001007BB6D600` | 2022-09-02 | WV03 | 0.55-0.56 | 9 |
 | `105001002E827C00` | 2022-09-07 | GE01 | 0.67-0.68 | 9 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (48 of 57). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (48 of 57).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/sudan-flooding-8-22-2022/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

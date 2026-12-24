@@ -36,7 +36,7 @@ This collection holds 1,420 STAC items from 31 satellite acquisitions, captured 
 
 6 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (878 of 1,420). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (878 of 1,420).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/typhoon-kalmaegi-nov-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

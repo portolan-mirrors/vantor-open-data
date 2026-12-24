@@ -51,6 +51,5 @@ The newest listed scene's COG, to open as the program guide shows:
 
 ## Particular to this event
 
-- Check the asset key before you request it: `pan_analytic`, `ms_analytic` is missing from some items.
+- Check the asset key before you request it: `pan_analytic`, `ms_analytic`, `building-centroids`, `building-footprints`, `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask` is missing from some items.
 - Acquisitions span 2021 to 2023: filter on `datetime` to separate pre-event from post-event imagery.
-- 19 items name upstream assets the bucket does not hold (`building-centroids`, `building-footprints`, `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`). Those hrefs answer 404, so the mirror drops them and lists their keys in `odp:missing_assets`.

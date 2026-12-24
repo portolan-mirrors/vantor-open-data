@@ -23,7 +23,7 @@ This collection holds 677 STAC items from 14 satellite acquisitions, captured be
 | `1040010081581C00` | 2023-01-12 | WV03 | 0.33 | 41 |
 | `10200100DEB4C800` | 2023-08-30 | WV01 | 0.62-0.64 | 23 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (654 of 677). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (654 of 677).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/hurricane-idalia-florida-aug23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

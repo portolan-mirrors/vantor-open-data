@@ -17,7 +17,7 @@ This collection holds 8 STAC items from 8 satellite acquisitions, captured betwe
 | `1030010122291A00` | 2026-02-12 | WV02 | 0.81 | post |
 | `B140001100103610` | 2026-02-15 | LG04 | 0.48 | post |
 
-Every item has `thumbnail`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `thumbnail`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/typhoon-gezani-feb-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

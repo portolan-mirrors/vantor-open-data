@@ -10,7 +10,7 @@ This collection holds 12 STAC items from 1 satellite acquisition, captured betwe
 |---|---|---|---|---|
 | `10500100371C7600` | 2023-10-25 | GE01 | 0.48-0.50 | 12 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2015/nepal-earthquake-apr-2015/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

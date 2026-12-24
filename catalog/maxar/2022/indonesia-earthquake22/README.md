@@ -17,7 +17,7 @@ This collection holds 124 STAC items from 8 satellite acquisitions, captured bet
 | `10300100DD6AE200` | 2022-11-28 | WV02 | 0.86-0.90 | 25 |
 | `10300100DE2DD700` | 2022-11-28 | WV02 | 0.50 | 13 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/indonesia-earthquake22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

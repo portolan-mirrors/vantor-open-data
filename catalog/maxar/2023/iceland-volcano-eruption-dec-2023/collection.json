@@ -45,7 +45,6 @@
   "odp:program": "maxar",
   "odp:event_id": "Iceland-Volcano_Eruption-Dec-2023",
   "odp:non_commercial": true,
-  "odp:item_count": 32,
   "extent": {
     "spatial": {
       "bbox": [
@@ -88,20 +87,6 @@
       "file:size": 94258,
       "file:checksum": "1220f2afdc0bc3273d1d64dccbae5a6c95d71f1f8075711ba7547dc1dccd04d1067b"
     },
-    "overview": {
-      "href": "./overview.tif",
-      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
-      "title": "Overview mosaic of every scene of this event",
-      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
-      "roles": [
-        "visual",
-        "overview"
-      ],
-      "start_datetime": "2023-07-08T13:11:21Z",
-      "end_datetime": "2023-07-08T13:11:29Z",
-      "file:size": 3885247,
-      "file:checksum": "1220fad9238d1eacbbf3c06bfc6d62b164c8afc992ad190c446177cb66d057628835"
-    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -110,8 +95,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 52426,
-      "file:checksum": "12203f9d610f172b18cd9eabb6b2218affe6f119fb512b62f0ea9e3f0a6d0cd24a8c"
+      "file:size": 50936,
+      "file:checksum": "1220fe53e11c0f5db027fbfaca48aa111ca6fa608f7aafa54c84e4b8a355759c39de"
     }
   },
   "links": [
@@ -162,16 +147,196 @@
       "title": "Upstream STAC collection"
     },
     {
-      "rel": "child",
-      "href": "./groups/q013113330/catalog.json",
-      "type": "application/json",
-      "title": "Iceland Volcano 2023, Maxar Open Data: quadkey 013113330"
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113332002/105005005BDEA700-z27-013113332002.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113332002"
     },
     {
-      "rel": "child",
-      "href": "./groups/q013113332/catalog.json",
-      "type": "application/json",
-      "title": "Iceland Volcano 2023, Maxar Open Data: quadkey 013113332"
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113332003/105005005BDEA700-z27-013113332003.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113332003"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113332012/105005005BDEA700-z27-013113332012.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113332012"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113332013/105005005BDEA700-z27-013113332013.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113332013"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113332000/105005005BDEA700-z27-013113332000.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113332000"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113332001/105005005BDEA700-z27-013113332001.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113332001"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113332010/105005005BDEA700-z27-013113332010.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113332010"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113332011/105005005BDEA700-z27-013113332011.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113332011"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330222/105005005BDEA700-z27-013113330222.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330222"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330223/105005005BDEA700-z27-013113330223.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330223"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330232/105005005BDEA700-z27-013113330232.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330232"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330233/105005005BDEA700-z27-013113330233.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330233"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330220/105005005BDEA700-z27-013113330220.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330220"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330221/105005005BDEA700-z27-013113330221.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330221"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330230/105005005BDEA700-z27-013113330230.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330230"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330231/105005005BDEA700-z27-013113330231.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330231"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330202/105005005BDEA700-z27-013113330202.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330202"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330203/105005005BDEA700-z27-013113330203.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330203"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330212/105005005BDEA700-z27-013113330212.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330212"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330213/105005005BDEA700-z27-013113330213.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330213"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330200/105005005BDEA700-z27-013113330200.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330200"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330201/105005005BDEA700-z27-013113330201.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330201"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330210/105005005BDEA700-z27-013113330210.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330210"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330211/105005005BDEA700-z27-013113330211.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330211"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330022/105005005BDEA700-z27-013113330022.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330022"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330023/105005005BDEA700-z27-013113330023.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330023"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330032/105005005BDEA700-z27-013113330032.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330032"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330033/105005005BDEA700-z27-013113330033.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330033"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330020/105005005BDEA700-z27-013113330020.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330020"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330021/105005005BDEA700-z27-013113330021.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330021"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330030/105005005BDEA700-z27-013113330030.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330030"
+    },
+    {
+      "rel": "item",
+      "href": "./105005005BDEA700-z27-013113330031/105005005BDEA700-z27-013113330031.json",
+      "type": "application/geo+json",
+      "title": "2023-07-08 GE01 105005005BDEA700-z27-013113330031"
     }
   ],
   "odp:source_updated": "2025-10-31T18:19:57Z"

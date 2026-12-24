@@ -11,7 +11,7 @@ This collection holds 46 STAC items from 2 satellite acquisitions, captured betw
 | `105001000B8E2F00` | 2017-08-29 | GE01 | 0.52 | 24 |
 | `105001000C60ED00` | 2017-10-12 | GE01 | 0.43-0.45 | 22 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (24 of 46), `cloud-mask-raster` (24 of 46), `cloud-shadow-mask` (24 of 46), `healthy-vegetation-mask` (24 of 46), `healthy-vegetation-mask-raster` (24 of 46), `ms-saturation-mask` (24 of 46), `ms-saturation-mask-raster` (24 of 46), `pan-flare-mask` (24 of 46), `pan-flare-mask-raster` (24 of 46), `terrain-shadow-mask` (24 of 46), `terrain-shadow-mask-raster` (24 of 46), `water-mask` (24 of 46), `water-mask-raster` (24 of 46). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (24 of 46), `cloud-mask-raster` (24 of 46), `cloud-shadow-mask` (24 of 46), `healthy-vegetation-mask` (24 of 46), `healthy-vegetation-mask-raster` (24 of 46), `ms-saturation-mask` (24 of 46), `ms-saturation-mask-raster` (24 of 46), `pan-flare-mask` (24 of 46), `pan-flare-mask-raster` (24 of 46), `terrain-shadow-mask` (24 of 46), `terrain-shadow-mask-raster` (24 of 46), `water-mask` (24 of 46), `water-mask-raster` (24 of 46).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2017/hurricane-maria-puertorico-oct-2017/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

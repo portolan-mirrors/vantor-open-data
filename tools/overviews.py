@@ -20,6 +20,7 @@ Run after a build, before the build that records checksums:
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import math
 import sys
@@ -37,7 +38,7 @@ from rasterio.windows import Window
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from thumbnails import CATALOG, GDAL_ENV, walk_items  # noqa: E402
 
-MAX_SIDE = 4096
+MAX_SIDE = 4096  # tests set it smaller
 WORKERS = 16
 NAME = "overview.tif"
 
@@ -58,7 +59,11 @@ def overview_level(src, target_m: float) -> int | None:
 
 def read_scene(href: str, bounds, transform, target_m: float):
     """The scene reprojected onto the mosaic's grid, within its own bounds:
-    (window, rgb, mask), or None when it holds no pixel there."""
+    (window, rgb, valid), or None when it holds no valid pixel there.
+
+    Colour and validity are resampled together (premultiplied), so masked
+    padding never darkens the edge of the valid image.
+    """
     with rasterio.open(href) as probe:
         level = overview_level(probe, target_m)
         if level is None and probe.overviews(1):
@@ -77,27 +82,42 @@ def read_scene(href: str, bounds, transform, target_m: float):
     dst_transform = rasterio.windows.transform(window, transform)
     with rasterio.open(href, overview_level=level) as src:
         data = src.read()
-        mask = src.dataset_mask()
+        weight = (src.dataset_mask() > 0).astype(np.float32)
         if data.shape[0] == 1:  # WorldView-1 is panchromatic
             data = np.repeat(data, 3, axis=0)
-        rgb = np.zeros((3, window.height, window.width), dtype=np.uint8)
-        valid = np.zeros((window.height, window.width), dtype=np.uint8)
+        shape = (window.height, window.width)
+        common = dict(src_transform=src.transform, src_crs=src.crs, dst_transform=dst_transform,
+                      dst_crs="EPSG:4326", resampling=Resampling.average)
+        cover = np.zeros(shape, dtype=np.float32)
+        reproject(weight, cover, **common)
+        rgb = np.zeros((3,) + shape, dtype=np.uint8)
+        valid = cover >= 0.5
         for b in range(3):
-            reproject(data[b], rgb[b], src_transform=src.transform, src_crs=src.crs,
-                      dst_transform=dst_transform, dst_crs="EPSG:4326", resampling=Resampling.average)
-        reproject(mask, valid, src_transform=src.transform, src_crs=src.crs,
-                  dst_transform=dst_transform, dst_crs="EPSG:4326", resampling=Resampling.nearest)
+            num = np.zeros(shape, dtype=np.float32)
+            reproject(data[b].astype(np.float32) * weight, num, **common)
+            rgb[b][valid] = np.clip(np.rint(num[valid] / cover[valid]), 0, 255).astype(np.uint8)
     if not valid.any():
         return None
-    return window, rgb, valid > 0
+    return window, rgb, valid
 
 
 def build(coll_dir: Path) -> Path | None:
+    """Render the collection's mosaic. None for a one-scene collection.
+
+    A scene whose read fails is retried once. A scene whose COG the bucket
+    does not hold (HTTP 404) is left out and counted; any other failure
+    fails the mosaic, so the caller can try again later. The COG records
+    what went in as tags (ODP_SCENES, ODP_ITEMS, ODP_START, ODP_END), and
+    the build reads them for the asset's description and datetimes.
+    """
     coll = json.loads((coll_dir / "collection.json").read_text())
     items = sorted(walk_items(coll_dir / "collection.json", coll), key=lambda i: (i["properties"]["datetime"], i["id"]))
-    scenes = [(i["bbox"], i["assets"]["visual"]["href"]) for i in items if "visual" in i["assets"]]
-    if len(scenes) < 2:
+    scenes = [(i["bbox"], i["assets"]["visual"]["href"], i["properties"]["datetime"])
+              for i in items if "visual" in i["assets"]]
+    if len(items) < 2:
         return None
+    if not scenes:
+        raise RuntimeError(f"{coll_dir.name}: no item has a visual COG")
     x0, y0, x1, y1 = coll["extent"]["spatial"]["bbox"][0][:4]
     res = max(x1 - x0, y1 - y0) / MAX_SIDE
     width, height = max(1, math.ceil((x1 - x0) / res)), max(1, math.ceil((y1 - y0) / res))
@@ -105,17 +125,42 @@ def build(coll_dir: Path) -> Path | None:
     target_m = res * 111_320 * math.cos(math.radians((y0 + y1) / 2))
     rgb = np.zeros((3, height, width), dtype=np.uint8)
     mask = np.zeros((height, width), dtype=bool)
-    failed = 0
-    with rasterio.Env(**GDAL_ENV), ThreadPoolExecutor(WORKERS) as pool:
-        futures = [pool.submit(read_scene, href, box[:4] if len(box) == 4 else [box[0], box[1], box[3], box[4]],
-                               transform, target_m) for box, href in scenes]
-        for f in futures:  # in datetime order: the newest scene paints last
+    used: list[str] = []
+    unavailable = 0
+
+    def read(box, href):
+        flat = box[:4] if len(box) == 4 else [box[0], box[1], box[3], box[4]]
+        for attempt in (1, 2):
             try:
-                got = f.result()
-            except Exception as exc:  # noqa: BLE001 - one broken upstream COG must not stop the mosaic
-                failed += 1
-                print(f"  skip  {exc}".splitlines()[0], file=sys.stderr)
-                continue
+                return read_scene(href, flat, transform, target_m)
+            except Exception as exc:  # noqa: BLE001 - classified below
+                if "404" in str(exc) or attempt == 2:
+                    raise
+        return None
+
+    with rasterio.Env(**GDAL_ENV), ThreadPoolExecutor(WORKERS) as pool:
+        # A bounded window of reads, consumed in datetime order so the newest
+        # scene paints last; only WORKERS * 2 results are held at once.
+        pending: collections.deque = collections.deque()
+        todo = iter(scenes)
+        while True:
+            while len(pending) < WORKERS * 2:
+                nxt = next(todo, None)
+                if nxt is None:
+                    break
+                box, href, when = nxt
+                pending.append((pool.submit(read, box, href), href, when))
+            if not pending:
+                break
+            future, href, when = pending.popleft()
+            try:
+                got = future.result()
+            except Exception as exc:  # noqa: BLE001
+                if "404" in str(exc):
+                    unavailable += 1
+                    print(f"  skip  {href}: not in the bucket (404)", file=sys.stderr)
+                    continue
+                raise RuntimeError(f"{href}: {str(exc).splitlines()[0]}") from None
             if got is None:
                 continue
             w, data, valid = got
@@ -125,23 +170,28 @@ def build(coll_dir: Path) -> Path | None:
             for b in range(3):
                 rgb[b, r0:r0 + h, c0:c0 + wd][sub] = data[b, :h, :wd][sub]
             mask[r0:r0 + h, c0:c0 + wd] |= sub
-    if failed > len(scenes) // 2:
-        raise RuntimeError(f"{coll_dir.name}: {failed} of {len(scenes)} scenes failed")
+            used.append(when)
+            del got, data, valid
+    if not used or not mask.any():
+        raise RuntimeError(f"{coll_dir.name}: no scene gave a valid pixel; not writing an empty mosaic")
     out = coll_dir / NAME
     tmp = coll_dir / f".{NAME}.tmp.tif"  # a dotfile: publish.py never sends it
     profile = dict(driver="GTiff", width=width, height=height, count=3, dtype="uint8",
                    crs="EPSG:4326", transform=transform, photometric="RGB")
+    tags = {"ODP_SCENES": str(len(used)), "ODP_ITEMS": str(len(items)),
+            "ODP_START": min(used), "ODP_END": max(used)}
     with rasterio.Env(GDAL_TIFF_INTERNAL_MASK=True):
         with rasterio.MemoryFile() as mem:
             with mem.open(**profile) as ds:
                 ds.write(rgb)
                 ds.write_mask(mask.astype(np.uint8) * 255)
+                ds.update_tags(**tags)
             with mem.open() as ds:
                 rasterio.shutil.copy(ds, tmp, driver="COG", COMPRESS="JPEG", QUALITY=85,
                                      OVERVIEW_RESAMPLING="AVERAGE", BLOCKSIZE=512)
     tmp.replace(out)
-    print(f"ok    {coll_dir.relative_to(CATALOG)}: {width}x{height}, {len(scenes) - failed} scenes"
-          + (f", {failed} skipped" if failed else ""), flush=True)
+    print(f"ok    {coll_dir.relative_to(CATALOG)}: {width}x{height}, {len(used)} of {len(items)} items"
+          + (f", {unavailable} COG(s) not in the bucket" if unavailable else ""), flush=True)
     return out
 
 

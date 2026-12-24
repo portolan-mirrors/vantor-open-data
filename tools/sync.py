@@ -89,8 +89,11 @@ def upstream_digests(snapshot: Path, relist: bool = True) -> dict[str, dict[str,
     """{program: {event: {"digest", "source_updated"}}} from a fresh listing.
 
     Only events the upstream root catalog links are reported. The digest
-    covers the key and ETag of every .json object under the event's prefix,
-    so a new, changed or deleted item or collection changes it. With
+    covers the key and ETag of every object under the event's prefix, so a
+    new, changed or deleted item, collection or asset file changes it: the
+    build reads asset sizes, checksums and presence from the listing, and
+    the overview mosaic reads the COGs. `source_updated` stays the newest
+    LastModified of the STAC JSON only. With
     relist=False the root catalogs and listings already in the snapshot are
     used, so the digests describe exactly what was built from it.
     """
@@ -109,12 +112,13 @@ def upstream_digests(snapshot: Path, relist: bool = True) -> dict[str, dict[str,
         modified: dict[str, str] = {}
         for line in (pdir / "sizes.tsv").read_text().splitlines():
             url, _size, etag, stamp = line.split("\t")
-            if not url.endswith(".json") or "/events/" not in url:
+            if "/events/" not in url:
                 continue
             rel = unquote(url).split("/events/", 1)[1]
             event = rel.split("/", 1)[0]
             lines.setdefault(event, []).append(f"{rel}\t{etag}")
-            modified[event] = max(modified.get(event, ""), stamp.replace(".000Z", "Z"))
+            if url.endswith(".json"):
+                modified[event] = max(modified.get(event, ""), stamp.replace(".000Z", "Z"))
         linked = [crawl.event_id_of(u) for u in crawl.links(root, root_url, "child")]
         out[program] = {}
         for event in linked:
@@ -374,9 +378,14 @@ def bucket_ahead(config: dict) -> str | None:
 
 
 def group_files() -> list[Path]:
-    """The catalog, README and AGENTS of the root and every subcatalog."""
+    """The catalog, README and AGENTS of the root and every subcatalog above
+    the collections. A collection's browsing catalogs (under groups/) belong
+    to that collection: they go out only when it was rebuilt, with the rest
+    of its directory, never from an old local build."""
     out = []
     for cat in CATALOG.glob("**/catalog.json"):
+        if any((d / "collection.json").exists() for d in cat.parents if d != CATALOG.parent):
+            continue
         for name in ("catalog.json", "README.md", "AGENTS.md"):
             if (cat.parent / name).exists():
                 out.append(cat.parent / name)
@@ -621,10 +630,11 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
                     summary["notices"].append(f"{event}: no thumbnail rendered; published without one")
             built = json.loads((coll_dir / "collection.json").read_text())
             if built.get("odp:item_count", 0) > 1:  # a one-scene event has no mosaic
-                if render_overview(coll_dir):
-                    again = True
-                else:
-                    summary["notices"].append(f"{event}: no overview rendered; published without one")
+                if not render_overview(coll_dir):
+                    # Roll the event back so the next run tries again: a
+                    # recorded digest would never bring it back.
+                    raise RuntimeError("its overview mosaic failed to render")
+                again = True
             if again:
                 builder.build(ev, staged)  # records the archive, thumbnail and overview
             rebuilt.append(coll_dir)

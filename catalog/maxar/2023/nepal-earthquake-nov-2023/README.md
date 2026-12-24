@@ -17,7 +17,7 @@ This collection holds 697 STAC items from 8 satellite acquisitions, captured bet
 | `10300100F0921000` | 2023-11-09 | WV02 | 0.62-0.64 | 94 |
 | `10300100F0D1BA00` | 2023-11-09 | WV02 | 0.58-0.63 | 108 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (90 of 697), `cloud-mask-raster` (90 of 697), `cloud-shadow-mask` (90 of 697), `healthy-vegetation-mask` (90 of 697), `healthy-vegetation-mask-raster` (90 of 697), `ms-saturation-mask` (90 of 697), `ms-saturation-mask-raster` (90 of 697), `pan-flare-mask` (90 of 697), `pan-flare-mask-raster` (90 of 697), `terrain-shadow-mask` (90 of 697), `terrain-shadow-mask-raster` (90 of 697), `water-mask` (90 of 697), `water-mask-raster` (90 of 697). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (90 of 697), `cloud-mask-raster` (90 of 697), `cloud-shadow-mask` (90 of 697), `healthy-vegetation-mask` (90 of 697), `healthy-vegetation-mask-raster` (90 of 697), `ms-saturation-mask` (90 of 697), `ms-saturation-mask-raster` (90 of 697), `pan-flare-mask` (90 of 697), `pan-flare-mask-raster` (90 of 697), `terrain-shadow-mask` (90 of 697), `terrain-shadow-mask-raster` (90 of 697), `water-mask` (90 of 697), `water-mask-raster` (90 of 697).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/nepal-earthquake-nov-2023/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

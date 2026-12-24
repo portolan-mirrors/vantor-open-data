@@ -15,7 +15,7 @@ This collection holds 18 STAC items from 6 satellite acquisitions, captured betw
 | `104001009CD41800` | 2024-11-10 | WV03 | 0.37 | 2 |
 | `1030010109153D00` | 2024-12-02 | WV02 | 0.55 | 1 |
 
-Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/vanuatu-earthquake-dec17/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

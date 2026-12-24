@@ -45,7 +45,6 @@
   "odp:program": "vantor",
   "odp:event_id": "Bordeaux-France-Wildfire-July-2026",
   "odp:non_commercial": true,
-  "odp:item_count": 8,
   "extent": {
     "spatial": {
       "bbox": [
@@ -96,20 +95,6 @@
       "file:size": 89229,
       "file:checksum": "1220c57988b619a4c30be73cc967bcf895a9b493fbfcb8aeae2c76e937a61c56bcef"
     },
-    "overview": {
-      "href": "./overview.tif",
-      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
-      "title": "Overview mosaic of every scene of this event",
-      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, made by tools/overviews.py from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows.",
-      "roles": [
-        "visual",
-        "overview"
-      ],
-      "start_datetime": "2025-06-28T11:12:56.499706Z",
-      "end_datetime": "2026-08-02T13:01:20.124598Z",
-      "file:size": 965088,
-      "file:checksum": "122054e465a8a86714799170ac82f5e36cc3837f7ff340b346002fdb2907741c171d"
-    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -118,8 +103,8 @@
       "roles": [
         "collection-mirror"
       ],
-      "file:size": 28553,
-      "file:checksum": "12206a1bac6d440945e66afc59ddfa21c1533731cb6c74f0ad2baee57a7fb0e2ef4e"
+      "file:size": 27866,
+      "file:checksum": "1220bf514377f665a99e0265851fd2ae833c4e7dc235f92fbcad4d6db82d2e29fe9e"
     }
   },
   "links": [

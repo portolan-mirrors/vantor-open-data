@@ -20,7 +20,7 @@ This collection holds 242 STAC items from 11 satellite acquisitions, captured be
 | `10300100F33B2600` | 2024-01-02 | WV02 | 0.85-0.92 | 45 |
 | `10300100F3753600` | 2024-01-02 | WV02 | 0.50-0.51 | 16 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (224 of 242). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (224 of 242).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/japan-earthquake-jan-2024/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

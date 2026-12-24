@@ -46,7 +46,6 @@
   "odp:program": "vantor",
   "odp:event_id": "Spain-Portugal-Flooding-Feb-2026",
   "odp:non_commercial": true,
-  "odp:item_count": 1,
   "extent": {
     "spatial": {
       "bbox": [

@@ -26,7 +26,7 @@ This collection holds 533 STAC items from 17 satellite acquisitions, captured be
 | `105001003E1F0500` | 2024-10-06 | GE01 | 0.71-0.75 | 25 |
 | `105001003E1F0600` | 2024-10-06 | GE01 | 0.53-0.55 | 15 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (280 of 533). The collection asset `overview` mosaics every scene into one small COG, newest on top.
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (280 of 533).
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/nepal-floods-sept-2024/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

@@ -51,8 +51,9 @@ of the template it came from.
 agent involved:
 
 1. **Detect, cheaply.** It lists both upstream buckets under `events/`
-   (about 270 anonymous list calls) and hashes the key and ETag of every STAC
-   JSON object of each event. It compares the hashes with
+   (about 270 anonymous list calls) and hashes the key and ETag of every
+   object of each event: STAC JSON, COGs and the rest, since the build reads
+   asset sizes, checksums and presence from that listing. It compares the hashes with
    [`tools/upstream_state.json`](tools/upstream_state.json), the state of
    the last published sync. When nothing changed it stops and publishes
    nothing. It fetches no item JSON to find that out.

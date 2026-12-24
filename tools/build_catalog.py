@@ -663,7 +663,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         # bucket listing. `updated` is the time of the last sync.
         coll["odp:source_updated"] = source_updated
     write_json(coll_dir / "collection.json", coll)
-    write_collection_docs(coll_dir, ev, coll, s, upstream, items)
+    write_collection_docs(coll_dir, ev, coll, s, upstream, items, sizes)
     return entry(ev, coll, coll_dir)
 
 
@@ -716,7 +716,8 @@ def example_point(geometry: dict) -> tuple[float, float]:
     return x, y
 
 
-def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstream: dict, items: list[dict]) -> None:
+def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstream: dict, items: list[dict],
+                          sizes: dict[str, int]) -> None:
     """The collection README and AGENTS.md: what is particular to this event.
 
     What every event of a program shares (item model, quirks, licence text)
@@ -732,7 +733,7 @@ def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstrea
     acqs = acquisitions(items)
     # The newest scene whose visual COG the bucket listing shows: an upstream
     # href can be broken (ghana-explosion22 has one that answers 404).
-    listed = [i for i in items if i["assets"].get("visual", {}).get("file:size")]
+    listed = [i for i in items if "visual" in i["assets"] and unquote(i["assets"]["visual"]["href"]) in sizes]
     newest = (listed or items)[-1]
     has_phase = any(r["phase"] for r in acqs)
 

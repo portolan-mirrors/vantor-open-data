@@ -1,0 +1,32 @@
+name: docs
+
+# Run every SQL example in the published guides against the published data
+# once a week, and fail when one errors, returns nothing, or no longer
+# returns the output a guide states. It needs the network, so it is not a
+# pull request gate. The sync rebuilds the indexes these queries read, so a
+# week is soon enough to catch a guide that drifted from them.
+
+on:
+  schedule:
+    - cron: "23 8 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  queries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Install DuckDB
+        run: python -m pip install 'duckdb==2.0.1' 'pytz==2026.6'
+
+      - name: Run the documented queries
+        run: python tests/test_doc_queries.py

@@ -677,166 +677,157 @@ def sample_query(coll_dir: Path) -> str:
     return f"{PUBLIC_BASE}/{rel}/items.parquet"
 
 
+def acquisitions(items: list[dict]) -> list[dict]:
+    """One row per satellite acquisition: Maxar tiles share a catalog_id,
+    a Vantor item is one acquisition."""
+    groups: dict[str, list[dict]] = collections.defaultdict(list)
+    for i in items:
+        groups[i["properties"].get("catalog_id") or i["id"]].append(i)
+    rows = []
+    for acq, its in groups.items():
+        p = its[0]["properties"]
+        rows.append({
+            "id": acq,
+            "date": min(i["properties"]["datetime"] for i in its)[:10],
+            "platform": p.get("platform") or "unknown",
+            "phase": p.get("phase"),
+            "gsd": p.get("gsd") or p.get("pan_gsd"),
+            "items": len(its),
+        })
+    return sorted(rows, key=lambda r: (r["date"], r["id"]))
+
+
+ACQ_ROWS = 25
+
+
 def write_collection_docs(coll_dir: Path, ev: dict, coll: dict, s: dict, upstream: dict, items: list[dict]) -> None:
+    """The collection README and AGENTS.md: what is particular to this event.
+
+    What every event of a program shares (item model, quirks, licence text)
+    is stated once, in the program's AGENTS.md and the root README, and
+    linked from here.
+    """
     prog = PROGRAMS[ev["program"]]
     url = sample_query(coll_dir)
-    first = items[0]
-    # Every item of both programs has `visual`, so the examples use it.
-    data_key = "visual"
     single = "items" not in coll["assets"]
+    depth = len(coll_dir.relative_to(CATALOG).parts)
+    up = "../" * depth
+    program_guide = f"{up}{ev['program']}/AGENTS.md"
+    acqs = acquisitions(items)
+    # The newest scene whose visual COG the bucket listing shows: an upstream
+    # href can be broken (ghana-explosion22 has one that answers 404).
+    listed = [i for i in items if i["assets"].get("visual", {}).get("file:size")]
+    newest = (listed or items)[-1]
+    has_phase = any(r["phase"] for r in acqs)
+
+    # Assets: name only those not on every item, the rest by key.
+    keys = collections.Counter(k for i in items for k in i["assets"])
+    everywhere = sorted(k for k, v in keys.items() if v == len(items))
+    partial = sorted((k for k, v in keys.items() if v < len(items)), key=lambda k: (-keys[k], k))
+    asset_line = "Every item has " + ", ".join(f"`{k}`" for k in everywhere) + "."
+    if partial:
+        asset_line += " Not every item has " + ", ".join(
+            f"`{k}` ({keys[k]:,} of {len(items):,})" for k in partial) + "."
     if single:
-        # The collection's own assets, with the roles they have here.
-        asset_rows = "\n".join(
-            f"| `{k}` | 1 | {', '.join(a['roles'])} |" for k, a in sorted(coll["assets"].items())
-        )
-    else:
-        asset_keys = collections.Counter(k for i in items for k in i["assets"])
-        asset_rows = "\n".join(
-            f"| `{k}` | {v:,} | {', '.join(next(i['assets'][k]['roles'] for i in items if k in i['assets']))} |"
-            for k, v in sorted(asset_keys.items(), key=lambda kv: (-kv[1], kv[0]))
-        )
-    phase_line = ""
-    if s["phases"]:
-        phase_line = (
-            "\nThe publisher's `phase` property marks each scene as `pre` or `post` event: "
-            + ", ".join(f"{v} `{k}`" for k, v in sorted(s["phases"].items()))
-            + ".\n"
-        )
+        asset_line = "The collection carries the scene's COG itself: " + ", ".join(
+            f"`{k}` ({', '.join(a['roles'])})" for k, a in sorted(coll["assets"].items())) + "."
+
+    def acq_table(rows):
+        tiles = any(r["items"] > 1 for r in rows)  # Maxar: tiles per acquisition
+        head = ["Acquisition", "Date", "Satellite", "GSD (m)"] + (["Phase"] if has_phase else []) + (["Items"] if tiles else [])
+        out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+        for r in rows[:ACQ_ROWS]:
+            gsd = f"{r['gsd']:.2f}" if isinstance(r["gsd"], (int, float)) else ""
+            cells = [f"`{r['id']}`", r["date"], r["platform"], gsd] + ([r["phase"] or ""] if has_phase else [])
+            out.append("| " + " | ".join(cells + ([f"{r['items']:,}"] if tiles else [])) + " |")
+        if len(rows) > ACQ_ROWS:
+            out.append(f"\n{len(rows) - ACQ_ROWS} more acquisitions are in `items.parquet` (group by `catalog_id`).")
+        return "\n".join(out)
+
+    event_date = coll.get("odp:event_date")
+    timing = ""
+    if event_date:
+        before = [r for r in acqs if r["date"] < event_date[:10]]
+        timing = (f"The publisher dates the event {event_date[:10]}; {len(before)} of the "
+                  f"{len(acqs)} acquisitions predate it.")
     readme = f"""# {coll['title']}
 
 {coll['description']}
 
-## License
+## Acquisitions
 
-**CC BY-NC 4.0, non-commercial use only.** The {prog['bucket']} bucket's
-[LICENSE.TXT]({prog['license_txt']}) says its contents "are copyright
-{prog['copyright']} and are provided under the Creative Commons
-Attribution-NonCommercial license 4.0". Credit the imagery as:
+{acq_table(acqs)}
 
-> {prog['attribution']}
+{timing}{" " if timing else ""}{asset_line}
 
-Commercial use needs separate terms from Vantor. The collection declares
-`license: {LICENSE}`, the keyword `license:noncommercial` and
-`odp:non_commercial: true`, so a client can filter it out.
+{"" if single else f"Every item is a row of [`items.parquet`]({url}). [AGENTS.md](AGENTS.md) has queries."}
 
-{"" if single else f"""## Item index
+## License and source
 
-Every item is a row of [`items.parquet`]({url}), a stac-geoparquet file that
-DuckDB, GeoPandas and QGIS read over HTTPS. [AGENTS.md](AGENTS.md) has queries.
-
-"""}## Contents
-
-| | |
-|---|---|
-| Event (upstream id) | `{ev['upstream_id']}` |
-| Program | {prog['name']} |
-| {"Scenes" if single else "Items"} | {s['n']:,} |
-| Acquisitions | {s['acquisitions']:,} |
-| Acquired | {s['start'][:10]} to {s['end'][:10]} |
-| Satellites | {fmt_platforms(s['platforms'])} |
-{phase_line}
-{"The scene's assets, which the collection carries itself:" if single else "Item assets, by how many items carry them:"}
-
-| Asset key | {"Scenes" if single else "Items"} | Roles |
-|---|---|---|
-{asset_rows}
-
-## Provenance
-
-- Source: the [{prog['name']}]({prog['producer']['url']}) STAC catalog at
-  [{prog['root']}]({prog['root']}), event collection `{ev['upstream_id']}`.
-- Listed on AWS Open Data as [{prog['name']}]({prog['aws']}).
-- The STAC metadata is crawled by
-  [`tools/crawl_upstream.py`]({REPO}/blob/main/tools/crawl_upstream.py) and rebuilt by
-  [`tools/build_catalog.py`]({REPO}/blob/main/tools/build_catalog.py); `updated` in
-  `collection.json` records the last sync. The build makes asset hrefs absolute,
-  normalises datetimes to RFC 3339 and gives each scene a data role.
-  {"This event has one scene, so its COG is a collection asset and there are no items." if single else "It writes one item per scene and `items.parquet`."}
-  It copies no imagery. A daily job adds new scenes and events, see the
-  [repository]({REPO}#how-this-mirror-stays-current).
-- Report a problem in the [issue tracker]({REPO}/issues).
+CC BY-NC 4.0, non-commercial only. Credit "{prog['attribution']}". The
+[root README]({up}README.md#license-non-commercial-only) quotes the licence notice.
+Upstream: the `{ev['upstream_id']}` collection of the [{prog['name']}]({prog['root']}),
+mirrored by [`tools/build_catalog.py`]({REPO}/blob/main/tools/build_catalog.py) and kept
+current by the daily sync. Report problems in the [issue tracker]({REPO}/issues).
 """
     (coll_dir / "README.md").write_text(readme)
 
-    bb = coll["extent"]["spatial"]["bbox"][0]
-    cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
-    if "items" in coll["assets"]:
-        query_section = f"""## Query the item index
-
-`items.parquet` holds one row per item: `id`, `datetime`, `geometry` (footprint,
-EPSG:4326), `bbox`, the item properties, and `assets` as a struct. DuckDB reads it
-over HTTPS:
-
-```sql
-INSTALL spatial; LOAD spatial;
-SELECT id, datetime, platform, assets.{data_key}.href AS cog
-FROM read_parquet('{url}')
-ORDER BY datetime DESC
-LIMIT 5;
-```
-
-To find scenes that cover a point, filter on the footprint:
-
-```sql
-INSTALL spatial; LOAD spatial;
-SELECT id, datetime
-FROM read_parquet('{url}')
-WHERE ST_Intersects(geometry, ST_Point({cx:.4f}, {cy:.4f}));
-```
+    # A point inside the newest item's footprint, so the example returns
+    # rows: the mean of its outer ring's vertices. tests/test_doc_queries.py
+    # checks that it returns rows.
+    geom = newest["geometry"]
+    ring = geom["coordinates"][0] if geom["type"] == "Polygon" else geom["coordinates"][0][0]
+    ring = ring[:-1] if ring[0] == ring[-1] else ring
+    cx, cy = sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
+    crs = sorted({c for i in items for c in [i["properties"].get("proj:code"),
+                                              *(a.get("proj:code") for a in i["assets"].values())] if c})
+    crs_line = (f"COG CRS: {', '.join(f'`{c}`' for c in crs)}." if crs else
+                "The COGs declare no CRS in STAC; read it from the file.")
+    if single:
+        query_section = """One scene, carried as a collection asset: there is no `items.parquet`.
 
 """
     else:
-        query_section = """## One scene
-
-This event has one scene, so the collection carries its COG as a collection-level
-asset and has no items or `items.parquet`.
+        query_section = f"""```sql
+INSTALL spatial; LOAD spatial;
+SELECT id, datetime, platform, assets.visual.href AS cog
+FROM read_parquet('{url}')
+WHERE ST_Intersects(geometry, ST_Point({cx:.4f}, {cy:.4f}))
+ORDER BY datetime;
+```
 
 """
+    quirks = []
+    if partial:
+        quirks.append("Check the asset key before you request it: " + ", ".join(f"`{k}`" for k in partial)
+                      + " is missing from some items.")
+    span = int(acqs[-1]["date"][:4]) - int(acqs[0]["date"][:4])
+    if span >= 2:
+        quirks.append(f"Acquisitions span {acqs[0]['date'][:4]} to {acqs[-1]['date'][:4]}: filter on "
+                      "`datetime` to separate pre-event from post-event imagery.")
+    if coll.get("odp:event_date_upstream"):
+        quirks.append(f"The publisher wrote the event date as `{coll['odp:event_date_upstream']}`; "
+                      f"`odp:event_date` holds it as `{coll['odp:event_date']}`.")
+    quirk_text = "".join(f"- {q}\n" for q in quirks) or "- None beyond the program's.\n"
     agents = f"""# AGENTS.md: {coll['title']}
 
-Every claim here is quoted from the upstream STAC or measured from it at build time.
+{"One scene" if single else f"{s['n']:,} items from {len(acqs):,} acquisitions"}, {s['start'][:10]} to {s['end'][:10]}, upstream event `{ev['upstream_id']}`. {crs_line}
+The item model, CRS rules and quirks shared by every {prog['short']} event are in
+[the program guide]({program_guide}). Licence: CC BY-NC 4.0, non-commercial.
 
-## What this is
+## Scenes over a point
 
-{"One scene" if single else f"{s['n']:,} STAC items"} for the `{ev['upstream_id']}` event of the {prog['name']}.
-The imagery is {prog['format']}. Asset hrefs point at the publisher's
-`{prog['bucket']}` bucket, which serves range requests and CORS, so GDAL,
-rasterio and browsers read the COGs in place.
-
-License: CC BY-NC 4.0, non-commercial only. Credit "{prog['attribution']}".
-
-{query_section}## Read a COG
+{query_section}## Read the newest scene
 
 ```python
 import rasterio
-with rasterio.open("{first['assets'][data_key]['href']}") as src:
+with rasterio.open("{newest['assets']['visual']['href']}") as src:
     print(src.crs, src.shape, src.overviews(1))
 ```
 
-## Quirks
+## Particular to this event
 
-- The collection id is a lowercase form of the upstream event id. The upstream id is
-  kept verbatim in `odp:event_id` on the collection.
-- `datetime` was normalised to RFC 3339. Upstream Maxar items write it as
-  `2021-05-07 19:02:56Z`.
-"""
-    if ev["program"] == "maxar":
-        agents += """- Item ids are `<catalog_id>-z<utm_zone>-<quadkey>`. Upstream ids are
-  `<utm_zone>/<quadkey>/<catalog_id>`. Group by `catalog_id` to get one acquisition.
-- Tiles are in the UTM zone in `proj:code` (for example `EPSG:32617`), not
-  EPSG:4326. Footprints in `geometry` are EPSG:4326.
-- The ARD masks carry the `metadata` role. The vector masks (`data-mask`,
-  `cloud-mask` and others) are GeoPackage, not cloud-native. The `*-raster`
-  masks are COGs.
-- Upstream items have no pre/post `phase` label. Compare `datetime` with the event
-  date yourself.
-"""
-    else:
-        agents += """- Each item is one full acquisition strip. The visual COG can be tens of GB; read
-  it through its overviews or a window, never whole.
-- `phase` (`pre` or `post`) is the publisher's label. `published` is when the
-  publisher released the scene.
-"""
+{quirk_text}"""
     (coll_dir / "AGENTS.md").write_text(agents)
 
 
@@ -914,9 +905,23 @@ def build_groups(built: list[dict]) -> None:
         f"See the [repository]({REPO}) for the build.\n",
         f"# AGENTS.md: {vtitle}\n\nOne collection per event, newest first. Each collection with "
         "more than one scene has `items.parquet`, a stac-geoparquet index of its items; a "
-        "one-scene event carries its COG as a collection asset. Items carry a `phase` (`pre`/`post`) "
-        "label from the publisher. Every COG href points at `vantor-opendata.s3.amazonaws.com`.\n\n"
-        "License: CC BY-NC 4.0, non-commercial only.\n\n## Events\n\n" + toc(vantor, vdir) + "\n",
+        "one-scene event carries its COG as a collection asset. Every COG href points at "
+        "`vantor-opendata.s3.amazonaws.com`.\n\nLicense: CC BY-NC 4.0, non-commercial only.\n\n"
+        "## The item model, for every Vantor event\n\n"
+        "- One item is one full acquisition strip. Its id is the upstream id.\n"
+        "- `visual` is the only image: an RGB COG in EPSG:4326 with roles `visual` and `data`. "
+        "The publisher's band list, which it puts in the item properties, is moved to the asset's "
+        "`eo:bands`.\n"
+        "- `phase` (`pre` or `post`) is the publisher's label. `published` is when it released "
+        "the scene.\n"
+        "- `platform` is copied from the publisher's `vehicle_name`, so one query works across "
+        "Vantor and Maxar.\n\n"
+        "## Quirks\n\n"
+        "- A strip COG can be tens of GB. Read overviews or windows, never the whole file.\n"
+        "- Collection ids are lowercase upstream event ids; `odp:event_id` keeps the upstream id.\n"
+        "- `odp:event_date` is the publisher's event date, normalised to RFC 3339; where the "
+        "publisher's text was malformed it is kept in `odp:event_date_upstream`.\n\n"
+        "## Events\n\n" + toc(vantor, vdir) + "\n",
         newest(vantor),
     )
 
@@ -941,9 +946,9 @@ def build_groups(built: list[dict]) -> None:
             "CC BY-NC 4.0\".\n\n## Provenance\n\nCrawled from "
             f"[{PROGRAMS['maxar']['root']}]({PROGRAMS['maxar']['root']}). See the [repository]({REPO}).\n",
             f"# AGENTS.md: {ytitle}\n\nEvents are grouped by the year in the event name. Each "
-            "collection has `items.parquet`. Items are Maxar ARD tiles; group by `catalog_id` for "
-            "one acquisition.\n\nLicense: CC BY-NC 4.0, non-commercial only.\n\n## Events\n\n"
-            + toc(evs, ydir) + "\n",
+            "collection has `items.parquet`. The item model and quirks of every Maxar event are in "
+            "[the Maxar guide](../AGENTS.md).\n\nLicense: CC BY-NC 4.0, non-commercial only.\n\n"
+            "## Events\n\n" + toc(evs, ydir) + "\n",
             newest(evs),
         )
     mtitle = f"Maxar Open Data Program events, {year_span(maxar)}"
@@ -961,11 +966,22 @@ def build_groups(built: list[dict]) -> None:
         "(now Vantor), CC BY-NC 4.0\".\n\n## Provenance\n\nCrawled from "
         f"[{PROGRAMS['maxar']['root']}]({PROGRAMS['maxar']['root']}). See the [repository]({REPO}).\n",
         f"# AGENTS.md: {mtitle}\n\nOne subcatalog per event year, one collection per event. "
-        "Items are Maxar ARD tiles cut to a quadkey grid in UTM. Tiles usually carry "
-        "`pan_analytic`, `ms_analytic` and `visual` COGs and masks as GeoPackage and COG, but "
-        "none of them is guaranteed: some events have no `ms_analytic` or no raster masks, and "
-        "some tiles lack `pan_analytic`. Check an item's asset keys, or the asset table in the "
-        "collection README, before you request one.\n\nLicense: CC BY-NC 4.0, non-commercial only.\n",
+        "License: CC BY-NC 4.0, non-commercial only.\n\n"
+        "## The item model, for every Maxar event\n\n"
+        "- One item is one Maxar ARD tile of one acquisition, cut to a quadkey grid per UTM zone. "
+        "Item ids are `<catalog_id>-z<utm_zone>-<quadkey>`; upstream ids are "
+        "`<utm_zone>/<quadkey>/<catalog_id>`. Group by `catalog_id` for one acquisition.\n"
+        "- COGs are in the tile's UTM zone, given in `proj:code` (for example `EPSG:32630`), not "
+        "EPSG:4326. Footprints in `geometry` are EPSG:4326.\n"
+        "- Tiles usually carry `pan_analytic` and `ms_analytic` (role `data`), `visual`, and masks "
+        "(role `metadata`): the vector masks are GeoPackage, the `*-raster` masks are COGs. None of "
+        "them is guaranteed; each collection's AGENTS.md names the keys some of its items lack.\n"
+        "- Upstream items have no pre/post `phase` label. Compare `datetime` with the event "
+        "yourself; several events include imagery from years before.\n\n"
+        "## Quirks\n\n"
+        "- Upstream writes `datetime` as `2021-05-07 19:02:56Z`; it is normalised to RFC 3339.\n"
+        "- Collection ids are lowercase upstream event ids; `odp:event_id` keeps the upstream id.\n"
+        "- The upstream item is linked from each item with `rel: derived_from`.\n",
         newest(maxar),
     )
 

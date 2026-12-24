@@ -497,27 +497,33 @@ for path in sorted((ROOT / "catalog").glob("**/collection.json")):
 check(f"items.parquet: root, parent and collection links match the item JSON ({compared:,} rows)"
       + (f"; first mismatches: {', '.join(mismatched[:3])}" if mismatched else ""), not mismatched)
 
-# --- review 264 regressions ----------------------------------------------------------
+# --- review 264 and 266 regressions ----------------------------------------------------------
 check("overview: an id holding 404 is not a missing object",
       not overviews.not_found(RuntimeError("https://x/105001004042BF00.tif: no internal overviews")))
 check("overview: GDAL's HTTP 404 is a missing object",
       overviews.not_found(RuntimeError("HTTP response code: 404")))
 check("overview: fractional and whole seconds order as times",
       overviews.when("2024-01-01T12:00:00Z") < overviews.when("2024-01-01T12:00:00.500000Z"))
-from build_catalog import group_id  # noqa: E402
+from build_catalog import group_id, summarise  # noqa: E402
 
 ids: set[str] = set()
-long_a = group_id("hurricane-melissa-oct-2025", ["2025-11-01--2025-11-03", "1020010119AE3000--1040010119AE3000",
-                                                  "z18", "q0331132", "q03311320"], ids)
-long_b = group_id("hurricane-melissa-oct-2025", ["2025-11-01--2025-11-03", "1020010119AE3000--1040010119AE3000",
-                                                  "z18", "q0331132", "q03311322"], ids)
+deep = ["2025-11-01--2025-11-03", "1020010119AE3000--1040010119AE3000", "2025-11-02",
+        "1020010119AE3000", "z18", "q0331132"]
+long_a = group_id("hurricane-melissa-oct-2025", deep + ["q03311320"], ids)
+long_b = group_id("hurricane-melissa-oct-2025", deep + ["q03311322"], ids)
+check("groups: the fixture's ids are long enough to shorten",
+      len("-".join(["hurricane-melissa-oct-2025", *deep, "q03311320"])) > 128)
 check("groups: long ids stay at 128 characters and distinct", len(long_a) <= 128 and len(long_b) <= 128 and long_a != long_b)
 try:
-    group_id("hurricane-melissa-oct-2025", ["2025-11-01--2025-11-03", "1020010119AE3000--1040010119AE3000",
-                                            "z18", "q0331132", "q03311322"], ids)
+    group_id("hurricane-melissa-oct-2025", deep + ["q03311322"], ids)
     check("groups: a duplicate id stops the build", False)
 except SystemExit:
     check("groups: a duplicate id stops the build", True)
+frac = [{"id": "x", "properties": {"datetime": "2024-01-01T12:00:00.500000Z"}},
+        {"id": "y", "properties": {"datetime": "2024-01-01T12:00:00Z"}}]
+span = summarise(frac)
+check("summarise: start and end are ordered as times",
+      span["start"] == "2024-01-01T12:00:00Z" and span["end"] == "2024-01-01T12:00:00.500000Z")
 with tempfile.TemporaryDirectory() as tmp:
     outer = Path(tmp)
     (outer / "collection.json").write_text("{}")  # unrelated, above the catalog

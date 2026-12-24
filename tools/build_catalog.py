@@ -424,7 +424,7 @@ def event_text(ev: dict, upstream: dict) -> str:
 
 
 def summarise(items: list[dict]) -> dict:
-    dts = sorted(i["properties"]["datetime"] for i in items)
+    dts = sorted((i["properties"]["datetime"] for i in items), key=utc)  # as times, not text
     platforms = collections.Counter(
         i["properties"].get("platform") or i["properties"].get("vehicle_name") or "unknown" for i in items
     )
@@ -629,7 +629,7 @@ def write_items(coll_dir: Path, coll_title: str, ev: dict, items: list[dict], gr
         names = names + [name]
         levels = levels + [(g["level"], g["value"])]
         its = g["items"]
-        dts = sorted(i["properties"]["datetime"] for i in its)
+        dts = sorted((i["properties"]["datetime"] for i in its), key=utc)
         title = f"{coll_title}: {', '.join(chain)}"
         depth = len(gdir.relative_to(coll_dir).parts)
         if g["groups"] is None:
@@ -752,7 +752,7 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
             raise SystemExit(f"{ev['upstream_id']}: duplicate item id {item['id']}")
         seen.add(item["id"])
         items.append(item)
-    items.sort(key=lambda i: (i["properties"]["datetime"], i["id"]))
+    items.sort(key=lambda i: (utc(i["properties"]["datetime"]), i["id"]))
     # A collection holding a single COG exposes it as a collection-level asset
     # with no item directory (PORTO-CORE-017, PORTO-CORE-072, PTL-COL-001).
     # It has no items.parquet either: an item mirror needs item JSON to
@@ -971,8 +971,8 @@ def acquisitions(items: list[dict]) -> list[dict]:
                 if isinstance(g, (int, float))]
         rows.append({
             "id": acq,
-            "time": min(i["properties"]["datetime"] for i in its),
-            "date": min(i["properties"]["datetime"] for i in its)[:10],
+            "time": min((i["properties"]["datetime"] for i in its), key=utc),
+            "date": min((i["properties"]["datetime"] for i in its), key=utc)[:10],
             "platform": p.get("platform") or "unknown",
             "phase": p.get("phase"),
             "gsd": (min(gsds), max(gsds)) if gsds else None,

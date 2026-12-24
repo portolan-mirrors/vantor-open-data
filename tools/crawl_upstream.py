@@ -166,7 +166,17 @@ def crawl(snapshot: Path, pool: ThreadPoolExecutor, events: set[str] | None = No
     """Crawl the roots and the chosen events (all when None). Returns the
     event ids crawled. Writes crawl.json last, so its time is the time of a
     crawl that finished."""
-    started = now()
+    # A resumed crawl is the interrupted one, finished: it keeps that run's
+    # start time and bucket listing, so the events it skips and the listing
+    # describe the same moment, and a later upstream change stays visible.
+    marker = snapshot / "crawl.started"
+    if resume and marker.exists():
+        started = marker.read_text().strip()
+        list_buckets = list_buckets and not all((snapshot / p / "sizes.tsv").exists() for p in ROOTS)
+    else:
+        started = now()
+        snapshot.mkdir(parents=True, exist_ok=True)
+        marker.write_text(started + "\n")
     crawled = []
     for program, root_url in ROOTS.items():
         root = fetch_json(root_url)

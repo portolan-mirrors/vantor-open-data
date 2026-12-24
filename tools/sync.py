@@ -248,10 +248,11 @@ def digest(data: bytes) -> str:
     return "1220" + hashlib.sha256(data).hexdigest()
 
 
-def outgoing(coll_dir: Path, config: dict, coll: dict) -> tuple[Path, bytes, bool] | None:
+def outgoing(coll_dir: Path, config: dict, coll: dict) -> tuple[Path, bytes, bool, str | None] | None:
     """The published index this rebuild may replace, verified.
 
-    Returns (archive path, the index bytes, already archived). `coll` is the
+    Returns (archive path, the index bytes, already archived, the live
+    index's checksum). `coll` is the
     collection.json as published. The bytes are the published items.parquet,
     checked against its recorded checksum; or, when a run uploaded the
     archive and failed before committing, the archive itself, which must
@@ -269,13 +270,17 @@ def outgoing(coll_dir: Path, config: dict, coll: dict) -> tuple[Path, bytes, boo
     label = label if n == 1 else f"{label}-{n}"
     out = coll_dir / "versions" / f"items-{label}.parquet"
     want = asset["file:checksum"]
+    live = fetch(public_url(config, coll_dir / "items.parquet"))
+    live_digest = digest(live) if live is not None else None
     if exists(public_url(config, out)):
         data = fetch(public_url(config, out)) or b""
         if digest(data) != want:
             raise ArchiveConflict(f"{coll_dir.name}: {out.name} is already published with other bytes; "
                                   "archives are never overwritten. Find the writer first.")
-        return out, data, True
-    data = fetch(public_url(config, coll_dir / "items.parquet"))
+        # The caller checks that the live index is the tracked one or this
+        # run's: a third version between them would be lost.
+        return out, data, True, live_digest
+    data = live
     if data is None:
         raise ArchiveConflict(f"{coll_dir.name}: the published items.parquet is missing")
     if digest(data) != want:
@@ -283,7 +288,7 @@ def outgoing(coll_dir: Path, config: dict, coll: dict) -> tuple[Path, bytes, boo
             f"{coll_dir.name}: the published items.parquet does not match collection.json "
             f"({digest(data)} != {want}). Another process wrote to the bucket; find it first."
         )
-    return out, data, False
+    return out, data, False, live_digest
 
 
 def stage(out: Path, data: bytes) -> Path:
@@ -372,15 +377,31 @@ def publish_list(rebuilt: list[Path], new_archives: list[Path]) -> list[str]:
     return sorted(p.as_posix() for p in paths if is_publishable(p))
 
 
-def publish(config_path: Path, rebuilt: list[Path], new_archives: list[Path]) -> int:
+def publish(config_path: Path, listing: Path) -> int:
     """tools/publish.py's exit code: 0 uploaded, 3 an upload failed (some
     objects may have landed), anything else stopped before any upload."""
-    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
-        fh.write("\n".join(publish_list(rebuilt, new_archives)) + "\n")
     return subprocess.run(
         [sys.executable, str(ROOT / "tools" / "publish.py"), "--confirm", "--config", str(config_path),
-         "--only-from", fh.name]
+         "--only-from", str(listing)]
     ).returncode
+
+
+def finish(snapshot: Path | None, config_path: Path, summary: dict) -> int:
+    """Retry the upload of a run that failed partway, from the plan it saved
+    in the snapshot, then record its state. The working tree is the one that
+    run left, so this skips the clean-tree check."""
+    if snapshot is None or not (snapshot / "pending.json").exists():
+        sys.exit("--finish needs --snapshot holding the pending.json of a failed upload")
+    pending = json.loads((snapshot / "pending.json").read_text())
+    code = publish(config_path, snapshot / "publish-list.txt")
+    if code != 0:
+        summary["failed"].append("publish")
+        return 1
+    write_state(pending["current"], set(pending["ok"]), load_state())
+    (snapshot / "pending.json").unlink()
+    summary["published"] = True
+    log("finished the upload and recorded the state; now commit the tracked changes")
+    return 0
 
 
 TRACKED = ["catalog", "tools/events.yaml", "tools/upstream_state.json"]
@@ -400,6 +421,8 @@ def main() -> int:
     mode.add_argument("--check", action="store_true", help="detect and print the plan only")
     mode.add_argument("--dry-run", action="store_true", help="rebuild and gate, upload nothing")
     mode.add_argument("--publish", action="store_true", help="rebuild, gate, publish, record state")
+    mode.add_argument("--finish", action="store_true",
+                      help="retry the upload of a run that failed partway (needs its --snapshot)")
     mode.add_argument("--record", action="store_true",
                       help="write tools/upstream_state.json from the current listing and stop; "
                       "only after a full build of that listing is published")
@@ -419,6 +442,13 @@ def main() -> int:
         force |= {ev["upstream_id"] for ev in events}
     if args.record:
         return record(args.snapshot)
+    if args.finish:
+        summary = {"changed": [], "new": [], "removed": [], "published": False, "failed": [], "notices": []}
+        code = finish(args.snapshot, args.config, summary)
+        if args.summary:
+            args.summary.parent.mkdir(parents=True, exist_ok=True)
+            args.summary.write_text(json.dumps(summary, indent=2) + "\n")
+        return code
     current = upstream_digests(snapshot)
     state = load_state()
     p = plan(current, state, events, force)
@@ -434,6 +464,7 @@ def main() -> int:
         for n in summary["notices"]:
             log(f"notice {n}")
         if args.summary:
+            args.summary.parent.mkdir(parents=True, exist_ok=True)
             args.summary.write_text(json.dumps(summary, indent=2) + "\n")
         return code
 
@@ -549,15 +580,22 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
             prior = outgoing(coll_dir, config, old) if old else None
             builder.build(ev)
             again = False
+            staged = None
+            mine = None
             now = json.loads((coll_dir / "collection.json").read_text()).get("assets", {}).get("items", {})
-            if prior and now.get("file:checksum") != old["assets"]["items"]["file:checksum"]:
+            want = old.get("assets", {}).get("items", {}).get("file:checksum")
+            if prior and prior[2] and prior[3] not in (want, now.get("file:checksum")):
+                raise ArchiveConflict(
+                    f"{event}: a failed run archived the tracked index, and the live index is "
+                    "neither the tracked one nor this run's. Reconcile by hand.")
+            if prior and now.get("file:checksum") != want:
                 # The index changed: the outgoing one becomes a version.
                 # An identical index (a forced rebuild of an unchanged event)
                 # archives nothing.
-                out, data, already = prior
+                out, data, already, _ = prior
                 stage(out, data)
-                if not already:
-                    new_archives.append(out)
+                staged = (out, old.get("odp:source_updated"))
+                mine = None if already else out
                 log(f"archived {out.relative_to(CATALOG)}")
                 again = True
             if not (coll_dir / "thumbnail.jpg").exists():
@@ -567,8 +605,10 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
                 else:
                     summary["notices"].append(f"{event}: no thumbnail rendered; published without one")
             if again:
-                builder.build(ev, old.get("odp:source_updated"))  # records the archive and thumbnail
+                builder.build(ev, staged)  # records the archive and the thumbnail
             rebuilt.append(coll_dir)
+            if mine:
+                new_archives.append(mine)  # only once the event built in full
             ok.add(event)
         except ArchiveConflict:
             raise
@@ -598,8 +638,12 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
         log("dry run: rebuilt and gated, uploaded nothing")
         return
 
+    # Saved so `--finish` can retry exactly this upload after a failure.
+    listing = snapshot / "publish-list.txt"
+    listing.write_text("\n".join(publish_list(rebuilt, new_archives)) + "\n")
+    (snapshot / "pending.json").write_text(json.dumps({"current": current, "ok": sorted(ok)}))
     summary["upload_started"] = True
-    code = publish(args.config, rebuilt, new_archives)
+    code = publish(args.config, listing)
     if code != 0:
         summary["failed"].append("publish")
         if code != 3:
@@ -607,6 +651,7 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
         return
     summary["published"] = True
     write_state(current, ok, load_state())
+    (snapshot / "pending.json").unlink()
 
 
 def record(snapshot: Path | None) -> int:

@@ -119,7 +119,7 @@ with tempfile.TemporaryDirectory() as tmp:
     base = "https://example.invalid/m/vantor/ev/"
 
     bucket = {base + "items.parquet": old_bytes}
-    out, data, already = sync.outgoing(coll_dir, config, old)
+    out, data, already, _ = sync.outgoing(coll_dir, config, old)
     check("archive: label is the outgoing extract date", out.name == "items-2026-12-24.parquet")
     check("archive: the verified published bytes", data == old_bytes and not already)
 
@@ -132,7 +132,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     bucket = {base + "items.parquet": b"new index, half published",
               base + "versions/items-2026-12-24.parquet": old_bytes}
-    out, data, already = sync.outgoing(coll_dir, config, old)
+    out, data, already, _ = sync.outgoing(coll_dir, config, old)
     check("archive: a retry reuses the archive it already published", already and data == old_bytes)
 
     bucket = {base + "items.parquet": old_bytes, base + "versions/items-2026-12-24.parquet": b"other"}

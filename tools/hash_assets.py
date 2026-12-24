@@ -95,9 +95,10 @@ def has_row(table: Table, key: str, etag: str) -> bool:
 
 def promote(versions: dict[str, str] | None = None) -> int:
     """Move cached rows into the tracked tables. With `versions` ({decoded
-    URL: ETag}), only those versions move, each replacing its key's tracked
-    row; the rest stay cached. Without, every cached row moves, the last
-    cached version of a key winning. Returns the rows moved."""
+    URL: ETag}, what published metadata uses), only those versions move,
+    each replacing its key's tracked rows; the rest stay cached. Without,
+    every cached row is added beside the tracked rows of its key, so no
+    version the listing may still use loses its row. Returns the rows moved."""
     moved = 0
     for program in BUCKETS:
         cache = cache_path(program)
@@ -112,16 +113,26 @@ def promote(versions: dict[str, str] | None = None) -> int:
             key_of(u): e for u, e in versions.items() if program_of(u) == program}
         tracked: Table = {}
         _read_rows(TABLES / f"{program}.tsv", tracked)
+        replaced: set[str] = set()
         keep = []
         for key, etag, size, sha in cached:
-            if want is None or want.get(key) == etag:
-                tracked[key] = {etag: (size, sha)}
+            if want is None:
+                tracked.setdefault(key, {})[etag] = (size, sha)
+                moved += 1
+            elif want.get(key) == etag:
+                if key not in replaced:
+                    tracked[key] = {}
+                    replaced.add(key)
+                tracked[key][etag] = (size, sha)
                 moved += 1
             else:
                 keep.append(f"{key}\t{etag}\t{size}\t{sha}\n")
         write_table(program, tracked)
         if keep:
-            cache.write_text("".join(keep))
+            # Atomically: an interruption must not lose the cached rows.
+            tmp = cache.with_suffix(".tsv.tmp")
+            tmp.write_text("".join(keep))
+            tmp.replace(cache)
         else:
             cache.unlink()
     return moved

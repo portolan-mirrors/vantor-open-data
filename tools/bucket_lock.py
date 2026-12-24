@@ -169,7 +169,7 @@ def read_pending_versioned(client, bucket: str, prefix: str) -> tuple[dict, str 
     if got is None:
         return {"events": {}}, None
     doc, etag = got
-    return (doc if doc.get("events") else {"events": {}}), etag
+    return {"events": doc.get("events") or {}}, etag
 
 
 def write_pending(client, bucket: str, prefix: str, handle: Handle, pending: dict, save=None,
@@ -185,6 +185,9 @@ def write_pending(client, bucket: str, prefix: str, handle: Handle, pending: dic
     if save is not None:
         save(handle)
     cond = {"IfMatch": expect} if expect else {"IfNoneMatch": "*"}
+    # A fresh revision makes every write's bytes, and so its ETag, unique:
+    # a writer holding an old ETag can never match a newer identical record.
+    pending = {**pending, "revision": uuid.uuid4().hex}
     try:
         resp = client.put_object(Bucket=bucket, Key=key_for(prefix, PENDING),
                                  Body=json.dumps(pending, indent=1).encode(),

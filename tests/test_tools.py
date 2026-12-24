@@ -572,9 +572,10 @@ class FakeS3:
             raise self.Error("PreconditionFailed", 412)
         if IfMatch is not None and (cur is None or cur[1] != IfMatch):
             raise self.Error("PreconditionFailed", 412)
-        self.n += 1
-        self.objects[Key] = (Body, f'"{self.n}"')
-        return {"ETag": f'"{self.n}"'}
+        # Content-based, as S3's ETag of a single-part PUT is.
+        etag = f'"{hashlib.md5(Body).hexdigest()}"'
+        self.objects[Key] = (Body, etag)
+        return {"ETag": etag}
 
 
 s3 = FakeS3()
@@ -627,6 +628,14 @@ try:
     check("pending: a lost lock writes nothing", False)
 except bucket_lock.LockHeld:
     check("pending: a lost lock writes nothing", True)
+# Identical records still get distinct ETags (content-based ETags), so an
+# old ETag can never match a newer record with the same events.
+_h, e1 = bucket_lock.write_pending(s3, "b", "p", c, {"events": {"Ev-2": {"indexes": ["1220ff"]}}}, expect=newer_etag)
+c = _h
+_h, e2 = bucket_lock.write_pending(s3, "b", "p", c, {"events": {"Ev-2": {"indexes": ["1220ff"]}}}, expect=e1)
+c = _h
+check("pending: identical records get distinct ETags", e1 != e2 and e1 != newer_etag)
+newer_etag = e2
 check("pending: its events are rebuilt whatever upstream did",
       sync.pending_events({"events": {"Ev-1": {}, "Gone": {}}}, [{"upstream_id": "Ev-1"}]) == {"Ev-1"})
 check("pending: an index a failed run left live is not another writer's",
@@ -724,6 +733,11 @@ with tempfile.TemporaryDirectory() as tmp:
           hash_assets.promote({url: "newer-3"}) == 1
           and "newer-3" in (hash_assets.TABLES / "maxar.tsv").read_text()
           and "beef-3" not in (hash_assets.TABLES / "maxar.tsv").read_text())
+    hash_assets.cache_path("maxar").write_text(f"{key}\tolder-3\t7\t{'ef' * 32}\n")
+    hash_assets.promote()
+    check("hash: unfiltered promotion keeps the tracked versions beside the cached ones",
+          "newer-3" in (hash_assets.TABLES / "maxar.tsv").read_text()
+          and "older-3" in (hash_assets.TABLES / "maxar.tsv").read_text())
     check("hash: keys are taken as given, not decoded twice",
           hash_assets.key_of(hash_assets.BUCKETS["maxar"] + "ev/a%20b.tif") == "ev/a%20b.tif")
     # The builder picks up rows hashed after its first build of the program.

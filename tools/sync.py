@@ -414,15 +414,23 @@ def hash_new_assets(coll_dir: Path, listing: dict, tables: dict) -> dict[str, st
     """Hash the event's multipart objects whose listed version has no row
     in tools/asset_checksums (new or replaced since). `listing` and
     `tables` are loaded once per run; `tables` is updated in place.
-    Returns {url: multihash} of what it hashed."""
-    todo = [w for w in multipart_versions(coll_dir, listing)
+
+    Returns {url: multihash} for every multipart object of the event that
+    has a row, hashed now or earlier in the run (a shared object an earlier
+    event hashed before failing still reaches this event's build)."""
+    versions = multipart_versions(coll_dir, listing)
+    todo = [w for w in versions
             if not hash_assets.has_row(tables[hash_assets.program_of(w[0])], hash_assets.key_of(w[0]), w[2])]
-    if not todo:
-        return {}
-    log(f"hashing {len(todo)} new or replaced object(s), {sum(t[1] for t in todo) / 1e9:.1f} GB")
-    if hash_assets.hash_missing(todo, tables=tables):
-        raise RuntimeError("some of its objects could not be hashed; retrying next run")
-    return {u: "1220" + tables[hash_assets.program_of(u)][hash_assets.key_of(u)][e][1] for u, _, e in todo}
+    if todo:
+        log(f"hashing {len(todo)} new or replaced object(s), {sum(t[1] for t in todo) / 1e9:.1f} GB")
+        if hash_assets.hash_missing(todo, tables=tables):
+            raise RuntimeError("some of its objects could not be hashed; retrying next run")
+    out = {}
+    for u, _, e in versions:
+        row = tables[hash_assets.program_of(u)].get(hash_assets.key_of(u), {}).get(e)
+        if row:
+            out[u] = "1220" + row[1]
+    return out
 
 
 def promote_published(rebuilt: list[Path], listing: dict | None) -> None:
@@ -705,9 +713,11 @@ def rebuild_gate_publish(args, config, snapshot, p, targets, crawled, events, cu
             if bucket_listing is None:
                 bucket_listing = hash_assets.listing_of(snapshot, set(crawl.ROOTS))
                 tables = {pr: hash_assets.load_table(pr) for pr in hash_assets.BUCKETS}
-            hashed = hash_new_assets(coll_dir, bucket_listing, tables)
-            if hashed:
-                builder.add_checksums(ev["program"], hashed)
+            known = hash_new_assets(coll_dir, bucket_listing, tables)
+            have = builder.checksums.get(ev["program"], {})
+            missing = {u: h for u, h in known.items() if have.get(u) != h}
+            if missing:
+                builder.add_checksums(ev["program"], missing)
                 builder.build(ev)
             now = json.loads((coll_dir / "collection.json").read_text()).get("assets", {}).get("items", {})
             want = old.get("assets", {}).get("items", {}).get("file:checksum")

@@ -18,13 +18,13 @@ This collection holds 1,066 STAC items from 15 satellite acquisitions, captured 
 | `1050010038C4D300` | 2024-02-06 | GE01 | 0.46-0.50 | 39 |
 | `10300100F54C6000` | 2024-02-08 | WV02 | 0.56-0.57 | 42 |
 | `1040010097D1F500` | 2024-06-03 | WV03 | 0.37-0.38 | 53 |
-| `1030010106B32D00` | 2024-10-10 | WV02 | 0.60-0.68 | 106 |
-| `104001009C4AC400` | 2024-10-10 | WV03 | 0.35-0.37 | 46 |
-| `104001009C902400` | 2024-10-10 | WV03 | 0.35-0.36 | 37 |
-| `104001009CA31F00` | 2024-10-10 | WV03 | 0.37 | 41 |
 | `105001003E362500` | 2024-10-10 | GE01 | 0.62-0.76 | 128 |
+| `104001009C902400` | 2024-10-10 | WV03 | 0.35-0.36 | 37 |
+| `104001009C4AC400` | 2024-10-10 | WV03 | 0.35-0.37 | 46 |
+| `104001009CA31F00` | 2024-10-10 | WV03 | 0.37 | 41 |
+| `1030010106B32D00` | 2024-10-10 | WV02 | 0.60-0.68 | 106 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (708 of 1,066), `cloud-mask-raster` (708 of 1,066), `cloud-shadow-mask` (708 of 1,066), `healthy-vegetation-mask` (708 of 1,066), `healthy-vegetation-mask-raster` (708 of 1,066), `ms-saturation-mask` (708 of 1,066), `ms-saturation-mask-raster` (708 of 1,066), `pan-flare-mask` (708 of 1,066), `pan-flare-mask-raster` (708 of 1,066), `terrain-shadow-mask` (708 of 1,066), `terrain-shadow-mask-raster` (708 of 1,066), `water-mask` (708 of 1,066), `water-mask-raster` (708 of 1,066).
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (708 of 1,066), `cloud-mask-raster` (708 of 1,066), `cloud-shadow-mask` (708 of 1,066), `healthy-vegetation-mask` (708 of 1,066), `healthy-vegetation-mask-raster` (708 of 1,066), `ms-saturation-mask` (708 of 1,066), `ms-saturation-mask-raster` (708 of 1,066), `pan-flare-mask` (708 of 1,066), `pan-flare-mask-raster` (708 of 1,066), `terrain-shadow-mask` (708 of 1,066), `terrain-shadow-mask-raster` (708 of 1,066), `water-mask` (708 of 1,066), `water-mask-raster` (708 of 1,066). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/hurricanemilton-oct24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

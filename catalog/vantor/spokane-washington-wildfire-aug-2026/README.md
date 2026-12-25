@@ -18,7 +18,7 @@ This collection holds 9 STAC items from 9 satellite acquisitions, captured betwe
 | `B120001100FCD710` | 2026-08-08 | LG02 | 0.36 | post |
 | `B120001100FCD810` | 2026-08-08 | LG02 | 0.35 | post |
 
-Every item has `thumbnail`, `visual`.
+Every item has `thumbnail`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/spokane-washington-wildfire-aug-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

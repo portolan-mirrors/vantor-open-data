@@ -8,16 +8,16 @@ This collection holds 651 STAC items from 42 satellite acquisitions, captured be
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `103001009D035500` | 2019-11-09 | WV02 | 0.58-0.59 | 14 |
 | `103001009D337C00` | 2019-11-09 | WV02 | 0.55-0.56 | 12 |
+| `103001009D035500` | 2019-11-09 | WV02 | 0.58-0.59 | 14 |
 | `10300100A12E7B00` | 2020-02-09 | WV02 | 0.52 | 8 |
 | `10300100CB675700` | 2022-01-07 | WV02 | 0.57 | 6 |
 | `105001002B3D7E00` | 2022-04-18 | GE01 | 0.49-0.50 | 12 |
 | `1040010077B81A00` | 2022-04-23 | WV03 | 0.31-0.32 | 12 |
 | `10300100E5C9D100` | 2023-04-18 | WV02 | 0.57 | 24 |
 | `1040010084CB6D00` | 2023-04-24 | WV03 | 0.32 | 18 |
-| `10300100EC9AE400` | 2023-09-08 | WV02 | 0.48 | 9 |
 | `10300100EDADE200` | 2023-09-08 | WV02 | 0.48 | 6 |
+| `10300100EC9AE400` | 2023-09-08 | WV02 | 0.48 | 9 |
 | `104001008A726E00` | 2023-11-19 | WV03 | 0.35-0.36 | 9 |
 | `104001008D1B6800` | 2023-11-19 | WV03 | 0.33 | 5 |
 | `10300100F09C4900` | 2023-11-29 | WV02 | 0.58-0.59 | 30 |
@@ -29,14 +29,14 @@ This collection holds 651 STAC items from 42 satellite acquisitions, captured be
 | `1030010105AA2600` | 2024-09-27 | WV02 | 0.73-0.74 | 9 |
 | `104001009B6E9600` | 2024-09-30 | WV03 | 0.39 | 9 |
 | `104001009DA43500` | 2024-09-30 | WV03 | 0.47 | 9 |
-| `10300101052E5D00` | 2024-10-02 | WV02 | 0.49-0.50 | 10 |
+| `105001003E0B4800` | 2024-10-02 | GE01 | 0.59-0.60 | 6 |
+| `105001003E0B4900` | 2024-10-02 | GE01 | 0.67-0.69 | 9 |
 | `1030010106042100` | 2024-10-02 | WV02 | 0.70-0.74 | 36 |
-| `10300101062F6300` | 2024-10-02 | WV02 | 0.48-0.49 | 15 |
 | `103001010684C000` | 2024-10-02 | WV02 | 0.47-0.48 | 6 |
 
 17 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (530 of 651), `cloud-mask-raster` (530 of 651), `cloud-shadow-mask` (530 of 651), `data-mask` (445 of 651), `water-mask` (324 of 651), `water-mask-raster` (324 of 651).
+Every item has `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (530 of 651), `cloud-mask-raster` (530 of 651), `cloud-shadow-mask` (530 of 651), `data-mask` (445 of 651), `water-mask` (324 of 651), `water-mask-raster` (324 of 651). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/hurricanehelene-oct24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

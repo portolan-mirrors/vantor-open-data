@@ -25,18 +25,18 @@ This collection holds 2,549 STAC items from 63 satellite acquisitions, captured 
 | `105001002B70AB00` | 2022-04-29 | GE01 | 0.47-0.50 | 39 |
 | `10300100D24B1100` | 2022-05-25 | WV02 | 0.51-0.52 | 15 |
 | `10300100D432C700` | 2022-06-05 | WV02 | 0.55 | 6 |
-| `10300100D404DA00` | 2022-06-24 | WV02 | 0.60-0.62 | 45 |
 | `10300100D5339F00` | 2022-06-24 | WV02 | 0.54-0.57 | 27 |
+| `10300100D404DA00` | 2022-06-24 | WV02 | 0.60-0.62 | 45 |
 | `105001002D832D00` | 2022-07-28 | GE01 | 0.50-0.52 | 21 |
 | `10300100D6CECB00` | 2022-08-01 | WV02 | 0.53 | 6 |
-| `10300100D7A78E00` | 2022-08-06 | WV02 | 0.59-0.66 | 66 |
-| `10300100D820C400` | 2022-08-06 | WV02 | 0.70-0.80 | 104 |
-| `10300100D8484400` | 2022-08-06 | WV02 | 0.80-0.85 | 103 |
 | `10300100D861DD00` | 2022-08-06 | WV02 | 0.65-0.67 | 29 |
+| `10300100D7A78E00` | 2022-08-06 | WV02 | 0.59-0.66 | 66 |
+| `10300100D8A30B00` | 2022-08-06 | WV02 | 0.66-0.69 | 103 |
+| `10300100D820C400` | 2022-08-06 | WV02 | 0.70-0.80 | 104 |
 
 38 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (1,766 of 2,549).
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (1,766 of 2,549). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/pakistan-flooding22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

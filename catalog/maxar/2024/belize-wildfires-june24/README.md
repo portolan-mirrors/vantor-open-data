@@ -16,7 +16,7 @@ This collection holds 90 STAC items from 7 satellite acquisitions, captured betw
 | `10300100FDC7C400` | 2024-05-27 | WV02 | 0.72-0.73 | 4 |
 | `105001003B701E00` | 2024-06-03 | GE01 | 0.49-0.52 | 31 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/belize-wildfires-june24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

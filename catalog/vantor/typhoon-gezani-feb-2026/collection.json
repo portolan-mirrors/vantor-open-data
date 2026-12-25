@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "Typhoon-Gezani-Feb-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 8,
   "extent": {
     "spatial": {
       "bbox": [
@@ -65,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T16:26:32Z",
+  "updated": "2026-12-25T08:07:42Z",
   "summaries": {
     "platform": [
       "LG02",
@@ -97,6 +98,20 @@
       "file:size": 95405,
       "file:checksum": "1220a4d4b58a65cbfeaf492c37b46ab17bbe08b8e257431a47f4459f0516cbe61499"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of this event's scenes",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of all 8 items. tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2025-04-09T06:49:50.411043Z",
+      "end_datetime": "2026-02-15T04:16:25.999651Z",
+      "file:size": 98224,
+      "file:checksum": "12209e5ed216e36920834113eae07900a4fecc22084dc4208b326ed1f56fa66a3895"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -105,8 +120,21 @@
       "roles": [
         "collection-mirror"
       ],
+      "file:size": 31453,
+      "file:checksum": "1220053b2fa2b2688adad4396cd392f9644b9e7b40687e540e36f2b76caf4fa87b81"
+    },
+    "version-2026-12-24": {
+      "href": "./versions/items-2026-12-24.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, version of 2026-12-24",
+      "description": "items.parquet as extracted on 2026-12-24, kept unchanged when a later sync replaced it.",
+      "roles": [
+        "archive",
+        "metadata"
+      ],
       "file:size": 29663,
-      "file:checksum": "12205fb76e1332373c287fdcf2682b7bc66f6c7578479248eb0152c58b52716e5885"
+      "file:checksum": "12205fb76e1332373c287fdcf2682b7bc66f6c7578479248eb0152c58b52716e5885",
+      "odp:source_updated": "2026-02-27T22:45:07Z"
     }
   },
   "links": [

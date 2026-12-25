@@ -36,7 +36,7 @@ This collection holds 8,469 STAC items from 134 satellite acquisitions, captured
 
 109 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (7,043 of 8,469).
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (7,043 of 8,469). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/hurricane-melissa-oct-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

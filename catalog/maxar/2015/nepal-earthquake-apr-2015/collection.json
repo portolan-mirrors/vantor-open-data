@@ -45,6 +45,7 @@
   "odp:program": "maxar",
   "odp:event_id": "Nepal-Earthquake-Apr-2015",
   "odp:non_commercial": true,
+  "odp:item_count": 12,
   "extent": {
     "spatial": {
       "bbox": [
@@ -65,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T16:26:32Z",
+  "updated": "2026-12-25T08:07:42Z",
   "summaries": {
     "platform": [
       "GE01"
@@ -87,6 +88,20 @@
       "file:size": 77446,
       "file:checksum": "1220955cf6e6032dcb1ec3782d7d30ac418febeca751da0277902deb204a54480220"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of this event's scenes",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of all 12 items. tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2023-10-25T04:57:18Z",
+      "end_datetime": "2023-10-25T04:57:20Z",
+      "file:size": 4214590,
+      "file:checksum": "122018b1a895f8884bf5a9c169647569326c8f2cc77cf9dadeeff82e4b6897f255a3"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -95,8 +110,21 @@
       "roles": [
         "collection-mirror"
       ],
+      "file:size": 50390,
+      "file:checksum": "122088c1e474d2b7d5583783d6d36e3832ff5a2d41afe5b4e3b997d388641a7ea10a"
+    },
+    "version-2026-12-24": {
+      "href": "./versions/items-2026-12-24.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, version of 2026-12-24",
+      "description": "items.parquet as extracted on 2026-12-24, kept unchanged when a later sync replaced it.",
+      "roles": [
+        "archive",
+        "metadata"
+      ],
       "file:size": 45633,
-      "file:checksum": "1220b91252ffd5f95d4cc72a58312bf7c2be3fe0d577e48088d1a55b6e18f66a3e6a"
+      "file:checksum": "1220b91252ffd5f95d4cc72a58312bf7c2be3fe0d577e48088d1a55b6e18f66a3e6a",
+      "odp:source_updated": "2024-01-08T22:19:58Z"
     }
   },
   "links": [

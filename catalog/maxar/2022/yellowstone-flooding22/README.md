@@ -8,13 +8,13 @@ This collection holds 280 STAC items from 5 satellite acquisitions, captured bet
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `10300100D4769200` | 2022-06-15 | WV02 | 0.48 | 25 |
 | `10300100D5B65A00` | 2022-06-15 | WV02 | 0.56 | 27 |
+| `10300100D4769200` | 2022-06-15 | WV02 | 0.48 | 25 |
 | `105001002C8C5600` | 2022-06-16 | GE01 | 0.44-0.46 | 30 |
 | `10300100D4AFA800` | 2022-06-18 | WV02 | 0.50-0.51 | 106 |
 | `10300100D51B8C00` | 2022-06-18 | WV02 | 0.49-0.50 | 92 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/yellowstone-flooding22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

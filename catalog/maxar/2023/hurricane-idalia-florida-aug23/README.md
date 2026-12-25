@@ -18,12 +18,12 @@ This collection holds 677 STAC items from 14 satellite acquisitions, captured be
 | `1040010077338D00` | 2022-05-12 | WV03 | 0.37-0.38 | 63 |
 | `10300100D71DB500` | 2022-07-18 | WV02 | 0.54-0.55 | 48 |
 | `10300100DE2A5A00` | 2023-01-11 | WV02 | 0.57-0.58 | 19 |
+| `1040010081581C00` | 2023-01-12 | WV03 | 0.33 | 41 |
 | `1040010080859100` | 2023-01-12 | WV03 | 0.33-0.35 | 50 |
 | `1040010081181200` | 2023-01-12 | WV03 | 0.37 | 39 |
-| `1040010081581C00` | 2023-01-12 | WV03 | 0.33 | 41 |
 | `10200100DEB4C800` | 2023-08-30 | WV01 | 0.62-0.64 | 23 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (654 of 677).
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (654 of 677). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/hurricane-idalia-florida-aug23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

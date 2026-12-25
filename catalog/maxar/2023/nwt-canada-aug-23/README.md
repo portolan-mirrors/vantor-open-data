@@ -10,10 +10,10 @@ This collection holds 86 STAC items from 4 satellite acquisitions, captured betw
 |---|---|---|---|---|
 | `104001008B463900` | 2023-08-08 | WV03 | 0.32 | 16 |
 | `104001008892B200` | 2023-08-15 | WV03 | 0.34 | 16 |
-| `1040010088356D00` | 2023-08-21 | WV03 | 0.50-0.54 | 29 |
 | `104001008A8DAA00` | 2023-08-21 | WV03 | 0.46-0.47 | 25 |
+| `1040010088356D00` | 2023-08-21 | WV03 | 0.50-0.54 | 29 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/nwt-canada-aug-23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

@@ -20,12 +20,12 @@ This collection holds 782 STAC items from 16 satellite acquisitions, captured be
 | `1050010036C23400` | 2023-10-13 | GE01 | 0.45-0.46 | 23 |
 | `10300100EE932C00` | 2023-10-17 | WV02 | 0.50-0.51 | 90 |
 | `10300100EF6AD700` | 2023-11-08 | WV02 | 0.54 | 5 |
-| `10300100F6038B00` | 2024-03-01 | WV02 | 0.50 | 6 |
 | `1050010039531300` | 2024-03-01 | GE01 | 0.43-0.48 | 68 |
+| `10300100F6038B00` | 2024-03-01 | WV02 | 0.50 | 6 |
 | `1050010039625500` | 2024-03-04 | GE01 | 0.43-0.47 | 52 |
 | `1050010039625600` | 2024-03-04 | GE01 | 0.42 | 36 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/smokehousecreek-wildfires-texas-mar24/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "Bordeaux-France-Wildfire-July-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 8,
   "extent": {
     "spatial": {
       "bbox": [
@@ -65,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T16:26:32Z",
+  "updated": "2026-12-25T08:07:42Z",
   "summaries": {
     "platform": [
       "LG01",
@@ -95,6 +96,20 @@
       "file:size": 89229,
       "file:checksum": "1220c57988b619a4c30be73cc967bcf895a9b493fbfcb8aeae2c76e937a61c56bcef"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of this event's scenes",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of all 8 items. tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2025-06-28T11:12:56.499706Z",
+      "end_datetime": "2026-08-02T13:01:20.124598Z",
+      "file:size": 964824,
+      "file:checksum": "12205db469252b2f891f9c74f8fa3d0818d8e91df2a604955b0abfb43888d0da613a"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -103,8 +118,21 @@
       "roles": [
         "collection-mirror"
       ],
+      "file:size": 29662,
+      "file:checksum": "12207cf1e1f9550857ade3abd3941df4b4ca8f9e500abaef897fda9839ec1744f11d"
+    },
+    "version-2026-12-24": {
+      "href": "./versions/items-2026-12-24.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, version of 2026-12-24",
+      "description": "items.parquet as extracted on 2026-12-24, kept unchanged when a later sync replaced it.",
+      "roles": [
+        "archive",
+        "metadata"
+      ],
       "file:size": 27866,
-      "file:checksum": "1220bf514377f665a99e0265851fd2ae833c4e7dc235f92fbcad4d6db82d2e29fe9e"
+      "file:checksum": "1220bf514377f665a99e0265851fd2ae833c4e7dc235f92fbcad4d6db82d2e29fe9e",
+      "odp:source_updated": "2026-08-04T22:30:07Z"
     }
   },
   "links": [

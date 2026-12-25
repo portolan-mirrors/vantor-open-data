@@ -31,8 +31,8 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 | `10400100A4699C00` | 2025-03-30 | WV03 | 0.37 | 4 |
 | `10300101108FC600` | 2025-03-31 | WV02 | 0.49-0.50 | 10 |
 | `1030010110C88400` | 2025-03-31 | WV02 | 0.48 | 6 |
-| `103001011008D900` | 2025-04-03 | WV02 | 0.49 | 8 |
 | `1030010110B24A00` | 2025-04-03 | WV02 | 0.48-0.49 | 14 |
+| `103001011008D900` | 2025-04-03 | WV02 | 0.49 | 8 |
 
 4 more acquisitions are in `items.parquet` (group by `catalog_id`).
 

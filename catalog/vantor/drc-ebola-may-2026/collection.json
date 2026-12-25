@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "DRC-Ebola-May-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 27,
   "extent": {
     "spatial": {
       "bbox": [
@@ -65,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T16:26:32Z",
+  "updated": "2026-12-25T08:07:42Z",
   "summaries": {
     "platform": [
       "LG01",
@@ -98,6 +99,20 @@
       "file:size": 98173,
       "file:checksum": "12204d50c758542c0257cfd7b579dd18fd7d60a7dd4deb7d3fb1c27226a5c65cf793"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of this event's scenes",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of all 27 items. tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2025-06-25T08:34:40.883717Z",
+      "end_datetime": "2026-11-04T07:25:13.499707Z",
+      "file:size": 209256,
+      "file:checksum": "122011d82aa4cc39f6295511d5fbc1f713c000ec9a66381d63cc7a47c16fb7968a7f"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -106,8 +121,21 @@
       "roles": [
         "collection-mirror"
       ],
+      "file:size": 44662,
+      "file:checksum": "1220acad45f99b44e618062ee8dcfc10c5866be431cbf4420e6791147e15432f9348"
+    },
+    "version-2026-12-24": {
+      "href": "./versions/items-2026-12-24.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, version of 2026-12-24",
+      "description": "items.parquet as extracted on 2026-12-24, kept unchanged when a later sync replaced it.",
+      "roles": [
+        "archive",
+        "metadata"
+      ],
       "file:size": 40984,
-      "file:checksum": "1220097b0ec5fe4a8d8acc2a7f59d480770f04ef9d2ca0b989030a367238091e3592"
+      "file:checksum": "1220097b0ec5fe4a8d8acc2a7f59d480770f04ef9d2ca0b989030a367238091e3592",
+      "odp:source_updated": "2026-12-04T16:18:28Z"
     }
   },
   "links": [
@@ -158,166 +186,118 @@
       "title": "Upstream STAC collection"
     },
     {
-      "rel": "item",
-      "href": "./10400100A9296B00/10400100A9296B00.json",
-      "type": "application/geo+json",
-      "title": "2025-06-25 WV03 10400100A9296B00"
+      "rel": "child",
+      "href": "./groups/2025-06-25/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2025-06-25"
     },
     {
-      "rel": "item",
-      "href": "./B140001101EE6600/B140001101EE6600.json",
-      "type": "application/geo+json",
-      "title": "2025-11-19 LG04 B140001101EE6600"
+      "rel": "child",
+      "href": "./groups/2025-11-19/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2025-11-19"
     },
     {
-      "rel": "item",
-      "href": "./B110001102C59B00/B110001102C59B00.json",
-      "type": "application/geo+json",
-      "title": "2025-11-23 LG01 B110001102C59B00"
+      "rel": "child",
+      "href": "./groups/2025-11-23/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2025-11-23"
     },
     {
-      "rel": "item",
-      "href": "./B16000110143CE00/B16000110143CE00.json",
-      "type": "application/geo+json",
-      "title": "2025-11-27 LG06 B16000110143CE00"
+      "rel": "child",
+      "href": "./groups/2025-11-27/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2025-11-27"
     },
     {
-      "rel": "item",
-      "href": "./10400100B24B2600/10400100B24B2600.json",
-      "type": "application/geo+json",
-      "title": "2026-01-26 WV03 10400100B24B2600"
+      "rel": "child",
+      "href": "./groups/2026-01-26/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-01-26"
     },
     {
-      "rel": "item",
-      "href": "./10400100B394EB00/10400100B394EB00.json",
-      "type": "application/geo+json",
-      "title": "2026-01-26 WV03 10400100B394EB00"
+      "rel": "child",
+      "href": "./groups/2026-01-29/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-01-29"
     },
     {
-      "rel": "item",
-      "href": "./10400100B3851600/10400100B3851600.json",
-      "type": "application/geo+json",
-      "title": "2026-01-26 WV03 10400100B3851600"
+      "rel": "child",
+      "href": "./groups/2026-02-27/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-02-27"
     },
     {
-      "rel": "item",
-      "href": "./B120001103163E00/B120001103163E00.json",
-      "type": "application/geo+json",
-      "title": "2026-01-29 LG02 B120001103163E00"
+      "rel": "child",
+      "href": "./groups/2026-03-09/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-03-09"
     },
     {
-      "rel": "item",
-      "href": "./10400100B5961400/10400100B5961400.json",
-      "type": "application/geo+json",
-      "title": "2026-02-27 WV03 10400100B5961400"
+      "rel": "child",
+      "href": "./groups/2026-03-29/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-03-29"
     },
     {
-      "rel": "item",
-      "href": "./10400100B28D7200/10400100B28D7200.json",
-      "type": "application/geo+json",
-      "title": "2026-02-27 WV03 10400100B28D7200"
+      "rel": "child",
+      "href": "./groups/2026-04-13/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-04-13"
     },
     {
-      "rel": "item",
-      "href": "./B12000110021E310/B12000110021E310.json",
-      "type": "application/geo+json",
-      "title": "2026-02-27 LG02 B12000110021E310"
+      "rel": "child",
+      "href": "./groups/2026-05-06/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-05-06"
     },
     {
-      "rel": "item",
-      "href": "./B1100011002E4A10/B1100011002E4A10.json",
-      "type": "application/geo+json",
-      "title": "2026-03-09 LG01 B1100011002E4A10"
+      "rel": "child",
+      "href": "./groups/2026-05-22/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-05-22"
     },
     {
-      "rel": "item",
-      "href": "./10400100B7045B00/10400100B7045B00.json",
-      "type": "application/geo+json",
-      "title": "2026-03-29 WV03 10400100B7045B00"
+      "rel": "child",
+      "href": "./groups/2026-05-25/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-05-25"
     },
     {
-      "rel": "item",
-      "href": "./10400100B4483A00/10400100B4483A00.json",
-      "type": "application/geo+json",
-      "title": "2026-03-29 WV03 10400100B4483A00"
+      "rel": "child",
+      "href": "./groups/2026-05-26/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-05-26"
     },
     {
-      "rel": "item",
-      "href": "./10300101253EF900/10300101253EF900.json",
-      "type": "application/geo+json",
-      "title": "2026-04-13 WV02 10300101253EF900"
+      "rel": "child",
+      "href": "./groups/2026-06-08/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-06-08"
     },
     {
-      "rel": "item",
-      "href": "./B130001100551B10/B130001100551B10.json",
-      "type": "application/geo+json",
-      "title": "2026-04-13 LG03 B130001100551B10"
+      "rel": "child",
+      "href": "./groups/2026-08-25/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-08-25"
     },
     {
-      "rel": "item",
-      "href": "./B1500011013FC910/B1500011013FC910.json",
-      "type": "application/geo+json",
-      "title": "2026-05-06 LG05 B1500011013FC910"
+      "rel": "child",
+      "href": "./groups/2026-09-01/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-09-01"
     },
     {
-      "rel": "item",
-      "href": "./B1400011008A0910/B1400011008A0910.json",
-      "type": "application/geo+json",
-      "title": "2026-05-22 LG04 B1400011008A0910"
+      "rel": "child",
+      "href": "./groups/2026-10-18/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-10-18"
     },
     {
-      "rel": "item",
-      "href": "./B1100011008C4C10/B1100011008C4C10.json",
-      "type": "application/geo+json",
-      "title": "2026-05-25 LG01 B1100011008C4C10"
-    },
-    {
-      "rel": "item",
-      "href": "./1030010129A7DF00/1030010129A7DF00.json",
-      "type": "application/geo+json",
-      "title": "2026-05-26 WV02 1030010129A7DF00"
-    },
-    {
-      "rel": "item",
-      "href": "./1030010129B21800/1030010129B21800.json",
-      "type": "application/geo+json",
-      "title": "2026-05-26 WV02 1030010129B21800"
-    },
-    {
-      "rel": "item",
-      "href": "./1030010129740200/1030010129740200.json",
-      "type": "application/geo+json",
-      "title": "2026-05-26 WV02 1030010129740200"
-    },
-    {
-      "rel": "item",
-      "href": "./B120001100A11810/B120001100A11810.json",
-      "type": "application/geo+json",
-      "title": "2026-06-08 LG02 B120001100A11810"
-    },
-    {
-      "rel": "item",
-      "href": "./B140001100FEB610/B140001100FEB610.json",
-      "type": "application/geo+json",
-      "title": "2026-08-25 LG04 B140001100FEB610"
-    },
-    {
-      "rel": "item",
-      "href": "./B1100011011C1410/B1100011011C1410.json",
-      "type": "application/geo+json",
-      "title": "2026-09-01 LG01 B1100011011C1410"
-    },
-    {
-      "rel": "item",
-      "href": "./B1300011014CE210/B1300011014CE210.json",
-      "type": "application/geo+json",
-      "title": "2026-10-18 LG03 B1300011014CE210"
-    },
-    {
-      "rel": "item",
-      "href": "./B16000110293EE10/B16000110293EE10.json",
-      "type": "application/geo+json",
-      "title": "2026-11-04 LG06 B16000110293EE10"
+      "rel": "child",
+      "href": "./groups/2026-11-04/catalog.json",
+      "type": "application/json",
+      "title": "DRC Ebola May 2026, Vantor Open Data: 2026-11-04"
     }
   ],
   "odp:event_date": "2026-04-24T00:00:00Z",

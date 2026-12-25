@@ -8,14 +8,14 @@ This collection holds 80 STAC items from 6 satellite acquisitions, captured betw
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `10300100CFC9A500` | 2022-03-15 | WV02 | 0.47 | 18 |
 | `1040010073D77D00` | 2022-03-15 | WV03 | 0.39 | 10 |
+| `10300100CFC9A500` | 2022-03-15 | WV02 | 0.47 | 18 |
 | `105001002BD68F00` | 2022-05-19 | GE01 | 0.51-0.52 | 6 |
 | `104001007A565700` | 2022-08-13 | WV03 | 0.39-0.40 | 18 |
-| `104001007B1A7600` | 2022-08-13 | WV03 | 0.50-0.52 | 8 |
 | `104001007C806A00` | 2022-08-13 | WV03 | 0.47-0.48 | 20 |
+| `104001007B1A7600` | 2022-08-13 | WV03 | 0.50-0.52 | 8 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/gambia-flooding-8-11-2022/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

@@ -14,19 +14,19 @@ This collection holds 533 STAC items from 17 satellite acquisitions, captured be
 | `10300100E30B3400` | 2023-03-28 | WV02 | 0.58-0.59 | 36 |
 | `1040010085132700` | 2023-04-04 | WV03 | 0.32 | 15 |
 | `10200100D7BBA500` | 2023-05-09 | WV01 | 0.53-0.55 | 52 |
-| `10300100F2BCCF00` | 2024-01-13 | WV02 | 0.55-0.56 | 20 |
 | `10300100F5AB8000` | 2024-01-13 | WV02 | 0.56-0.57 | 10 |
-| `10200100EC671A00` | 2024-04-25 | WV01 | 0.51 | 40 |
-| `10200100EDC41500` | 2024-04-25 | WV01 | 0.49-0.50 | 40 |
-| `10200100EDC72A00` | 2024-04-25 | WV01 | 0.62-0.64 | 41 |
-| `10200100EFADC400` | 2024-04-25 | WV01 | 0.55-0.59 | 40 |
+| `10300100F2BCCF00` | 2024-01-13 | WV02 | 0.55-0.56 | 20 |
 | `1040010095519A00` | 2024-04-25 | WV03 | 0.33 | 20 |
+| `10200100EDC41500` | 2024-04-25 | WV01 | 0.49-0.50 | 40 |
+| `10200100EC671A00` | 2024-04-25 | WV01 | 0.51 | 40 |
+| `10200100EFADC400` | 2024-04-25 | WV01 | 0.55-0.59 | 40 |
+| `10200100EDC72A00` | 2024-04-25 | WV01 | 0.62-0.64 | 41 |
 | `10300100FC189500` | 2024-05-29 | WV02 | 0.55-0.57 | 45 |
 | `10300100FC47D100` | 2024-06-04 | WV02 | 0.50-0.51 | 40 |
 | `105001003E1F0500` | 2024-10-06 | GE01 | 0.71-0.75 | 25 |
 | `105001003E1F0600` | 2024-10-06 | GE01 | 0.53-0.55 | 15 |
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (280 of 533).
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (280 of 533). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2024/nepal-floods-sept-2024/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

@@ -10,19 +10,19 @@ This collection holds 933 STAC items from 13 satellite acquisitions, captured be
 |---|---|---|---|---|
 | `105001002B1CF100` | 2022-04-12 | GE01 | 0.43 | 20 |
 | `105001002B1CF200` | 2022-04-12 | GE01 | 0.43 | 20 |
+| `104001007602E200` | 2022-04-14 | WV03 | 0.33 | 28 |
 | `10200100C2BD1E00` | 2022-04-14 | WV01 | 0.89-0.95 | 201 |
 | `10200100C3078400` | 2022-04-14 | WV01 | 0.88-0.96 | 190 |
-| `104001007602E200` | 2022-04-14 | WV03 | 0.33 | 28 |
 | `10300100D0751B00` | 2022-04-15 | WV02 | 0.57-0.58 | 128 |
 | `10300100D0CF0800` | 2022-04-15 | WV02 | 0.59-0.63 | 123 |
 | `105001002B2C3300` | 2022-04-15 | GE01 | 0.74-0.75 | 44 |
-| `10300100D17EB700` | 2022-04-20 | WV02 | 0.60-0.61 | 26 |
-| `10300100D1983D00` | 2022-04-20 | WV02 | 0.48-0.50 | 28 |
-| `10400100770EF000` | 2022-04-20 | WV03 | 0.38-0.39 | 53 |
 | `105001002B445D00` | 2022-04-20 | GE01 | 0.54-0.55 | 44 |
+| `10400100770EF000` | 2022-04-20 | WV03 | 0.38-0.39 | 53 |
+| `10300100D1983D00` | 2022-04-20 | WV02 | 0.48-0.50 | 28 |
+| `10300100D17EB700` | 2022-04-20 | WV02 | 0.60-0.61 | 26 |
 | `1040010076566100` | 2022-04-21 | WV03 | 0.35-0.36 | 28 |
 
-Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `pan_analytic`, `visual`. Not every item has `healthy-vegetation-mask` (542 of 933), `healthy-vegetation-mask-raster` (542 of 933), `ms-saturation-mask` (542 of 933), `ms-saturation-mask-raster` (542 of 933), `ms_analytic` (542 of 933), `pan-flare-mask` (542 of 933), `pan-flare-mask-raster` (542 of 933), `terrain-shadow-mask` (542 of 933), `terrain-shadow-mask-raster` (542 of 933), `water-mask` (542 of 933), `water-mask-raster` (542 of 933).
+Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `pan_analytic`, `visual`. Not every item has `healthy-vegetation-mask` (542 of 933), `healthy-vegetation-mask-raster` (542 of 933), `ms-saturation-mask` (542 of 933), `ms-saturation-mask-raster` (542 of 933), `pan-flare-mask` (542 of 933), `pan-flare-mask-raster` (542 of 933), `terrain-shadow-mask` (542 of 933), `terrain-shadow-mask-raster` (542 of 933), `water-mask` (542 of 933), `water-mask-raster` (542 of 933), `ms_analytic` (541 of 933). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/southafrica-flooding22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

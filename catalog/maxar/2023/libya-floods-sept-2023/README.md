@@ -17,14 +17,14 @@ This collection holds 186 STAC items from 15 satellite acquisitions, captured be
 | `1050050064DEAB00` | 2023-08-30 | GE01 | 0.50-0.51 | 6 |
 | `10500100363D0900` | 2023-09-13 | GE01 | 0.42 | 20 |
 | `10500100363D0A00` | 2023-09-13 | GE01 | 0.42 | 16 |
-| `10300100ED0AD100` | 2023-09-14 | WV02 | 0.49 | 8 |
 | `10300100EDD79100` | 2023-09-14 | WV02 | 0.50 | 12 |
+| `10300100ED0AD100` | 2023-09-14 | WV02 | 0.49 | 8 |
 | `104001008B282A00` | 2023-09-15 | WV03 | 0.37-0.38 | 12 |
 | `10500100364AF200` | 2023-09-16 | GE01 | 0.43-0.44 | 12 |
 | `104001008BAC6F00` | 2023-09-20 | WV03 | 0.36-0.37 | 12 |
 | `10300100ED044500` | 2023-09-22 | WV02 | 0.47 | 12 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/libya-floods-sept-2023/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

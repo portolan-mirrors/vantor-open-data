@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "Spokane-Washington-Wildfire-Aug-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 9,
   "extent": {
     "spatial": {
       "bbox": [
@@ -65,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T16:26:32Z",
+  "updated": "2026-12-25T08:07:42Z",
   "summaries": {
     "platform": [
       "GE01",
@@ -95,6 +96,20 @@
       "file:size": 100711,
       "file:checksum": "12204b112d0822ee0f712f7883ff16a987664f833b445757e386b9e745dea98320a0"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of this event's scenes",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of all 9 items. tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2026-06-23T19:05:17.026056Z",
+      "end_datetime": "2026-08-08T19:02:04.624682Z",
+      "file:size": 3113427,
+      "file:checksum": "122067bfd77309dcdb53d764b51b683e40c97f31824a2392777293420c464d0b7f2d"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -103,8 +118,21 @@
       "roles": [
         "collection-mirror"
       ],
+      "file:size": 36094,
+      "file:checksum": "1220a1370e7edf3ff629541923e20453251790aa9dd9c396e02dd8d3cce33df25e28"
+    },
+    "version-2026-12-24": {
+      "href": "./versions/items-2026-12-24.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, version of 2026-12-24",
+      "description": "items.parquet as extracted on 2026-12-24, kept unchanged when a later sync replaced it.",
+      "roles": [
+        "archive",
+        "metadata"
+      ],
       "file:size": 34199,
-      "file:checksum": "1220e9544e8b74b14d35f3786460f33385c20ec78c0ca73994bedc23740f38474c07"
+      "file:checksum": "1220e9544e8b74b14d35f3786460f33385c20ec78c0ca73994bedc23740f38474c07",
+      "odp:source_updated": "2026-08-08T21:56:11Z"
     }
   },
   "links": [

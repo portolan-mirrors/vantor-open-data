@@ -2,273 +2,273 @@
  "programs": {
   "maxar": {
    "BayofBengal-Cyclone-Mocha-May-23": {
-    "digest": "3fc5fe851f7cd47d8b150bd39815fa7ec7431b9b01bd043e2afd7374cbbd29ea",
+    "digest": "c24078c12ec7c08c1cdd8a6179a40e6924a42cc221f172381ffdfa4f11e6e700",
     "source_updated": "2025-10-31T18:19:31Z"
    },
    "Belize-Wildfires-June24": {
-    "digest": "affc8a37d13557a7953c84c6d5fce643874992c636a4ad46b86d25f6c041f11f",
+    "digest": "a4708c7fc2817443be820a4cf4f2c24052b252f4f48c140977c9abd83babf396",
     "source_updated": "2025-10-31T18:19:32Z"
    },
    "Brazil-Flooding-May24": {
-    "digest": "082407aa0f616f1e85d1e1102bb507092a44bad550deb685cd6c4392cdd623de",
+    "digest": "8e8131a25d6c26c79918546d048eccd0ab5845b0ca2f9f99b5ec9f4f5c4780f5",
     "source_updated": "2025-10-31T18:19:34Z"
    },
    "Cyclone-Chido-Dec15": {
-    "digest": "1c5e167ef5e81fc8f54a6eb9f12428aa947724ca92eb0eefb800a5e47a4c2147",
+    "digest": "74ea32fac3506c521209877fac6ebcf2b4dac85137cd872975798660d7cb50e7",
     "source_updated": "2025-10-31T18:19:37Z"
    },
    "Cyclone-Ditwah-Sri-Lanka-Nov-2025": {
-    "digest": "84e94e7cbdc756b43a8f166135279b5b1321573a8d29119ec46218dc2dc6e2ef",
+    "digest": "3b08d69edfb3bf4d79a3c30ab8dd6319a03dded18cf38dd82d7557f89eb11dc8",
     "source_updated": "2025-12-05T19:09:48Z"
    },
    "Cyclone-Senyar-Indonesia-Nov-2025": {
-    "digest": "d3967a5f2a455e7bb3e759b58cf5c7491ca2ce92b0f68d5a85cfcfe422f24585",
+    "digest": "abedb9e313ccddd450d9d870ab43ef335f6375455c4a4fe9310723f2d6211f07",
     "source_updated": "2025-12-05T19:11:36Z"
    },
    "Cyclone-Senyar-Thailand-Nov-2025": {
-    "digest": "da3cfcd5d369359a30c88d7496ba6a2515030f68a8a93b6b912fe5e332b5a3ef",
+    "digest": "78cdedd24fde4a45059ab696fe67529fd567d8371078a84e56ddf96b93200de7",
     "source_updated": "2025-12-05T19:10:04Z"
    },
    "Earthquake-Myanmar-March-2025": {
-    "digest": "c47da51e11a073efc9d4fb8e1ae9bb46009c8b72b0b48da3c5bddb0f42fbd394",
+    "digest": "1306b0109078bf7ee7a0d9c66535cea5a18f33b1e72c24e0720d1304c65a57ae",
     "source_updated": "2025-10-31T18:19:39Z"
    },
    "Emilia-Romagna-Italy-flooding-may23": {
-    "digest": "0398c3d16fc0bec6ecff715cc699a18ec52edb4042ef5c6b416193dc3673f83d",
+    "digest": "e0652f54bbc7d3163fb83c659243c7eca8ef283720c33c4c308219c65aac042f",
     "source_updated": "2025-10-31T18:19:40Z"
    },
    "Floods-Spain-Oct24": {
-    "digest": "6394e36beeea17c43ba80cec4f1a22156d9b0c0ae74113f0e0b2105de450c59c",
+    "digest": "516ab28466baabc5c8e2311f5970efc9ba03ec20641347739f8d8441161748fd",
     "source_updated": "2025-10-31T18:19:41Z"
    },
    "Gambia-flooding-8-11-2022": {
-    "digest": "c7b1bf52aa9e57d9de987dab14470882a10f1954c04a5953231f3d5537010c21",
+    "digest": "f7f54b880b4de4790db899b9592168ee3aa4968a7f27ad5ec3cb4b62b0d73bd8",
     "source_updated": "2025-10-31T18:19:41Z"
    },
    "Hurricane-Fiona-9-19-2022": {
-    "digest": "50a623f217ed4b2dc07a852d466f69407eb7590ed9b0301b11ec2b24304495a7",
+    "digest": "5af5b9abbc1c7c34e8c08cfb14a7698b55cc0b72d5d11e83386c7d56d546ae9f",
     "source_updated": "2025-10-31T18:19:43Z"
    },
    "Hurricane-Ian-9-26-2022": {
-    "digest": "6cab178868504a2462a2ab2259efcd85206dc8f182fcd8269bd83b17f6b7b440",
+    "digest": "4684c980c7c81e1625244e3ae2d790e68e30e4db26c243bc28d8f2c24d067c6d",
     "source_updated": "2025-10-31T18:19:50Z"
    },
    "Hurricane-Idalia-Florida-Aug23": {
-    "digest": "112284938054fe975545246ba9ec2a96312e08ce089deb16ec3c905474c82ecf",
+    "digest": "ff5107adf486c2e911aea5c2c206150f1c8e3ae6b6088bcac5f45b995aeff837",
     "source_updated": "2025-10-31T18:19:51Z"
    },
    "Hurricane-Maria-PuertoRico-Oct-2017": {
-    "digest": "05cdeb2b10b2c680f1be0836498888c61d9c458c69d29d6065ef5022804a8a65",
+    "digest": "9d4e8fd0966e2daa18377a2ba22d6e29cbb3f97ac462448b04f4451f10029bc9",
     "source_updated": "2025-10-31T18:19:51Z"
    },
    "Hurricane-Melissa-Oct-2025": {
-    "digest": "0322027d18a9952dc2adca20d700c8c7cb092adf5928c646b3e3c2291ba56a17",
+    "digest": "48dec4deced28f1d02667fee0a3a23d8500161aa6b089d9923320428c692e366",
     "source_updated": "2025-11-12T15:45:25Z"
    },
    "HurricaneHelene-Oct24": {
-    "digest": "4937668eb07f828fc04552dac6cbc81d6a1b8cd97fca7f03c4b6ae7b62e31150",
+    "digest": "60a0892fc37a2ad86a2510a7ec0e67fce955c4d04a7243c72d71a6ba33869e0f",
     "source_updated": "2025-10-31T18:19:56Z"
    },
    "HurricaneMilton-Oct24": {
-    "digest": "e042d6d3c0359b85455bb280a6416b7212bbe10b5c9cfad3005060d8891b875b",
+    "digest": "78da42e94760364de9042c2185de6496089c6db30046265c7b5776bdb8dd8e48",
     "source_updated": "2025-10-31T18:19:57Z"
    },
    "Iceland-Volcano_Eruption-Dec-2023": {
-    "digest": "267b8fdf932b2c75a3843bb8ba6f470755bd46707359a0731f1e496d2cc1d800",
+    "digest": "c4b6e4dccc55dac28d2ab3a46681d5182c054a43a44dc82d2055dc72ad902ddb",
     "source_updated": "2025-10-31T18:19:57Z"
    },
    "India-Floods-Oct-2023": {
-    "digest": "4a22ce773e639c8e98c39f46d813b5b7c87fc71594b20f8939c7e76bd6a641db",
+    "digest": "40e598178d2ec893c0317b543c5cb993443834e5d27b302192db4535a8e49bba",
     "source_updated": "2025-10-31T18:19:58Z"
    },
    "Indonesia-Earthquake22": {
-    "digest": "0b9454d81c330af2af9ae2ad795644a23fe4737505565da2db128cae1bbca7ce",
+    "digest": "92d622af459b1651144fe26753660cf1e91b8cafea684cc48b9991f2b7237d1e",
     "source_updated": "2025-10-31T18:19:59Z"
    },
    "Japan-Earthquake-Jan-2024": {
-    "digest": "01818381357993a67fe895f58af232c5f62567747880392a249ba059a91c7e7d",
+    "digest": "e06140976ea24e307d766e94b9ef51e86228740e395399b282321d24a0e7e216",
     "source_updated": "2025-10-31T18:20:00Z"
    },
    "Kahramanmaras-turkey-earthquake-23": {
-    "digest": "64e97289229584b2a4441f1e8b345403aab00727ba2469ef3fc062838a2dcff2",
+    "digest": "1bfe55653c073365e675cc308f143f114717cc5aa83312b9ec30081355413178",
     "source_updated": "2025-10-31T18:20:05Z"
    },
    "Kalehe-DRC-Flooding-5-8-23": {
-    "digest": "dfc059f89e3e50efc6bbe506d4cd14f76934ba7c9f50eb1605cad8fb552a4abf",
+    "digest": "29821aca9cf0612ec7bc019f1473a57e1924b145f5f3a4b28e9d53a5e5c449ac",
     "source_updated": "2025-10-31T18:20:05Z"
    },
    "Kenya-Flooding-May24": {
-    "digest": "5c1263560106b7cfc793ac3fc5f54c771fcb0d0ffb8cedc04ad4d5e8642c80ee",
+    "digest": "708739770e3c8a23c749a376de0acafe24e78c7f6f57cfaa41349e026c0295c7",
     "source_updated": "2025-10-31T18:20:06Z"
    },
    "Libya-Floods-Sept-2023": {
-    "digest": "e82f2307d815be49243e342b9e5c8cccd3bd1bd9fef74d6ddfad4404f9ba50e7",
+    "digest": "f415abae9f56651269d41c6b6c6c67d26b096864fc8a7fdd918d5640ab61d5c0",
     "source_updated": "2023-09-29T00:38:58Z"
    },
    "Marshall-Fire-21-Update": {
-    "digest": "79cdb416d217f2a9bf92c7f2c825d8cbf8250793030bff1bf5c05ae87ec90fab",
+    "digest": "653bd33060fffc504aaaa7aa21c5517d3c934e29cb4a383eafdade380f62efbd",
     "source_updated": "2023-09-28T20:49:15Z"
    },
    "Maui-Hawaii-fires-Aug-23": {
-    "digest": "3ceeb621f74df88716218dbce8a350b0ec6afccb00f5e2eef8362a293d816a61",
+    "digest": "9556e39a3252f949d11619217b87c55c7409df2ce55ec6abb864cbe3e54bffc5",
     "source_updated": "2023-09-28T20:49:16Z"
    },
    "McDougallCreekWildfire-BC-Canada-Aug-23": {
-    "digest": "313d35ac5c6a13682f5eb8041f429a5dd3faf1848b04ecb63987feb5076a585d",
+    "digest": "1e0b3f92691fa4f781baec0359253a24ef8ff6dc9a68c852cddca372ec62b495",
     "source_updated": "2023-09-28T20:49:16Z"
    },
    "Morocco-Earthquake-Sept-2023": {
-    "digest": "c42379e86386558713bb768382e0948ace70f70df71ddeacd1672cf9b3a8c4a7",
+    "digest": "622f7962d55e1392604bca4937f53b098040273b9964a0d1193d16c20513afee",
     "source_updated": "2023-09-28T20:49:41Z"
    },
    "Morocco-Flooding-Dec-2025": {
-    "digest": "6871287a8bd1cb936f99e00ec1a21f13f2156ba6266756ebdf8ecf69adc0eaf1",
+    "digest": "d8a5a4d8863551cb0e8a8ae1a49af6a9b4df89cae6008b849b566488ada20c55",
     "source_updated": "2025-12-18T20:06:13Z"
    },
    "NWT-Canada-Aug-23": {
-    "digest": "654361eb4196f30cbfb642c08909085855c4011775e6b63443b0e8afd6c55c31",
+    "digest": "42d4a4ec417c695fa6e5f20837e3eec0f447f1fa006c195aabf2afbead0f082a",
     "source_updated": "2023-09-28T20:49:42Z"
    },
    "Nepal-Earthquake-Apr-2015": {
-    "digest": "7f28b8ce621808b24e9ee109cf0e73191adecc4d794bc3181fa1c01c5886db84",
+    "digest": "8d38ad83fee247b90e9cdc6d66ee88623a8c539ca8dd2212d16ce3456d6e1edf",
     "source_updated": "2024-01-08T22:19:58Z"
    },
    "Nepal-Earthquake-Nov-2023": {
-    "digest": "b01e05efc61e1aa742551d22701ef836c8ec35f0d6cff7125eec8475b9b09ece",
+    "digest": "82ed16e30395f80e9db2c69fa6bd7fff6844abc1e0bd11e489b4ee1678bca6e2",
     "source_updated": "2023-11-27T17:34:55Z"
    },
    "Nepal-Floods-Sept-2024": {
-    "digest": "ca78bb0f6ca35c3d193d7dce1952bf1143ea04e9e3401a6dc31bf3a8681fb76a",
+    "digest": "cc9f36cd96fabdb79cd981f1e6ecc1a67c9049e74a1beb836ae76adb84d7438d",
     "source_updated": "2024-10-10T00:40:18Z"
    },
    "New-Zealand-Flooding23": {
-    "digest": "78b7757345e600d60761f8b4c9b5c867c80877ebbea4a8f517f7c269f5b21506",
+    "digest": "067a73d8fd6ec85d200513aa3fa45be59c38b2d29c5b749a9ab9a1512d6bc2d5",
     "source_updated": "2023-09-28T20:49:43Z"
    },
    "Nigeria-Flooding-May-2025": {
-    "digest": "4711367c6e9f7bc4bad5628ee1ef9eb0a1968ec6453b58a2b967bf670636c84f",
+    "digest": "38eb7aff9eed544c298381759b77d0945b813cb72c6202b59f5cef98399c2fb0",
     "source_updated": "2025-06-05T15:59:51Z"
    },
    "Nigeria-Floods-Sept-2024": {
-    "digest": "dc26fe9412caf71e48ac1ad3cb86f640765c791d1b661eb66d56cf7df904579a",
+    "digest": "c7d25d3cadc6222fea195a1e18532b752896e5edd9b87a3c94547bbc8fcd2f42",
     "source_updated": "2024-10-09T16:56:45Z"
    },
    "PNG-Landslide-June24": {
-    "digest": "e81eb05d7d00fb8da69f5ae07d9e6d6c37aa0a17c8aeeb9a9569a3a24c8b3ef5",
+    "digest": "f9c851e5d9e2adbff8a7fcfc7b0ff9a5de57b9524635d148f39260a1c3bbef55",
     "source_updated": "2024-06-05T16:43:07Z"
    },
    "SmokeHouseCreek-Wildfires-Texas-Mar24": {
-    "digest": "8dd496c2f8b62cebdc04ee7421ee0a03704a085672cbc61db475f03592cf2dae",
+    "digest": "ed0521056217041fe6685ef7fb164f303c4604706976cd668193fdebea288830",
     "source_updated": "2025-01-15T00:34:07Z"
    },
    "Sudan-flooding-8-22-2022": {
-    "digest": "fb44774fc96f861169cd802667832a6de99b3f624ff7ef97dc6dc688c7ca450d",
+    "digest": "4874958672d72c6e7e0428e477ccc254824573e8377a5fa21a7ff8377acabe76",
     "source_updated": "2023-09-28T20:49:44Z"
    },
    "Texas-Flooding-July-2025": {
-    "digest": "02aaef4159def2e4d48d778f5d20c383efcb2c7d7324731fc3669e55824440e0",
+    "digest": "726259910cd4a9d68e59580f8bc2fc23de3a20dd328c0f43ef200f9728e55df7",
     "source_updated": "2025-10-30T18:04:26Z"
    },
    "Typhoon-Kalmaegi-Nov-2025": {
-    "digest": "d5129d62c4fcd755764ac16c5238e4ebab609caea241601a0a341690683d1b45",
+    "digest": "ad517a4c7c83176575bda69bcdca071f7ab1d511c97b2c5758835e8f9e507485",
     "source_updated": "2025-11-14T15:42:37Z"
    },
    "Vanuatu-Earthquake-Dec17": {
-    "digest": "8dc3e1342d1524f1217584b422d571c345d207359cb67ecae11cf2779dc1d022",
+    "digest": "b05ebd9fd5b3bff9f95a4d08134c068c0f5d80b8617c92bcc476b4bf8cddf842",
     "source_updated": "2024-12-22T05:07:38Z"
    },
    "WildFires-LosAngeles-Jan-2025": {
-    "digest": "f1bf9d657a611939c7b86b94fc422fb902bc510e595635fca3fd4d7cbe4c7e94",
+    "digest": "d5bc158574f8c122f6d34a73a61b7cf9984ac1cfcc5dec929c4044bf3fd0b00c",
     "source_updated": "2025-01-24T16:22:35Z"
    },
    "afghanistan-earthquake22": {
-    "digest": "b738733c110400780a7ab911e3036ae32493e4cf2436e748c0466b321eab74d7",
+    "digest": "c91e009db45d360edbe60a2bdc0d1faf2a4df6856fe416578b3fe1406c7a0625",
     "source_updated": "2023-09-28T20:49:45Z"
    },
    "cyclone-emnati22": {
-    "digest": "a6652d1de7846c572c5c3f06521b663f5628d563e39d361d8390b9f69bec87db",
+    "digest": "0cbcc4918e1f3e5c79cb0214921e9491b47158940d90dcd6bf00e9dde4933744",
     "source_updated": "2023-09-28T20:49:46Z"
    },
    "ghana-explosion22": {
-    "digest": "1f7fdf4afb9a9822284c5c36df0307a567f7103b00fd659148ae858f23527b68",
+    "digest": "b778f00dd47aaa2bd5971a45d6be59b0add0197b9a967b43b95ec72a938d4ae5",
     "source_updated": "2023-09-28T20:49:47Z"
    },
    "kentucky-flooding-7-29-2022": {
-    "digest": "3da9977decb8480030b3306c536d03ca3684772edd89c817b2bdeac0e810ad3b",
+    "digest": "a523b80c9c79b62a6f1fc1a14c3a33941c7af4c1d1c7c908196efee16f383a67",
     "source_updated": "2023-09-28T20:49:48Z"
    },
    "pakistan-flooding22": {
-    "digest": "1792b09f42efda6ea849001e23a5d6bdfcc9ae82709bcefb3de43bb0c30cd43e",
+    "digest": "ac8fb88418044f620a5775ed419116d960995fa08cb5ed104dbcd267e3a7dcd9",
     "source_updated": "2023-09-28T20:49:55Z"
    },
    "shovi-georgia-landslide-8Aug23": {
-    "digest": "180016444b9eb6d6a9e13e806e745e1e7db9ac53000a046f6cd59c174790b9eb",
+    "digest": "5b89b44cf1750c05861feb168cbbda835e725dcb605fcc2f1256f301ab773aa6",
     "source_updated": "2023-09-28T20:49:55Z"
    },
    "southafrica-flooding22": {
-    "digest": "59d4b0f774b3381960fd333a3f1549b89a21b59111059c8bb859bb53bec41a42",
+    "digest": "4583dd3592f3c724c29649bd227d9dda958285007b12e0d4e330ee639caf2a55",
     "source_updated": "2023-09-28T20:49:57Z"
    },
    "tonga-volcano21": {
-    "digest": "ad180c348b4a0340766e6dd335d39d901107a4537b0a531eaba6df20d9c8af84",
+    "digest": "87d9f063a431fd2481603e0da0800cc3eba55de0ab8035df7ee7705882013c16",
     "source_updated": "2023-09-28T20:49:58Z"
    },
    "volcano-indonesia21": {
-    "digest": "a9a43eba13a1c1349585bc52f181e16d5c6645ebabe4adf4fbc69c04a0b15a12",
+    "digest": "da010ed30b107b859f4c0617e28f4a2ae653c93442331cd7ac5515963ec6cbc2",
     "source_updated": "2023-09-28T20:49:59Z"
    },
    "yellowstone-flooding22": {
-    "digest": "d0316db7178a886fa9bb4c3a69307f24a7a1d7353f9415f21843a75c27ee8c62",
+    "digest": "94b450e2ee7fce4dece0796979d1718273a46c352ed4ad575c7fd57569983f3d",
     "source_updated": "2023-09-28T20:50:00Z"
    }
   },
   "vantor": {
    "Bordeaux-France-Wildfire-July-2026": {
-    "digest": "87bcdc63126c1d79b978b1195ee1a69578079e1bebfd43a01550c5128dd5e933",
+    "digest": "8359ed557c02b579e7ba03734d3f748c9b9fac2aeb02ad3856e196e90b8d185b",
     "source_updated": "2026-08-04T22:30:07Z"
    },
    "Colombia-Earthquake-Aug-2026": {
-    "digest": "9762036c7d95d870f4761e710724c83097e7f7e6cf9671df716391a7773e566e",
+    "digest": "34e98a8971302b427b291301ea92c459cd867bd5f82065c3ac9e462225e37251",
     "source_updated": "2026-09-13T20:07:35Z"
    },
    "DRC-Ebola-May-2026": {
-    "digest": "7439794b8e5e0fbeec318b4a805b3acccccd5b75d23d2a4cc40e865a24a2ee68",
+    "digest": "22adafdc8f7ff702bd37496963a2fba42fba33ebf106da267807aa41f728bcf2",
     "source_updated": "2026-12-04T16:18:28Z"
    },
    "Indonesia-Earthquakes-Aug-2026": {
-    "digest": "a701e8e20f5ca918216d0a090f8703c73947ddb5a05413977bc54841eb57ea4a",
+    "digest": "f8f49c9d704be1c3485dba881e512158ada72285a25574a783ada12a032c83ea",
     "source_updated": "2026-08-28T14:48:05Z"
    },
    "Marianas-Typhoon-Bavi-Jul-2026": {
-    "digest": "a1fcdc01a3508106d3118c74e82aae13b003db85c8ce4c6c3f5e503c7b5735b6",
+    "digest": "52676ac57dc6752a6f722ecb67ebebc47faa98966fe99378235660d8169970fe",
     "source_updated": "2026-07-03T19:15:48Z"
    },
    "Mexico-Hurricane-Simon-Oct-2026": {
-    "digest": "07996d04803323c8fb97931bae3092c9d623aa9e4b89aa701e86a9bab2c2a2ba",
+    "digest": "e1f69b2162f0b8e3295302cb7ec11af784e13852ed84db7a82886021cfb52d0c",
     "source_updated": "2026-10-24T21:25:36Z"
    },
    "Nepal-Flooding-Aug-2026": {
-    "digest": "4fef9d3e76df1253432b843d50c2ac2e8eb6dcc3bdbbdf7d528dfc2dde158e18",
+    "digest": "5d3076d5bac5b4c702fe777b1d9ddea3c4058b5508cd2176f6c4b189123089bc",
     "source_updated": "2026-09-22T21:15:01Z"
    },
    "Spain-Portugal-Flooding-Feb-2026": {
-    "digest": "bba4cfa3f27a9cf6f7e2c476e4412f57b228049d7ab4a72eab9d4ac935ab6518",
+    "digest": "b17147cd95e06e7304dc7903a8de3ca8a86a6d78b97b066a5710ad7c0967c901",
     "source_updated": "2026-03-02T17:23:41Z"
    },
    "Spokane-Washington-Wildfire-Aug-2026": {
-    "digest": "27367d9e03b5c35ed41bf9151e8ad225004d963c1abb8aac5b309b482f26311f",
+    "digest": "0f3254723d6cf04c1e97cf77709701ba9619ac8d4ecc265514f7659f6bcaadf0",
     "source_updated": "2026-08-08T21:56:11Z"
    },
    "Tibet-Earthquake-Oct-2026": {
-    "digest": "5d53977af7c4b3c35e8f048b80091166c1eed3eb7b7f6936c2bfe2f0a95906eb",
+    "digest": "b7b92c6b9a579badbfad5edf73cad2007c54a81b63071b8a387d1eb0e00b76e5",
     "source_updated": "2026-11-05T08:01:38Z"
    },
    "Typhoon-Gezani-Feb-2026": {
-    "digest": "3e2e5fb1e3b0047c5373ceae9696d207440af305f19e978b10dd245b374d01f1",
+    "digest": "cbe4ca3a8a16a151dc8fd9b33222e77035a9635d3d4343ca042846dd5ee1a9aa",
     "source_updated": "2026-02-27T22:45:07Z"
    },
    "Venezuela-Earthquake-Jun-2026": {
-    "digest": "049197b509e644a2201aa94588cda4fcdce45a5aa294485ac35f7abb15b2cae4",
+    "digest": "4c262c082df9100bece24c102fc3443009bb6d341052d5976ab6dffec93441dc",
     "source_updated": "2026-06-30T15:15:01Z"
    }
   }

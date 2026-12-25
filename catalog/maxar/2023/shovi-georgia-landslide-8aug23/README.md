@@ -12,7 +12,7 @@ This collection holds 18 STAC items from 3 satellite acquisitions, captured betw
 | `105001000A76A200` | 2017-06-27 | GE01 | 0.46-0.47 | 9 |
 | `104001008931FF00` | 2023-08-08 | WV03 | 0.38 | 5 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/shovi-georgia-landslide-8aug23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

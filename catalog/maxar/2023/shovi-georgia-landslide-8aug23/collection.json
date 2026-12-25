@@ -45,6 +45,7 @@
   "odp:program": "maxar",
   "odp:event_id": "shovi-georgia-landslide-8Aug23",
   "odp:non_commercial": true,
+  "odp:item_count": 18,
   "extent": {
     "spatial": {
       "bbox": [
@@ -65,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T16:26:32Z",
+  "updated": "2026-12-25T08:07:42Z",
   "summaries": {
     "platform": [
       "GE01",
@@ -88,6 +89,20 @@
       "file:size": 97748,
       "file:checksum": "1220062367270da86ed78f7344b00618d19afd8142aa70b363bb0b67574a3839f866"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of this event's scenes",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of all 18 items. tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2011-09-19T08:15:02Z",
+      "end_datetime": "2023-08-08T07:46:56Z",
+      "file:size": 3523936,
+      "file:checksum": "122052683817fe8c14bbafd62ccbcd3aaa4271fb2a7bdfbae1210172478e245d7b9a"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -96,8 +111,21 @@
       "roles": [
         "collection-mirror"
       ],
+      "file:size": 53179,
+      "file:checksum": "122060e07a5c5f665fe02fcbbd82eb69f116f987c79837c8234dab2b7689ed8c6eb5"
+    },
+    "version-2026-12-24": {
+      "href": "./versions/items-2026-12-24.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, version of 2026-12-24",
+      "description": "items.parquet as extracted on 2026-12-24, kept unchanged when a later sync replaced it.",
+      "roles": [
+        "archive",
+        "metadata"
+      ],
       "file:size": 47202,
-      "file:checksum": "12209beac605cef0516c20f02885bd9a4aa6fe30f1c16878c3a006938a5f95f6f427"
+      "file:checksum": "12209beac605cef0516c20f02885bd9a4aa6fe30f1c16878c3a006938a5f95f6f427",
+      "odp:source_updated": "2023-09-28T20:49:55Z"
     }
   },
   "links": [

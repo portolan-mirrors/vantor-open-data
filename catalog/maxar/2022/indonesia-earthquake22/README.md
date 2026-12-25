@@ -14,10 +14,10 @@ This collection holds 124 STAC items from 8 satellite acquisitions, captured bet
 | `10300100CB626A00` | 2022-01-04 | WV02 | 0.54-0.55 | 22 |
 | `105001002EA2FA00` | 2022-09-14 | GE01 | 0.52 | 12 |
 | `10300100DE5CCF00` | 2022-11-23 | WV02 | 0.79-0.80 | 18 |
-| `10300100DD6AE200` | 2022-11-28 | WV02 | 0.86-0.90 | 25 |
 | `10300100DE2DD700` | 2022-11-28 | WV02 | 0.50 | 13 |
+| `10300100DD6AE200` | 2022-11-28 | WV02 | 0.86-0.90 | 25 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/indonesia-earthquake22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

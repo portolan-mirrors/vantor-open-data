@@ -13,10 +13,10 @@ This collection holds 284 STAC items from 7 satellite acquisitions, captured bet
 | `10300100C2996600` | 2021-07-12 | WV02 | 0.56-0.59 | 45 |
 | `10300100CA7F9E00` | 2021-12-08 | WV02 | 0.56-0.57 | 31 |
 | `1050010028AC8900` | 2021-12-10 | GE01 | 0.63-0.66 | 38 |
-| `10300100CA894800` | 2021-12-11 | WV02 | 0.46-0.47 | 28 |
 | `10300100CA966300` | 2021-12-11 | WV02 | 0.47 | 28 |
+| `10300100CA894800` | 2021-12-11 | WV02 | 0.46-0.47 | 28 |
 
-Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`.
+Every item has `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2021/volcano-indonesia21/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

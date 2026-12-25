@@ -26,17 +26,17 @@ This collection holds 2,115 STAC items from 76 satellite acquisitions, captured 
 | `10300100DC08C900` | 2022-10-31 | WV02 | 0.57 | 9 |
 | `10300100DD62DB00` | 2022-12-16 | WV02 | 0.57-0.58 | 13 |
 | `10300100DF6BFE00` | 2022-12-22 | WV02 | 0.50-0.51 | 9 |
-| `10300100DF069700` | 2022-12-27 | WV02 | 0.50 | 4 |
 | `10300100E0287700` | 2022-12-27 | WV02 | 0.49-0.50 | 14 |
+| `10300100DF069700` | 2022-12-27 | WV02 | 0.50 | 4 |
 | `10300100DF1DB000` | 2023-01-02 | WV02 | 0.52-0.53 | 12 |
 | `10300100DFA9DD00` | 2023-01-02 | WV02 | 0.55 | 9 |
 | `104001008058CD00` | 2023-01-07 | WV03 | 0.37 | 7 |
 | `10300500D8F90C00` | 2023-01-18 | WV02 | 0.47 | 4 |
-| `10300100E1700300` | 2023-01-26 | WV02 | 0.65-0.66 | 9 |
+| `10300100E18A1000` | 2023-01-26 | WV02 | 0.58 | 10 |
 
 51 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `visual`. Not every item has `pan_analytic` (2,096 of 2,115), `ms_analytic` (2,090 of 2,115), `building-centroids` (19 of 2,115), `building-footprints` (19 of 2,115), `cloud-mask` (19 of 2,115), `cloud-mask-raster` (19 of 2,115), `cloud-shadow-mask` (19 of 2,115).
+Every item has `data-mask`, `visual`. Not every item has `pan_analytic` (2,096 of 2,115), `ms_analytic` (2,090 of 2,115). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/kahramanmaras-turkey-earthquake-23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

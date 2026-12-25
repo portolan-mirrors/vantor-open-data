@@ -45,6 +45,7 @@
   "odp:program": "vantor",
   "odp:event_id": "Venezuela-Earthquake-Jun-2026",
   "odp:non_commercial": true,
+  "odp:item_count": 48,
   "extent": {
     "spatial": {
       "bbox": [
@@ -65,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T16:26:32Z",
+  "updated": "2026-12-25T08:07:42Z",
   "summaries": {
     "platform": [
       "GE01",
@@ -99,6 +100,20 @@
       "file:size": 105740,
       "file:checksum": "12207d73b0bf63ee3b409fd721b405cfe8c02775a3d1ccfacda59e2125cec06ca112"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of this event's scenes",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of all 48 items. tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2025-11-03T12:56:33.749851Z",
+      "end_datetime": "2026-06-30T12:59:55.374598Z",
+      "file:size": 1180478,
+      "file:checksum": "1220e782056ba096ec6a773348e5a9dd430ea2f5f3dd8dd8ce9c39383984abe6763c"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -107,8 +122,21 @@
       "roles": [
         "collection-mirror"
       ],
+      "file:size": 144569,
+      "file:checksum": "12202837ad6f26a286f921e18fdd5c9363c512bb51ad3d8c7b0b5463c0d0e34e27e6"
+    },
+    "version-2026-12-24": {
+      "href": "./versions/items-2026-12-24.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, version of 2026-12-24",
+      "description": "items.parquet as extracted on 2026-12-24, kept unchanged when a later sync replaced it.",
+      "roles": [
+        "archive",
+        "metadata"
+      ],
       "file:size": 138700,
-      "file:checksum": "1220485a7de731139347c968a9363e01c23858313e1eb0efcd774a93e8fbb550a188"
+      "file:checksum": "1220485a7de731139347c968a9363e01c23858313e1eb0efcd774a93e8fbb550a188",
+      "odp:source_updated": "2026-06-30T15:15:01Z"
     }
   },
   "links": [
@@ -159,292 +187,94 @@
       "title": "Upstream STAC collection"
     },
     {
-      "rel": "item",
-      "href": "./B130001101BE2A00/B130001101BE2A00.json",
-      "type": "application/geo+json",
-      "title": "2025-11-03 LG03 B130001101BE2A00"
+      "rel": "child",
+      "href": "./groups/2025-11-03/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2025-11-03"
     },
     {
-      "rel": "item",
-      "href": "./B130001101BF9600/B130001101BF9600.json",
-      "type": "application/geo+json",
-      "title": "2025-11-04 LG03 B130001101BF9600"
+      "rel": "child",
+      "href": "./groups/2025-11-04/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2025-11-04"
     },
     {
-      "rel": "item",
-      "href": "./B110001100029010/B110001100029010.json",
-      "type": "application/geo+json",
-      "title": "2026-01-31 LG01 B110001100029010"
+      "rel": "child",
+      "href": "./groups/2026-01-31/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-01-31"
     },
     {
-      "rel": "item",
-      "href": "./B1400011000BDF10/B1400011000BDF10.json",
-      "type": "application/geo+json",
-      "title": "2026-02-09 LG04 B1400011000BDF10"
+      "rel": "child",
+      "href": "./groups/2026-02-09/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-02-09"
     },
     {
-      "rel": "item",
-      "href": "./B150001101008110/B150001101008110.json",
-      "type": "application/geo+json",
-      "title": "2026-03-19 LG05 B150001101008110"
+      "rel": "child",
+      "href": "./groups/2026-03-19/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-03-19"
     },
     {
-      "rel": "item",
-      "href": "./B160001100FD1910/B160001100FD1910.json",
-      "type": "application/geo+json",
-      "title": "2026-03-20 LG06 B160001100FD1910"
+      "rel": "child",
+      "href": "./groups/2026-03-20/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-03-20"
     },
     {
-      "rel": "item",
-      "href": "./B150001101015C10/B150001101015C10.json",
-      "type": "application/geo+json",
-      "title": "2026-03-20 LG05 B150001101015C10"
+      "rel": "child",
+      "href": "./groups/2026-03-21/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-03-21"
     },
     {
-      "rel": "item",
-      "href": "./B160001100FF4510/B160001100FF4510.json",
-      "type": "application/geo+json",
-      "title": "2026-03-21 LG06 B160001100FF4510"
+      "rel": "child",
+      "href": "./groups/2026-04-07/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-04-07"
     },
     {
-      "rel": "item",
-      "href": "./B120001100513B10/B120001100513B10.json",
-      "type": "application/geo+json",
-      "title": "2026-04-07 LG02 B120001100513B10"
+      "rel": "child",
+      "href": "./groups/2026-05-31/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-05-31"
     },
     {
-      "rel": "item",
-      "href": "./10400100B979DD00/10400100B979DD00.json",
-      "type": "application/geo+json",
-      "title": "2026-05-31 WV03 10400100B979DD00"
+      "rel": "child",
+      "href": "./groups/2026-06-25/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-06-25"
     },
     {
-      "rel": "item",
-      "href": "./B110001100BB2210/B110001100BB2210.json",
-      "type": "application/geo+json",
-      "title": "2026-06-25 LG01 B110001100BB2210"
+      "rel": "child",
+      "href": "./groups/2026-06-26/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-06-26"
     },
     {
-      "rel": "item",
-      "href": "./B110001100BB2310/B110001100BB2310.json",
-      "type": "application/geo+json",
-      "title": "2026-06-25 LG01 B110001100BB2310"
+      "rel": "child",
+      "href": "./groups/2026-06-27/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-06-27"
     },
     {
-      "rel": "item",
-      "href": "./B110001100BB2510/B110001100BB2510.json",
-      "type": "application/geo+json",
-      "title": "2026-06-25 LG01 B110001100BB2510"
+      "rel": "child",
+      "href": "./groups/2026-06-28/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-06-28"
     },
     {
-      "rel": "item",
-      "href": "./B16000110179D310/B16000110179D310.json",
-      "type": "application/geo+json",
-      "title": "2026-06-25 LG06 B16000110179D310"
+      "rel": "child",
+      "href": "./groups/2026-06-29/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-06-29"
     },
     {
-      "rel": "item",
-      "href": "./B16000110179D410/B16000110179D410.json",
-      "type": "application/geo+json",
-      "title": "2026-06-25 LG06 B16000110179D410"
-    },
-    {
-      "rel": "item",
-      "href": "./B040001100075610/B040001100075610.json",
-      "type": "application/geo+json",
-      "title": "2026-06-26 WV03 B040001100075610"
-    },
-    {
-      "rel": "item",
-      "href": "./B040001100075510/B040001100075510.json",
-      "type": "application/geo+json",
-      "title": "2026-06-26 WV03 B040001100075510"
-    },
-    {
-      "rel": "item",
-      "href": "./B040001100074D10/B040001100074D10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-26 WV03 B040001100074D10"
-    },
-    {
-      "rel": "item",
-      "href": "./B1600011017A8610/B1600011017A8610.json",
-      "type": "application/geo+json",
-      "title": "2026-06-26 LG06 B1600011017A8610"
-    },
-    {
-      "rel": "item",
-      "href": "./B15000110186C610/B15000110186C610.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 LG05 B15000110186C610"
-    },
-    {
-      "rel": "item",
-      "href": "./B15000110186C710/B15000110186C710.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 LG05 B15000110186C710"
-    },
-    {
-      "rel": "item",
-      "href": "./B15000110186C810/B15000110186C810.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 LG05 B15000110186C810"
-    },
-    {
-      "rel": "item",
-      "href": "./B0300011000DF210/B0300011000DF210.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 WV02 B0300011000DF210"
-    },
-    {
-      "rel": "item",
-      "href": "./B0300011000DF410/B0300011000DF410.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 WV02 B0300011000DF410"
-    },
-    {
-      "rel": "item",
-      "href": "./B0300011000DF510/B0300011000DF510.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 WV02 B0300011000DF510"
-    },
-    {
-      "rel": "item",
-      "href": "./B0300011000E1810/B0300011000E1810.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 WV02 B0300011000E1810"
-    },
-    {
-      "rel": "item",
-      "href": "./B0300011000DF610/B0300011000DF610.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 WV02 B0300011000DF610"
-    },
-    {
-      "rel": "item",
-      "href": "./B0300011000DFB10/B0300011000DFB10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 WV02 B0300011000DFB10"
-    },
-    {
-      "rel": "item",
-      "href": "./B0300011000DFC10/B0300011000DFC10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 WV02 B0300011000DFC10"
-    },
-    {
-      "rel": "item",
-      "href": "./B0300011000DFE10/B0300011000DFE10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 WV02 B0300011000DFE10"
-    },
-    {
-      "rel": "item",
-      "href": "./B050001100041D10/B050001100041D10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 GE01 B050001100041D10"
-    },
-    {
-      "rel": "item",
-      "href": "./B120001100BECE10/B120001100BECE10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 LG02 B120001100BECE10"
-    },
-    {
-      "rel": "item",
-      "href": "./B120001100BED010/B120001100BED010.json",
-      "type": "application/geo+json",
-      "title": "2026-06-27 LG02 B120001100BED010"
-    },
-    {
-      "rel": "item",
-      "href": "./B030001100114010/B030001100114010.json",
-      "type": "application/geo+json",
-      "title": "2026-06-28 WV02 B030001100114010"
-    },
-    {
-      "rel": "item",
-      "href": "./B150001101890A10/B150001101890A10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG05 B150001101890A10"
-    },
-    {
-      "rel": "item",
-      "href": "./B150001101890C10/B150001101890C10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG05 B150001101890C10"
-    },
-    {
-      "rel": "item",
-      "href": "./B150001101891610/B150001101891610.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG05 B150001101891610"
-    },
-    {
-      "rel": "item",
-      "href": "./B150001101890E10/B150001101890E10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG05 B150001101890E10"
-    },
-    {
-      "rel": "item",
-      "href": "./B150001101890B10/B150001101890B10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG05 B150001101890B10"
-    },
-    {
-      "rel": "item",
-      "href": "./B140001100B5C710/B140001100B5C710.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG04 B140001100B5C710"
-    },
-    {
-      "rel": "item",
-      "href": "./B140001100B5C810/B140001100B5C810.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG04 B140001100B5C810"
-    },
-    {
-      "rel": "item",
-      "href": "./B140001100B5CA10/B140001100B5CA10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG04 B140001100B5CA10"
-    },
-    {
-      "rel": "item",
-      "href": "./B05000110006BA10/B05000110006BA10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 GE01 B05000110006BA10"
-    },
-    {
-      "rel": "item",
-      "href": "./B05000110006BD10/B05000110006BD10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 GE01 B05000110006BD10"
-    },
-    {
-      "rel": "item",
-      "href": "./B1600011017D8B10/B1600011017D8B10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG06 B1600011017D8B10"
-    },
-    {
-      "rel": "item",
-      "href": "./B1600011017D8D10/B1600011017D8D10.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG06 B1600011017D8D10"
-    },
-    {
-      "rel": "item",
-      "href": "./B1600011017D9010/B1600011017D9010.json",
-      "type": "application/geo+json",
-      "title": "2026-06-29 LG06 B1600011017D9010"
-    },
-    {
-      "rel": "item",
-      "href": "./B1500011018A1110/B1500011018A1110.json",
-      "type": "application/geo+json",
-      "title": "2026-06-30 LG05 B1500011018A1110"
+      "rel": "child",
+      "href": "./groups/2026-06-30/catalog.json",
+      "type": "application/json",
+      "title": "Venezuela Earthquake Jun 2026, Vantor Open Data: 2026-06-30"
     }
   ],
   "odp:event_date": "2026-06-24T22:04:33Z",

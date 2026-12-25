@@ -12,14 +12,14 @@ This collection holds 185 STAC items from 10 satellite acquisitions, captured be
 | `10300100CA830A00` | 2021-12-16 | WV02 | 0.54-0.55 | 24 |
 | `1050010028C48D00` | 2021-12-16 | GE01 | 0.41-0.43 | 27 |
 | `10300100D42A5600` | 2022-06-18 | WV02 | 0.69-0.70 | 8 |
-| `10300100D5B58B00` | 2022-06-23 | WV02 | 0.71-0.73 | 23 |
 | `10300100D5BC3800` | 2022-06-23 | WV02 | 0.68-0.69 | 14 |
+| `10300100D5B58B00` | 2022-06-23 | WV02 | 0.71-0.73 | 23 |
 | `105001002D912700` | 2022-07-30 | GE01 | 0.70-0.72 | 11 |
 | `105001002DA58500` | 2022-08-03 | GE01 | 0.71-0.72 | 25 |
 | `105001002DAB2F00` | 2022-08-04 | GE01 | 0.45-0.46 | 15 |
 | `10300100D8629B00` | 2022-08-07 | WV02 | 0.81-0.83 | 14 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/kentucky-flooding-7-29-2022/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

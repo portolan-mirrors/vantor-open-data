@@ -15,7 +15,7 @@ This collection holds 794 STAC items from 6 satellite acquisitions, captured bet
 | `10500100289B7E00` | 2021-12-05 | GE01 | 0.50-0.51 | 174 |
 | `105001002A31C400` | 2022-02-28 | GE01 | 0.49-0.52 | 183 |
 
-Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `pan_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`.
+Every item has `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`, `data-mask`, `ms-saturation-mask`, `ms-saturation-mask-raster`, `ms_analytic`, `terrain-shadow-mask`, `terrain-shadow-mask-raster`, `visual`, `water-mask`, `water-mask-raster`. Not every item has `pan_analytic` (793 of 794). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/cyclone-emnati22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

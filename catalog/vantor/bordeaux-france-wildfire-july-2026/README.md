@@ -17,7 +17,7 @@ This collection holds 8 STAC items from 8 satellite acquisitions, captured betwe
 | `B160001101B0A210` | 2026-08-01 | LG06 | 0.42 | post |
 | `B150002101AF5610` | 2026-08-02 | LG05 | 0.38 | post |
 
-Every item has `thumbnail`, `visual`.
+Every item has `thumbnail`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/bordeaux-france-wildfire-july-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

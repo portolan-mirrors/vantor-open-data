@@ -14,7 +14,7 @@ This collection holds 206 STAC items from 5 satellite acquisitions, captured bet
 | `10300100E6747500` | 2023-05-22 | WV02 | 0.57-0.59 | 36 |
 | `10300110E84B5A00` | 2023-05-22 | WV02 | 0.52-0.56 | 49 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/bayofbengal-cyclone-mocha-may-23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

@@ -36,7 +36,7 @@ This collection holds 4,207 STAC items from 89 satellite acquisitions, captured 
 
 64 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (3,493 of 4,207).
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (3,493 of 4,207). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/hurricane-ian-9-26-2022/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

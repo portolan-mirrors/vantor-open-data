@@ -26,13 +26,13 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 | `10300100DC08C900` | 2022-10-31 | WV02 | 0.57 | 9 |
 | `10300100DD62DB00` | 2022-12-16 | WV02 | 0.57-0.58 | 13 |
 | `10300100DF6BFE00` | 2022-12-22 | WV02 | 0.50-0.51 | 9 |
-| `10300100DF069700` | 2022-12-27 | WV02 | 0.50 | 4 |
 | `10300100E0287700` | 2022-12-27 | WV02 | 0.49-0.50 | 14 |
+| `10300100DF069700` | 2022-12-27 | WV02 | 0.50 | 4 |
 | `10300100DF1DB000` | 2023-01-02 | WV02 | 0.52-0.53 | 12 |
 | `10300100DFA9DD00` | 2023-01-02 | WV02 | 0.55 | 9 |
 | `104001008058CD00` | 2023-01-07 | WV03 | 0.37 | 7 |
 | `10300500D8F90C00` | 2023-01-18 | WV02 | 0.47 | 4 |
-| `10300100E1700300` | 2023-01-26 | WV02 | 0.65-0.66 | 9 |
+| `10300100E18A1000` | 2023-01-26 | WV02 | 0.58 | 10 |
 
 51 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
@@ -51,5 +51,6 @@ The newest listed scene's COG, to open as the program guide shows:
 
 ## Particular to this event
 
-- Check the asset key before you request it: `pan_analytic`, `ms_analytic`, `building-centroids`, `building-footprints`, `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask` is missing from some items.
+- Check the asset key before you request it: `pan_analytic`, `ms_analytic` is missing from some items.
 - Acquisitions span 2021 to 2023: filter on `datetime` to separate pre-event from post-event imagery.
+- 19 items name upstream assets the bucket does not hold (`building-centroids`, `building-footprints`, `cloud-mask`, `cloud-mask-raster`, `cloud-shadow-mask`). Those hrefs answer 404, so the mirror drops them and lists their keys in `odp:missing_assets`.

@@ -13,30 +13,30 @@ This collection holds 27 STAC items from 27 satellite acquisitions, captured bet
 | `B110001102C59B00` | 2025-11-23 | LG01 | 0.37 | pre |
 | `B16000110143CE00` | 2025-11-27 | LG06 | 0.37 | pre |
 | `10400100B24B2600` | 2026-01-26 | WV03 | 0.32 | pre |
-| `10400100B3851600` | 2026-01-26 | WV03 | 0.32 | pre |
 | `10400100B394EB00` | 2026-01-26 | WV03 | 0.31 | pre |
+| `10400100B3851600` | 2026-01-26 | WV03 | 0.32 | pre |
 | `B120001103163E00` | 2026-01-29 | LG02 | 0.35 | pre |
-| `10400100B28D7200` | 2026-02-27 | WV03 | 0.37 | post |
 | `10400100B5961400` | 2026-02-27 | WV03 | 0.32 | post |
+| `10400100B28D7200` | 2026-02-27 | WV03 | 0.37 | post |
 | `B12000110021E310` | 2026-02-27 | LG02 | 0.37 | post |
 | `B1100011002E4A10` | 2026-03-09 | LG01 | 0.37 | post |
-| `10400100B4483A00` | 2026-03-29 | WV03 | 0.34 | pre |
 | `10400100B7045B00` | 2026-03-29 | WV03 | 0.37 | pre |
+| `10400100B4483A00` | 2026-03-29 | WV03 | 0.34 | pre |
 | `10300101253EF900` | 2026-04-13 | WV02 | 0.50 | pre |
 | `B130001100551B10` | 2026-04-13 | LG03 | 0.35 | pre |
 | `B1500011013FC910` | 2026-05-06 | LG05 | 0.37 | pre |
 | `B1400011008A0910` | 2026-05-22 | LG04 | 0.36 | pre |
 | `B1100011008C4C10` | 2026-05-25 | LG01 | 0.35 | pre |
-| `1030010129740200` | 2026-05-26 | WV02 | 0.51 | pre |
 | `1030010129A7DF00` | 2026-05-26 | WV02 | 0.57 | pre |
 | `1030010129B21800` | 2026-05-26 | WV02 | 0.54 | pre |
+| `1030010129740200` | 2026-05-26 | WV02 | 0.51 | pre |
 | `B120001100A11810` | 2026-06-08 | LG02 | 0.37 | post |
 | `B140001100FEB610` | 2026-08-25 | LG04 | 0.35 | post |
 | `B1100011011C1410` | 2026-09-01 | LG01 | 0.34 | post |
 
 2 more acquisitions are in `items.parquet` (one row each).
 
-Every item has `thumbnail`, `visual`.
+Every item has `thumbnail`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/drc-ebola-may-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

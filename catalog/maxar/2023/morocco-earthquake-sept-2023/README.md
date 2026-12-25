@@ -13,8 +13,8 @@ This collection holds 8,724 STAC items from 238 satellite acquisitions, captured
 | `103001000DA1E700` | 2011-08-26 | WV02 | 0.47-0.50 | 40 |
 | `103001001A7CAE00` | 2012-08-29 | WV02 | 0.48 | 43 |
 | `10300100295F5E00` | 2013-11-12 | WV02 | 0.47-0.48 | 120 |
-| `103001003B299500` | 2014-12-16 | WV02 | 0.47-0.48 | 104 |
 | `103001003B745200` | 2014-12-16 | WV02 | 0.47-0.48 | 111 |
+| `103001003B299500` | 2014-12-16 | WV02 | 0.47-0.48 | 104 |
 | `1040010006B2B200` | 2015-01-08 | WV03 | 0.31-0.32 | 93 |
 | `1050410012230300` | 2015-02-01 | GE01 | 0.47-0.49 | 16 |
 | `1030010053894200` | 2016-04-17 | WV02 | 0.47-0.48 | 74 |
@@ -29,14 +29,14 @@ This collection holds 8,724 STAC items from 238 satellite acquisitions, captured
 | `10400100406FA800` | 2018-07-23 | WV03 | 0.33-0.34 | 66 |
 | `1040010040D30400` | 2018-07-23 | WV03 | 0.34-0.39 | 71 |
 | `104001003FAD9700` | 2018-07-29 | WV03 | 0.36 | 65 |
-| `103001008244DA00` | 2018-08-09 | WV02 | 0.47-0.48 | 91 |
 | `1030010083A10700` | 2018-08-09 | WV02 | 0.48-0.49 | 96 |
+| `103001008244DA00` | 2018-08-09 | WV02 | 0.47-0.48 | 91 |
 | `10400100405FEB00` | 2018-08-17 | WV03 | 0.34 | 96 |
 | `69ba0f63-4e24-41b8-bdac-7de80adc868c-inv` | 2018-08-20 | WV04 | 0.39-0.40 | 35 |
 
 213 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/morocco-earthquake-sept-2023/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

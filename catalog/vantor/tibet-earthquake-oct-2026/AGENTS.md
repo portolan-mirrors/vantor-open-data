@@ -9,8 +9,8 @@ The item model, CRS rules and quirks shared by every Vantor event are in
 | Acquisition | Date | Satellite | GSD (m) | Phase |
 |---|---|---|---|---|
 | `B150001102071810` | 2026-10-07 | LG05 | 0.46 | pre |
-| `B040001101034010` | 2026-10-28 | WV03 | 0.31 | post |
 | `B13000110169DA10` | 2026-10-28 | LG03 | 0.62 | post |
+| `B040001101034010` | 2026-10-28 | WV03 | 0.31 | post |
 | `B1600011028DCE10` | 2026-10-30 | LG06 | 0.43 | post |
 | `B160001102901710` | 2026-11-01 | LG06 | 0.37 | post |
 | `B110001101732410` | 2026-11-05 | LG01 | 0.41 | post |

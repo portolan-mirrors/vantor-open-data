@@ -8,13 +8,13 @@ This collection holds 123 STAC items from 5 satellite acquisitions, captured bet
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `10300100EB592000` | 2023-08-09 | WV02 | 0.73-0.75 | 37 |
 | `10503F0006FE4B00` | 2023-08-09 | GE01 | 0.74-0.76 | 44 |
-| `10300100EB15FF00` | 2023-08-12 | WV02 | 0.52-0.53 | 14 |
+| `10300100EB592000` | 2023-08-09 | WV02 | 0.73-0.75 | 37 |
 | `10300100EC8B7900` | 2023-08-12 | WV02 | 0.54 | 12 |
+| `10300100EB15FF00` | 2023-08-12 | WV02 | 0.52-0.53 | 14 |
 | `105001003590C300` | 2023-08-12 | GE01 | 0.49-0.51 | 16 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2023/maui-hawaii-fires-aug-23/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

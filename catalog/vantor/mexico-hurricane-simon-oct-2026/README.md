@@ -8,35 +8,35 @@ This collection holds 31 STAC items from 31 satellite acquisitions, captured bet
 
 | Acquisition | Date | Satellite | GSD (m) | Phase |
 |---|---|---|---|---|
-| `B1100011014C9310` | 2026-10-10 | LG01 | 0.40 | post |
-| `B130001101414210` | 2026-10-10 | LG03 | 0.38 | post |
 | `B130001101414710` | 2026-10-10 | LG03 | 0.50 | post |
+| `B130001101414210` | 2026-10-10 | LG03 | 0.38 | post |
+| `B1100011014C9310` | 2026-10-10 | LG01 | 0.40 | post |
 | `B030001101503B10` | 2026-10-12 | WV02 | 0.52 | post |
 | `B030001101503C10` | 2026-10-12 | WV02 | 0.82 | post |
 | `B0500011009C4110` | 2026-10-13 | GE01 | 0.74 | post |
-| `B120001101505310` | 2026-10-13 | LG02 | 0.40 | post |
 | `B120001101505410` | 2026-10-13 | LG02 | 0.62 | post |
+| `B120001101505310` | 2026-10-13 | LG02 | 0.40 | post |
 | `B120001101505510` | 2026-10-13 | LG02 | 0.50 | post |
 | `B120001101505610` | 2026-10-13 | LG02 | 0.60 | post |
-| `B120001101516210` | 2026-10-14 | LG02 | 0.45 | post |
 | `B120001101516310` | 2026-10-14 | LG02 | 0.38 | post |
+| `B120001101516210` | 2026-10-14 | LG02 | 0.45 | post |
 | `B130001101475110` | 2026-10-14 | LG03 | 0.34 | post |
 | `B130001101475210` | 2026-10-14 | LG03 | 0.34 | post |
 | `B130001101475310` | 2026-10-14 | LG03 | 0.34 | post |
 | `B130001101475410` | 2026-10-14 | LG03 | 0.34 | post |
+| `B150001102120110` | 2026-10-15 | LG05 | 0.56 | post |
 | `B030001101583910` | 2026-10-15 | WV02 | 0.73 | post |
 | `B040001100DEDE10` | 2026-10-15 | WV03 | 0.32 | post |
 | `B13000110148A310` | 2026-10-15 | LG03 | 0.50 | post |
-| `B150001102120110` | 2026-10-15 | LG05 | 0.56 | post |
+| `B150001102133110` | 2026-10-16 | LG05 | 0.39 | post |
 | `B040001100E0ED10` | 2026-10-16 | WV03 | 0.36 | post |
 | `B040001100E0F910` | 2026-10-16 | WV03 | 0.54 | post |
-| `B150001102133110` | 2026-10-16 | LG05 | 0.39 | post |
 | `B12000110156B210` | 2026-10-19 | LG02 | 0.39 | post |
 | `B140001101427C10` | 2026-10-19 | LG04 | 0.35 | post |
 
 6 more acquisitions are in `items.parquet` (one row each).
 
-Every item has `thumbnail`, `visual`.
+Every item has `thumbnail`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/mexico-hurricane-simon-oct-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

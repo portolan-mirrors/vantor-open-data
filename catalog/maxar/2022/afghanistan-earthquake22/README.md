@@ -8,23 +8,23 @@ This collection holds 395 STAC items from 15 satellite acquisitions, captured be
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `10300100BFCFAF00` | 2021-06-09 | WV02 | 0.51-0.54 | 40 |
-| `10300100C028B900` | 2021-06-09 | WV02 | 0.47 | 50 |
-| `10300100C04CC000` | 2021-06-09 | WV02 | 0.56-0.57 | 40 |
 | `10300100C0C06900` | 2021-06-09 | WV02 | 0.53-0.54 | 18 |
+| `10300100C028B900` | 2021-06-09 | WV02 | 0.47 | 50 |
+| `10300100BFCFAF00` | 2021-06-09 | WV02 | 0.51-0.54 | 40 |
+| `10300100C04CC000` | 2021-06-09 | WV02 | 0.56-0.57 | 40 |
 | `10300100C084CC00` | 2021-06-14 | WV02 | 0.57-0.59 | 50 |
 | `105001002998D400` | 2022-01-31 | GE01 | 0.42 | 9 |
 | `10400100737B8400` | 2022-02-04 | WV03 | 0.38-0.39 | 16 |
+| `1040010077B01400` | 2022-06-23 | WV03 | 0.39 | 21 |
 | `1040010077468F00` | 2022-06-23 | WV03 | 0.36-0.38 | 20 |
 | `10400100777CAA00` | 2022-06-23 | WV03 | 0.35 | 20 |
-| `1040010077B01400` | 2022-06-23 | WV03 | 0.39 | 21 |
 | `10400100779DDF00` | 2022-06-24 | WV03 | 0.55-0.57 | 42 |
 | `105001002CB61600` | 2022-06-25 | GE01 | 0.56-0.59 | 21 |
 | `105001002CB9D600` | 2022-06-26 | GE01 | 0.49-0.50 | 12 |
-| `10300100D4928800` | 2022-06-27 | WV02 | 0.51-0.52 | 20 |
 | `10300100D5B4AB00` | 2022-06-27 | WV02 | 0.49-0.50 | 16 |
+| `10300100D4928800` | 2022-06-27 | WV02 | 0.51-0.52 | 20 |
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`.
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2022/afghanistan-earthquake22/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

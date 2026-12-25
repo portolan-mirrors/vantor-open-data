@@ -11,32 +11,32 @@ This collection holds 48 STAC items from 48 satellite acquisitions, captured bet
 | `103001011748BA00` | 2025-08-11 | WV02 | 0.63 | pre |
 | `103001012628F900` | 2026-04-12 | WV02 | 0.49 | pre |
 | `10400100B90B7700` | 2026-06-01 | WV03 | 0.37 | pre |
-| `10300101297FF100` | 2026-06-05 | WV02 | 0.55 | pre |
 | `1030010129CB7B00` | 2026-06-05 | WV02 | 0.50 | pre |
+| `10300101297FF100` | 2026-06-05 | WV02 | 0.55 | pre |
 | `B1100011009D1610` | 2026-06-06 | LG01 | 0.37 | pre |
 | `B140001100F3E110` | 2026-08-18 | LG04 | 0.59 | post |
 | `B1200011010AC310` | 2026-08-19 | LG02 | 0.57 | post |
 | `B1100011010C7E10` | 2026-08-21 | LG01 | 0.36 | post |
-| `B1100011010C9710` | 2026-08-21 | LG01 | 0.35 | post |
 | `B150001101CDA510` | 2026-08-21 | LG05 | 0.36 | post |
 | `B150001101CDBF10` | 2026-08-21 | LG05 | 0.34 | post |
+| `B1100011010C9710` | 2026-08-21 | LG01 | 0.35 | post |
+| `B0400011007EEC10` | 2026-08-22 | WV03 | 0.34 | post |
+| `B0400011007EED10` | 2026-08-22 | WV03 | 0.32 | post |
+| `B140001100F9B410` | 2026-08-22 | LG04 | 0.35 | post |
 | `B030001100BE1D10` | 2026-08-22 | WV02 | 0.51 | post |
 | `B030001100BE1F10` | 2026-08-22 | WV02 | 0.54 | post |
 | `B030001100BE2210` | 2026-08-22 | WV02 | 0.51 | post |
-| `B0400011007EEC10` | 2026-08-22 | WV03 | 0.34 | post |
-| `B0400011007EED10` | 2026-08-22 | WV03 | 0.32 | post |
-| `B13000110106A510` | 2026-08-22 | LG03 | 0.36 | post |
 | `B13000110106DF10` | 2026-08-22 | LG03 | 0.36 | post |
-| `B140001100F9B410` | 2026-08-22 | LG04 | 0.35 | post |
+| `B13000110106A510` | 2026-08-22 | LG03 | 0.36 | post |
+| `B140001100FB4410` | 2026-08-23 | LG04 | 0.36 | post |
 | `B04000110080F510` | 2026-08-23 | WV03 | 0.33 | post |
 | `B130001101088010` | 2026-08-23 | LG03 | 0.33 | post |
 | `B130001101088310` | 2026-08-23 | LG03 | 0.36 | post |
-| `B140001100FB4410` | 2026-08-23 | LG04 | 0.36 | post |
-| `B050001100601110` | 2026-08-24 | GE01 | 0.61 | post |
+| `B12000110111CF10` | 2026-08-24 | LG02 | 0.35 | post |
 
 23 more acquisitions are in `items.parquet` (one row each).
 
-Every item has `thumbnail`, `visual`.
+Every item has `thumbnail`, `visual`. The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/vantor/indonesia-earthquakes-aug-2026/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

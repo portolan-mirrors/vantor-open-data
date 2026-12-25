@@ -45,6 +45,7 @@
   "odp:program": "maxar",
   "odp:event_id": "Nigeria-Floods-Sept-2024",
   "odp:non_commercial": true,
+  "odp:item_count": 18,
   "extent": {
     "spatial": {
       "bbox": [
@@ -65,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T16:26:32Z",
+  "updated": "2026-12-25T08:07:42Z",
   "summaries": {
     "platform": [
       "GE01",
@@ -88,6 +89,20 @@
       "file:size": 128811,
       "file:checksum": "122059498ceb67ff51dee61c2d46d8fb8d3201adbb6a79d80f59852f646a10360926"
     },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Overview mosaic of this event's scenes",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of all 18 items. tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2024-01-12T09:33:15Z",
+      "end_datetime": "2024-03-25T09:39:24Z",
+      "file:size": 7502854,
+      "file:checksum": "1220103ed6eb56c4057490ba4be87e4f391a0b69566ab08ec57c236cdec182887ab9"
+    },
     "items": {
       "href": "./items.parquet",
       "type": "application/vnd.apache.parquet",
@@ -96,8 +111,21 @@
       "roles": [
         "collection-mirror"
       ],
+      "file:size": 52913,
+      "file:checksum": "122023ead640b2c64b763d33024e58d233b549a844707834e888b322bcd73d412915"
+    },
+    "version-2026-12-24": {
+      "href": "./versions/items-2026-12-24.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index, version of 2026-12-24",
+      "description": "items.parquet as extracted on 2026-12-24, kept unchanged when a later sync replaced it.",
+      "roles": [
+        "archive",
+        "metadata"
+      ],
       "file:size": 45827,
-      "file:checksum": "1220fbbadb05717e5ffb3db0c2c8d21fd8b9bf45c96f3629ec63d7650c7715da2c42"
+      "file:checksum": "1220fbbadb05717e5ffb3db0c2c8d21fd8b9bf45c96f3629ec63d7650c7715da2c42",
+      "odp:source_updated": "2024-10-09T16:56:45Z"
     }
   },
   "links": [

@@ -8,9 +8,9 @@ The item model, CRS rules and quirks shared by every Maxar event are in
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `103001011F2FA700` | 2025-12-01 | WV02 | 0.58-0.59 | 22 |
 | `103001011FD12B00` | 2025-12-01 | WV02 | 0.55-0.56 | 20 |
 | `103001012040AF00` | 2025-12-01 | WV02 | 0.54-0.55 | 65 |
+| `103001011F2FA700` | 2025-12-01 | WV02 | 0.58-0.59 | 22 |
 | `10400100B1BC5C00` | 2025-12-01 | WV03 | 0.37 | 20 |
 
 ## Scenes over a point

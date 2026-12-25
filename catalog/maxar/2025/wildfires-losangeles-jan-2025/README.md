@@ -8,17 +8,17 @@ This collection holds 525 STAC items from 40 satellite acquisitions, captured be
 
 | Acquisition | Date | Satellite | GSD (m) | Items |
 |---|---|---|---|---|
-| `103001010A705C00` | 2024-12-14 | WV02 | 0.58-0.59 | 12 |
 | `104001009F982A00` | 2024-12-14 | WV03 | 0.36 | 7 |
-| `10400100A0AEFE00` | 2024-12-14 | WV03 | 0.32 | 4 |
 | `10400100A1989500` | 2024-12-14 | WV03 | 0.33-0.34 | 8 |
-| `10400100A0BD9A00` | 2024-12-21 | WV03 | 0.38 | 2 |
+| `10400100A0AEFE00` | 2024-12-14 | WV03 | 0.32 | 4 |
+| `103001010A705C00` | 2024-12-14 | WV02 | 0.58-0.59 | 12 |
 | `10400100A17B5900` | 2024-12-21 | WV03 | 0.34-0.35 | 17 |
+| `10400100A0BD9A00` | 2024-12-21 | WV03 | 0.38 | 2 |
 | `105001003FC45900` | 2024-12-25 | GE01 | 0.47 | 5 |
 | `10400100A1028F00` | 2024-12-26 | WV03 | 0.37 | 3 |
 | `10400100A17E8600` | 2025-01-01 | WV03 | 0.36 | 9 |
-| `104001009C64B300` | 2025-01-08 | WV03 | 0.33 | 3 |
 | `10400100A1349500` | 2025-01-08 | WV03 | 0.34 | 2 |
+| `104001009C64B300` | 2025-01-08 | WV03 | 0.33 | 3 |
 | `10400100A24E1900` | 2025-01-08 | WV03 | 0.36 | 2 |
 | `104001009F2ED400` | 2025-01-09 | WV03 | 0.39 | 2 |
 | `10400100A069A700` | 2025-01-09 | WV03 | 0.37-0.38 | 22 |
@@ -36,7 +36,7 @@ This collection holds 525 STAC items from 40 satellite acquisitions, captured be
 
 15 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (32 of 525), `cloud-mask-raster` (32 of 525), `cloud-shadow-mask` (32 of 525), `healthy-vegetation-mask` (32 of 525), `healthy-vegetation-mask-raster` (32 of 525), `ms-saturation-mask` (32 of 525), `ms-saturation-mask-raster` (32 of 525), `pan-flare-mask` (32 of 525), `pan-flare-mask-raster` (32 of 525), `terrain-shadow-mask` (32 of 525), `terrain-shadow-mask-raster` (32 of 525), `water-mask` (32 of 525), `water-mask-raster` (32 of 525).
+Every item has `data-mask`, `ms_analytic`, `pan_analytic`, `visual`. Not every item has `cloud-mask` (32 of 525), `cloud-mask-raster` (32 of 525), `cloud-shadow-mask` (32 of 525), `healthy-vegetation-mask` (32 of 525), `healthy-vegetation-mask-raster` (32 of 525), `ms-saturation-mask` (32 of 525), `ms-saturation-mask-raster` (32 of 525), `pan-flare-mask` (32 of 525), `pan-flare-mask-raster` (32 of 525), `terrain-shadow-mask` (32 of 525), `terrain-shadow-mask-raster` (32 of 525), `water-mask` (32 of 525), `water-mask-raster` (32 of 525). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/wildfires-losangeles-jan-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

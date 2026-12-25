@@ -31,12 +31,12 @@ This collection holds 200 STAC items from 29 satellite acquisitions, captured be
 | `10400100A4699C00` | 2025-03-30 | WV03 | 0.37 | 4 |
 | `10300101108FC600` | 2025-03-31 | WV02 | 0.49-0.50 | 10 |
 | `1030010110C88400` | 2025-03-31 | WV02 | 0.48 | 6 |
-| `103001011008D900` | 2025-04-03 | WV02 | 0.49 | 8 |
 | `1030010110B24A00` | 2025-04-03 | WV02 | 0.48-0.49 | 14 |
+| `103001011008D900` | 2025-04-03 | WV02 | 0.49 | 8 |
 
 4 more acquisitions are in `items.parquet` (group by `catalog_id`).
 
-Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (166 of 200).
+Every item has `data-mask`, `pan_analytic`, `visual`. Not every item has `ms_analytic` (166 of 200). The collection asset `overview` mosaics the scenes into one small COG, newest on top.
 Every item is a row of [`items.parquet`](https://data.source.coop/portolan-mirrors/vantor-open-data/maxar/2025/earthquake-myanmar-march-2025/items.parquet); [AGENTS.md](AGENTS.md) has queries.
 
 ## License and source

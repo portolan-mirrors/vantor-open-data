@@ -128,10 +128,18 @@ archives the outgoing `items.parquet` before replacing it.
 PY=~/.local/share/uv/tools/portolan-cli/bin/python   # or the venv of Build
 git pull    # the working tree must be level with main
 RUN=../work/sync-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$RUN"   # a fresh directory per run
-eval "$(~/.cargo/bin/source-coop creds --format env)"
-env -u AWS_PROFILE $PY tools/sync.py --publish --config catalog.publish.gateway.yaml \
+printf '[default]\ncredential_process = %s creds\n' ~/.cargo/bin/source-coop > ../work/aws-config
+env -u AWS_PROFILE -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN \
+  AWS_CONFIG_FILE=$PWD/../work/aws-config AWS_SHARED_CREDENTIALS_FILE=/dev/null \
+  $PY tools/sync.py --publish --config catalog.publish.gateway.yaml \
   --snapshot "$RUN/upstream" --summary "$RUN/summary.json"
 ```
+
+Use the `credential_process` profile, not `source-coop creds --format env`:
+the exported credentials expire after an hour, and a forced sync rebuilds
+for about an hour before it takes the lock, so it fails there with
+`ExpiredToken` (uploading nothing). boto3 refreshes credentials from
+`credential_process` as they expire.
 
 That rebuilds what changed upstream. To rebuild everything on purpose, add
 `--force`; to rebuild some events, add `--events A,B`. Run one of these, not

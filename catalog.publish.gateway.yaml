@@ -1,8 +1,10 @@
-# Local publishing through the Source Cooperative gateway, with credentials
-# from `eval "$(source-coop creds --format env)"`. Same objects as
-# catalog.publish.yaml; the gateway names the account as the bucket.
+# Local publishing through the Source Cooperative gateway, with refreshing
+# credentials from a `credential_process = source-coop creds` profile: see
+# "Publishing" in AGENTS.md for the $SC prefix every manual command takes.
+# Same objects as catalog.publish.yaml; the gateway names the account as
+# the bucket.
 #
-#   env -u AWS_PROFILE python3 tools/publish.py --config catalog.publish.gateway.yaml
+#   $SC $PY tools/sync.py --publish --config catalog.publish.gateway.yaml ...
 write_prefix: s3://portolan-mirrors/vantor-open-data
 public_base: https://data.source.coop/portolan-mirrors/vantor-open-data
 endpoint_url: https://data.source.coop

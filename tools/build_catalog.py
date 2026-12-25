@@ -829,9 +829,15 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
     made = overview_tags(overview) if overview.exists() and not single else None
     if made:
         n_used, n_items = int(made["ODP_SCENES"]), int(made["ODP_ITEMS"])
+        no_cog = sum(1 for i in items if "visual" not in i["assets"])
+        why = []
+        if no_cog:
+            why.append(f"{no_cog:,} have no visual COG in the bucket")
+        if n_items - n_used - no_cog > 0:
+            why.append(f"{n_items - n_used - no_cog:,} cover too little of any mosaic pixel to show "
+                       "at its resolution, and are in the items")
         which = (f"all {n_items:,} items" if n_used == n_items else
-                 f"{n_used:,} of the {n_items:,} items (the others have no visual COG in the "
-                 "bucket, or none over the event extent)")
+                 f"{n_used:,} of the {n_items:,} items (of the others, {'; '.join(why)})")
         assets["overview"] = {
             "href": "./overview.tif",
             "type": "image/tiff; application=geotiff; profile=cloud-optimized",

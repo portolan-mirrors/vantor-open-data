@@ -128,18 +128,23 @@ archives the outgoing `items.parquet` before replacing it.
 PY=~/.local/share/uv/tools/portolan-cli/bin/python   # or the venv of Build
 git pull    # the working tree must be level with main
 RUN=../work/sync-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$RUN"   # a fresh directory per run
+# Source Cooperative credentials, for every manual gateway command below
 printf '[default]\ncredential_process = %s creds\n' ~/.cargo/bin/source-coop > ../work/aws-config
-env -u AWS_PROFILE -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN \
-  AWS_CONFIG_FILE=$PWD/../work/aws-config AWS_SHARED_CREDENTIALS_FILE=/dev/null \
-  $PY tools/sync.py --publish --config catalog.publish.gateway.yaml \
+SC="env -u AWS_PROFILE -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN
+    AWS_CONFIG_FILE=$(realpath ../work/aws-config) AWS_SHARED_CREDENTIALS_FILE=/dev/null"
+$SC $PY tools/sync.py --publish --config catalog.publish.gateway.yaml \
   --snapshot "$RUN/upstream" --summary "$RUN/summary.json"
 ```
 
-Use the `credential_process` profile, not `source-coop creds --format env`:
-the exported credentials expire after an hour, and a forced sync rebuilds
-for about an hour before it takes the lock, so it fails there with
-`ExpiredToken` (uploading nothing). boto3 refreshes credentials from
-`credential_process` as they expire.
+Prefix every manual `tools/sync.py` and `tools/publish.py` command that
+uses `catalog.publish.gateway.yaml`, the first publication included, with
+`$SC` (the checkout path must have no spaces). It points boto3 at a
+`credential_process` profile alone, so neither a stale export nor a default
+profile in `~/.aws` is used. Do not use `source-coop creds --format env`:
+those credentials expire after an hour, and a forced sync rebuilds for
+about an hour before it takes the lock, so it fails there with
+`ExpiredToken` (uploading nothing). boto3 refreshes `credential_process`
+credentials as they expire.
 
 That rebuilds what changed upstream. To rebuild everything on purpose, add
 `--force`; to rebuild some events, add `--events A,B`. Run one of these, not
@@ -177,8 +182,8 @@ one.
 
 ```bash
 mkdir -p ../work && printf 'README.md\n' > ../work/only.txt   # list only the files you edited
-env -u AWS_PROFILE $PY tools/publish.py --config catalog.publish.gateway.yaml \
-  --only-from ../work/only.txt --confirm
+$SC $PY tools/publish.py --config catalog.publish.gateway.yaml \
+  --only-from ../work/only.txt --confirm     # $SC as set above
 ```
 
 The root `catalog.json` carries the sync time. Before you publish an edit to
@@ -191,7 +196,7 @@ collections: commit it, then rebuild those events with `tools/sync.py
 --publish --events <upstream ids>`. That run also takes any other event that
 changed upstream.
 
-A bare `tools/publish.py --config catalog.publish.gateway.yaml --confirm`
+A bare `$SC $PY tools/publish.py --config catalog.publish.gateway.yaml --confirm`
 is for the first publication only.
 
 Every publisher takes the bucket's writer lock, `.locks/publish.json` under

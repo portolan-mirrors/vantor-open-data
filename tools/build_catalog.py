@@ -831,11 +831,13 @@ def build_collection(ev: dict, snap: Path, crawled_at: str, sizes: dict[str, int
         n_used, n_items = int(made["ODP_SCENES"]), int(made["ODP_ITEMS"])
         no_cog = sum(1 for i in items if "visual" not in i["assets"])
         why = []
+        small = n_items - n_used - no_cog
         if no_cog:
-            why.append(f"{no_cog:,} have no visual COG in the bucket")
-        if n_items - n_used - no_cog > 0:
-            why.append(f"{n_items - n_used - no_cog:,} cover too little of any mosaic pixel to show "
-                       "at its resolution, and are in the items")
+            why.append(f"{no_cog:,} {'has' if no_cog == 1 else 'have'} no visual COG in the bucket")
+        if small > 0:
+            one = small == 1
+            why.append(f"{small:,} {'covers' if one else 'cover'} too little of any mosaic pixel to show "
+                       f"at its resolution, and {'is' if one else 'are'} in the items")
         which = (f"all {n_items:,} items" if n_used == n_items else
                  f"{n_used:,} of the {n_items:,} items (of the others, {'; '.join(why)})")
         assets["overview"] = {

@@ -66,7 +66,7 @@
       ]
     }
   },
-  "updated": "2026-12-25T08:07:42Z",
+  "updated": "2026-12-25T09:13:12Z",
   "summaries": {
     "platform": [
       "GE01",
@@ -95,7 +95,7 @@
       "href": "./overview.tif",
       "type": "image/tiff; application=geotiff; profile=cloud-optimized",
       "title": "Overview mosaic of this event's scenes",
-      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of 272 of the 274 items (the others have no visual COG in the bucket, or none over the event extent). tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
+      "description": "An 8-bit RGB COG in EPSG:4326, at most 4,096 pixels on its long side, of the visual COGs of 272 of the 274 items (of the others, 2 cover too little of any mosaic pixel to show at its resolution, and are in the items). tools/overviews.py made it from the upstream COGs' own overview levels (no full-resolution read). Scenes are painted oldest first, so where they overlap the newest acquisition shows. start/end_datetime span the scenes it holds.",
       "roles": [
         "visual",
         "overview"
